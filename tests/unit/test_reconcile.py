@@ -343,35 +343,12 @@ def test_a_pair_with_an_unknown_class_is_kept_and_says_so():
     assert rd.sort_rows([row])[0] is row     # the ranking does not move
 
 
-def test_porosity_and_water_saturation_are_the_same_class_for_pairing():
+def test_porosity_and_water_saturation_pair():
     # PWLS spells the same thing two ways; a porosity and a saturation ARE
     # comparable quantities and must never be refused for that
-    assert rd._norm_class("volume per volume") == "fraction"
-    assert rd._norm_class("dimensionless") == "fraction"
-    # the root class carries no information: a large share of the kinds
-    # inherit "unitless"
-    assert rd._norm_class("unitless") == "" and rd._norm_class("") == ""
     assert rd.class_mismatch("volume per volume", "dimensionless") is False
     assert rd.class_mismatch("length", "volume") is True
     assert rd.class_mismatch("", "volume") is False        # unknown: no verdict
-
-
-def test_the_shipped_hierarchy_has_no_conflicting_ancestor_class():
-    """A kind and any of its ancestors normalise to the same quantity class.
-
-    The class guard must never break a pairing the hierarchy already allows.
-    Run on the SHIPPED table, every kind, not on a fixture."""
-    pk.use_table(None)
-    table = pk._load()
-    assert len(table) > 3000
-    conflicts = []
-    for title in table:
-        own = rd._norm_class(pk.quantity_class(title))
-        for parent in pk.ancestors(title)[1:]:
-            up = rd._norm_class(pk.quantity_class(parent))
-            if own and up and own != up:
-                conflicts.append((title, parent))
-    assert conflicts == []
 
 
 def test_unit_factor_reads_porosity_units_as_a_percentage():

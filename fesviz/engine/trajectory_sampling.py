@@ -26,7 +26,7 @@ blanked-cell mask line up by construction.
 import math
 
 from fesviz.engine import stats_dispatch, welllog_dispatch
-from fesviz.engine.blockscope import assembly_index
+from fesviz.engine import grid_cells
 from fesviz.engine.property_values import values_for
 
 _TRAJ_ROLES = ("WellboreTrajectory",)
@@ -152,22 +152,6 @@ def sample_grid(dataset, values, points, with_md=False):
     return out
 
 
-def _dataset_of(state, source_registry, tree, array_path, rep_path):
-    """The rep's inner dataset — the one the property's values index."""
-    title = stats_dispatch._title_and_kind(tree, array_path)[0] or ""
-    source, _name = stats_dispatch._original_source_and_name(
-        state, source_registry, tree, array_path, rep_path, "", title)
-    if source is None:
-        return None
-    try:
-        source.UpdatePipeline()
-        client = source.GetClientSideObject()
-        out = client.GetOutputDataObject(0) if client else None
-        return assembly_index.inner(out)
-    except Exception:
-        return None
-
-
 def synthetic_curve(state, tree, source_registry, well_path, array_path,
                     step=1.0):
     """``{name, unit, kind, samples: [[value, tvd, md]]}`` of the grid
@@ -199,7 +183,7 @@ def synthetic_curve(state, tree, source_registry, well_path, array_path,
     if values is None:
         _LAST_ERROR["msg"] = "the property is not loaded"
         return None
-    dataset = _dataset_of(state, source_registry, tree, array_path, rep_path)
+    dataset = grid_cells.dataset_of(state, source_registry, tree, array_path, rep_path)
     if dataset is None:
         _LAST_ERROR["msg"] = "the property's grid is not loaded"
         return None

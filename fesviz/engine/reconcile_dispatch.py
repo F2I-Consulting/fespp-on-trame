@@ -134,44 +134,12 @@ def basis_reason(log_kind, prop_kind, basis):
 # reached only when a side declares no kind or a kind the table ignores. The
 # class is therefore resolved from the kind OR, failing that, from the title.
 
-# a class that carries no information: the PWLS root "property" is
-# "unitless", and about a third of the kinds inherit it
-_NEUTRAL_CLASSES = {"", "unitless"}
-
-# every way PWLS spells "a ratio of two like quantities": these are the SAME
-# quantity class for pairing purposes — a porosity is "volume per volume" and
-# a water saturation "dimensionless", and they must pair
-_FRACTION_CLASSES = {
-    "dimensionless", "volume per volume", "length per length",
-    "mass per mass", "force per force", "power per power", "time per time",
-    "amount of substance per amount of substance", "PWLS:pressure per pressure",
-}
-
-
-def quantity_class_of(kind, title):
-    """The PWLS quantity class of a side: its KIND's, or — when the side
-    declares no kind, or the kind is not in the table — its TITLE's, since a
-    property is often titled with a kind name. "" when neither is known."""
-    return pwls_kinds.quantity_class(kind) or pwls_kinds.quantity_class(title)
-
-
-def _norm_class(c):
-    """The class as the guard compares it: the uninformative ones read as
-    unknown, and every spelling of a ratio of like quantities reads the same.
-    Once normalised, no kind of the shipped PWLS table conflicts with an
-    ancestor's class: the guard never breaks a pairing the hierarchy
-    allows."""
-    c = (c or "").strip()
-    if c in _NEUTRAL_CLASSES:
-        return ""
-    return "fraction" if c in _FRACTION_CLASSES else c
-
 
 def class_mismatch(class_log, class_prop):
     """True when both classes are known and they are not the same quantity —
     a length against a volume. Either side unknown: not checked, never a
     refusal."""
-    a, b = _norm_class(class_log), _norm_class(class_prop)
+    a, b = pwls_kinds.norm_class(class_log), pwls_kinds.norm_class(class_prop)
     return bool(a) and bool(b) and a != b
 
 
@@ -180,7 +148,7 @@ def class_note(class_log, class_prop):
     or that one of them is not in the table, so nothing was checked."""
     if class_mismatch(class_log, class_prop):
         return f"different quantity classes: {class_log} vs {class_prop}"
-    a, b = _norm_class(class_log), _norm_class(class_prop)
+    a, b = pwls_kinds.norm_class(class_log), pwls_kinds.norm_class(class_prop)
     if a and b:
         return None
     side = ("on both sides" if not a and not b else
@@ -193,8 +161,8 @@ def pair_reason(log_kind, prop_kind, basis, log_title=None, prop_title=None):
     """The whole reason a pair is what it is: the basis words, and what the
     quantity classes of the two sides said."""
     parts = [p for p in (basis_reason(log_kind, prop_kind, basis),
-                         class_note(quantity_class_of(log_kind, log_title),
-                                    quantity_class_of(prop_kind, prop_title)))
+                         class_note(pwls_kinds.quantity_class_of(log_kind, log_title),
+                                    pwls_kinds.quantity_class_of(prop_kind, prop_title)))
              if p]
     return "; ".join(parts) or None
 
@@ -210,8 +178,8 @@ def with_classes(pair, logs, props_by_path):
     table row to carry the flag."""
     log_meta = (logs or {}).get(pair.get("log")) or {}
     prop = (props_by_path or {}).get(pair.get("prop")) or {}
-    cl = quantity_class_of(log_meta.get("kind"), pair.get("log"))
-    cp = quantity_class_of(prop.get("kind"), prop.get("title"))
+    cl = pwls_kinds.quantity_class_of(log_meta.get("kind"), pair.get("log"))
+    cp = pwls_kinds.quantity_class_of(prop.get("kind"), prop.get("title"))
     return {**pair, "class_log": cl, "class_prop": cp,
             "class_mismatch": class_mismatch(cl, cp),
             "why": pair_reason(log_meta.get("kind"), prop.get("kind"),
@@ -236,8 +204,8 @@ def auto_pairs(logs, props):
             basis = match_basis(meta.get("kind"), title, p.get("kind"), p.get("title"))
             if not basis:
                 continue
-            bad = class_mismatch(quantity_class_of(meta.get("kind"), title),
-                                 quantity_class_of(p.get("kind"), p.get("title")))
+            bad = class_mismatch(pwls_kinds.quantity_class_of(meta.get("kind"), title),
+                                 pwls_kinds.quantity_class_of(p.get("kind"), p.get("title")))
             found.append((_BASIS_RANK[basis] + (10 if bad else 0), basis, p["path"]))
         if not found:
             continue
@@ -339,9 +307,9 @@ def rows_for_well(well, pairs, logs, props_by_path):
             continue
         log_meta = (logs or {}).get(log_title) or {}
         factor, unit_flag = unit_factor(log_meta.get("unit"), prop.get("unit"))
-        class_log = quantity_class_of(log_meta.get("kind"), log_title)
-        class_grid = quantity_class_of(prop.get("kind"), prop.get("title"))
-        checked = bool(_norm_class(class_log)) and bool(_norm_class(class_grid))
+        class_log = pwls_kinds.quantity_class_of(log_meta.get("kind"), log_title)
+        class_grid = pwls_kinds.quantity_class_of(prop.get("kind"), prop.get("title"))
+        checked = bool(pwls_kinds.norm_class(class_log)) and bool(pwls_kinds.norm_class(class_grid))
         mismatch = class_mismatch(class_log, class_grid)
         l_tri, g_tri = welllog_dispatch._triples(ls), welllog_dispatch._triples(gs)
         for z in zones:

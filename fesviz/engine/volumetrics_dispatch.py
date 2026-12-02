@@ -20,23 +20,8 @@ faces or edges) left out.
 """
 import math
 
-from fesviz.engine import pwls_kinds, stats_dispatch, welllog_dispatch
+from fesviz.engine import grid_cells, stats_dispatch
 from fesviz.engine.utils import numfmt
-
-# what has cells with a volume: the grids, a cell sub-representation, the
-# blocked wellbore (its cells are the grid's, mirrored with the properties)
-_GRIDS = ("IjkGrid", "UnstructuredGrid", "Sub", "BlockedWellbore")
-_KIND_LABEL = {"IjkGrid": "IJK grid", "UnstructuredGrid": "unstructured grid",
-               "Sub": "sub-representation", "BlockedWellbore": "blocked wellbore"}
-_INTEGER_TYPES = ("DiscreteProperty", "CategoricalProperty")
-
-# what to look for, by kind (PWLS ancestry) then by word in the kind or title
-_TARGETS = {
-    "poro": ("porosity", ("poro", "phi")),
-    "ntg": ("net to gross ratio", ("ntg", "net to gross", "net_to_gross", "netgross", "net/gross")),
-    "sw": ("water saturation", ("swat", "sw", "water sat")),
-}
-_REGION_WORDS = ("zone", "region", "fault", "block", "segment", "facies", "unit", "layer", "fluid")
 
 
 def _numpy():
@@ -44,18 +29,11 @@ def _numpy():
     return np
 
 
-def fraction_factor(unit):
-    """A property declared in a percentage unit (%, p.u.) is read as a
-    fraction — node_kinds holds the vocabulary."""
-    from fesviz.engine import node_kinds
-    return node_kinds.percent_factor(unit)
-
-
 # ---- what the session offers --------------------------------------------
 
 def is_volume_rep(tree, rep_path):
     nid = tree.find_node_id(rep_path) if rep_path else None
-    return nid is not None and (tree.find_type(nid) or "") in _GRIDS
+    return nid is not None and (tree.find_type(nid) or "") in grid_cells.GRIDS
 
 
 def grid_choices(state, tree):
@@ -68,78 +46,14 @@ def grid_choices(state, tree):
         if nid is None:
             continue
         t = tree.find_type(nid) or ""
-        if t not in _GRIDS:
+        if t not in grid_cells.GRIDS:
             continue
         # a grid's geometry leaf is titled "SolidColor": name the grid
         title = stats_dispatch._rep_title_for_array_path(tree, p) or p
-        label = _KIND_LABEL.get(t, t)
+        label = grid_cells.KIND_LABEL.get(t, t)
         out.append({"path": p, "title": f"{title} ({label})" if t != "IjkGrid" else title,
                     "type": t})
     return out
-
-
-def property_choices(state, tree, rep_path):
-    """``[{path, title, kind, unit, type}]`` — the loaded properties of the
-    grid, and the derived ones defined on it (a pay flag from the cutoffs
-    is a net-to-gross)."""
-    out = []
-    for p in list(getattr(state, "ui_loaded_array_paths", None) or []):
-        if stats_dispatch._rep_path_for_array_path(tree, p) != rep_path:
-            continue
-        nid = tree.find_node_id(p)
-        if nid is None:
-            continue
-        out.append({
-            "path": p,
-            "title": stats_dispatch._title_and_kind(tree, p)[0] or p,
-            "kind": welllog_dispatch._attr(tree, nid, "propertyKind"),
-            "unit": welllog_dispatch._attr(tree, nid, "uom"),
-            # the value type: the plugin's propType on synthetic nodes, the
-            # node's own class (DiscreteProperty…) on a plain property
-            "type": tree.find_prop_type(nid) or tree.find_type(nid) or "",
-        })
-    try:
-        from fesviz.engine import derived_props
-        store = derived_props.get_store()
-        for d in (store._defs.values() if store is not None else []):
-            if d.get("rep_path") != rep_path or d.get("stale"):
-                continue
-            out.append({
-                "path": derived_props.path_for(d["rep_path"], d["name"]),
-                "title": f"{d['name']} (derived)", "kind": "",
-                "unit": d.get("uom") or "", "type": d.get("prop_kind") or "",
-                # what the recipe IS: a per-cell percentile across the
-                # realizations cannot be cubed into a percentile of the
-                # volume, and the card has to say so
-                "derived_type": d.get("type", "expr"),
-                "quantile": d.get("quantile"),
-            })
-    except Exception:
-        pass
-    return out
-
-
-def _matches(prop, target_kind, words):
-    kind = prop.get("kind") or ""
-    if kind:
-        rel = pwls_kinds.relation(kind, target_kind)
-        if rel is not None and rel[1] in ("same", "a under b"):
-            return True
-    hay = f"{kind} {prop.get('title') or ''}".lower()
-    return any(w in hay for w in words)
-
-
-def auto_pick(props):
-    """``{poro, ntg, sw, region}`` — a path or None each, from the kinds
-    first (a total porosity IS a porosity), the titles second."""
-    picks = {}
-    for key, (target_kind, words) in _TARGETS.items():
-        picks[key] = next((p["path"] for p in props if _matches(p, target_kind, words)), None)
-    picks["region"] = next(
-        (p["path"] for p in props
-         if (p.get("type") or "") in _INTEGER_TYPES
-         and any(w in (p.get("title") or "").lower() for w in _REGION_WORDS)), None)
-    return picks
 
 
 # ---- a percentile term cannot be cubed --------------------------------------
@@ -395,119 +309,6 @@ def aggregate(vol, depth, goc=None, owc=None, phi=None, ntg=None, sw=None, regio
             "no_volume": no_volume, "surface_fluid": assumed}
 
 
-# ---- the grid --------------------------------------------------------------
-
-def cell_geometry(dataset):
-    """``(volumes, centre_z)`` of EVERY cell of the dataset, index-aligned
-    with its property arrays — VTK's cell size filter for the volumes (a
-    hexahedron's, with the cell's own orientation), the mean of each cell's
-    points for the centre. Not `vtkCellCenters`: it drops the blanked cells,
-    so its centres would not line up with the property arrays. A hidden
-    cell (ghost bit 32) gets a NaN volume: it is no rock."""
-    from vtkmodules.util.numpy_support import vtk_to_numpy
-    from vtkmodules.vtkFiltersVerdict import vtkCellSizeFilter
-    np = _numpy()
-    n = dataset.GetNumberOfCells()
-    f = vtkCellSizeFilter()
-    f.SetInputData(dataset)
-    f.ComputeVolumeOn()
-    f.ComputeAreaOff()
-    f.ComputeLengthOff()
-    f.ComputeVertexCountOff()
-    f.Update()
-    vol = np.array(vtk_to_numpy(f.GetOutput().GetCellData().GetArray("Volume")), float)
-    if len(vol) != n:
-        vol = np.full(n, np.nan)
-    ghost = dataset.GetCellData().GetArray("vtkGhostType")
-    if ghost is not None and ghost.GetNumberOfTuples() == n:
-        hidden = (np.array(vtk_to_numpy(ghost)).astype(int) & 32) != 0
-        vol = np.where(hidden, np.nan, vol)
-    zc = np.full(n, np.nan)
-    if dataset.IsA("vtkStructuredGrid"):
-        # a lattice: a cell's centre is the mean of its eight corners, read
-        # in the grid's own order (i fastest)
-        e = dataset.GetExtent()
-        ni, nj, nk = e[1] - e[0], e[3] - e[2], e[5] - e[4]
-        z = np.array(vtk_to_numpy(dataset.GetPoints().GetData()), float)[:, 2]
-        if ni > 0 and nj > 0 and nk > 0 and len(z) == (ni + 1) * (nj + 1) * (nk + 1):
-            z = z.reshape(nk + 1, nj + 1, ni + 1)
-            zc = sum(z[a:a + nk, b:b + nj, c:c + ni]
-                     for a in (0, 1) for b in (0, 1) for c in (0, 1)).ravel() / 8.0
-        return vol, zc
-    try:
-        cells = dataset.GetCells()
-        conn = np.array(vtk_to_numpy(cells.GetConnectivityArray()), dtype=np.int64)
-        offs = np.array(vtk_to_numpy(cells.GetOffsetsArray()), dtype=np.int64)
-        zpts = np.array(vtk_to_numpy(dataset.GetPoints().GetData()), float)[:, 2]
-        sizes = np.diff(offs)
-        if len(sizes) == n and len(conn):
-            sums = np.add.reduceat(zpts[conn], np.minimum(offs[:-1], len(conn) - 1))
-            with np.errstate(invalid="ignore", divide="ignore"):
-                zc = np.where(sizes > 0, sums / np.maximum(sizes, 1), np.nan)
-    except Exception:
-        pass
-    return vol, zc
-
-
-def _largest_block(shared_source, selector):
-    """The biggest leaf (most cells) under `selector` on the reader's
-    output. `welllog_dispatch._fetch_block` hands back the FIRST leaf with
-    points, which under a grid's selector can be the few cells of a blocked
-    wellbore rather than the grid's."""
-    from paraview import servermanager as sm
-    from paraview import simple as pvsimple
-    eb, best = None, None
-    try:
-        eb = pvsimple.ExtractBlock(Input=shared_source)
-        try:
-            eb.Assembly = "Assembly"
-        except Exception:
-            pass
-        eb.Selectors = [selector]
-        eb.UpdatePipeline()
-        data = sm.Fetch(eb)
-        if data is None:
-            return None
-        it = data.NewIterator() if hasattr(data, "NewIterator") else None
-        if it is None:
-            return data if data.GetNumberOfCells() else None
-        it.InitTraversal()
-        while not it.IsDoneWithTraversal():
-            leaf = it.GetCurrentDataObject()
-            n = getattr(leaf, "GetNumberOfCells", lambda: 0)() if leaf is not None else 0
-            if n and (best is None or n > best.GetNumberOfCells()):
-                best = leaf
-            it.GoToNextItem()
-        return best
-    except Exception:
-        return None
-    finally:
-        if eb is not None:
-            try:
-                pvsimple.Delete(eb)
-            except Exception:
-                pass
-
-
-def _block_of(state, tree, source_registry, rep_path, anchor):
-    """The representation's cells: its own block on the reader's output (a
-    grid, a sub-representation, a blocked wellbore — no property needed,
-    GRV alone then), else the dataset one of its properties indexes. The
-    block first: a property a blocked wellbore mirrors resolves, through
-    the property route, to the wellbore's cells, not the grid's."""
-    try:
-        shared = source_registry.shared_source()
-    except Exception:
-        shared = None
-    ds = _largest_block(shared, rep_path) if shared is not None else None
-    if ds is not None and ds.GetNumberOfCells():
-        return ds
-    if anchor is None:
-        return None
-    from fesviz.engine import trajectory_sampling
-    return trajectory_sampling._dataset_of(state, source_registry, tree, anchor, rep_path)
-
-
 def compute(state, tree, source_registry, params):
     """The panel's payload for ``params = {grid, poro, ntg, sw, region, goc,
     owc}``: ``{grid_title, rows, totals, cells, active, no_volume, note,
@@ -523,10 +324,10 @@ def compute(state, tree, source_registry, params):
         empty["note"] = "Pick a loaded grid, sub-representation or blocked wellbore."
         return empty
     empty["grid_title"] = tree.find_rep_title(nid) or rep_path
-    props = {p["path"]: p for p in property_choices(state, tree, rep_path)}
+    props = {p["path"]: p for p in grid_cells.property_choices(state, tree, rep_path)}
     anchor = next((params.get(k) for k in ("poro", "ntg", "sw", "region")
                    if params.get(k) in props), None) or next(iter(props), None)
-    dataset = _block_of(state, tree, source_registry, rep_path, anchor)
+    dataset = grid_cells.block_of(state, tree, source_registry, rep_path, anchor)
     if dataset is None:
         empty["note"] = "Its cells could not be read: is it checked in the tree?"
         return empty
@@ -544,7 +345,7 @@ def compute(state, tree, source_registry, params):
         if v is None or len(v) != n:
             empty["note"] = f"'{props[path]['title']}' does not index the grid's cells"
             return empty
-        factor = fraction_factor(props[path].get("unit")) if key != "region" else 1.0
+        factor = grid_cells.fraction_factor(props[path].get("unit")) if key != "region" else 1.0
         arrays[key] = v * factor if factor != 1.0 else v
 
     def _depth(x):
@@ -582,7 +383,7 @@ def compute(state, tree, source_registry, params):
                 "term_types": {k: (props[params[k]].get("type") or ""
                                    if params.get(k) in props else "")
                                for k in ("poro", "ntg", "sw", "region")},
-                "rep_type": _KIND_LABEL.get(tree.find_type(nid) or "", ""),
+                "rep_type": grid_cells.KIND_LABEL.get(tree.find_type(nid) or "", ""),
                 "percentile_terms": percentile_warnings(params, list(props.values())),
                 "goc": goc, "owc": owc, "surface": surface})
     notes = [w["text"] for w in out["percentile_terms"]] + surface_notes

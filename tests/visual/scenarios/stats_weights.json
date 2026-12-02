@@ -1,0 +1,6 @@
+{
+  "steps": [
+    { "op": "load", "path": "/tmp/testdata/drogon.epc", "settle": 8 },
+    { "op": "weights_probe", "grid": "Geogrid", "prop": "Total Porosity", "settle": 8 }
+  ]
+}

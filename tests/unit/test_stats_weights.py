@@ -175,7 +175,7 @@ def test_the_row_says_when_the_weight_is_the_property_itself():
     """The row warns when the porosity is weighted by itself.
 
     `pore = volume x ntg x porosity`, so on the porosity row Mean (PV) is the
-    porosity weighted by itself and cannot equal the Volumetrics card's
+    porosity weighted by itself and cannot equal the net-rock-weighted
     PV / NRV; the row must say so."""
     tree, path = _grid_tree()
     note = sd._weights_note(tree, path, {"note": "", "poro_path": path},

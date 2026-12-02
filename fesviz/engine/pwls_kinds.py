@@ -89,3 +89,38 @@ def relation(a, b):
     if la[0] in lb:
         return lb.index(la[0]), "b under a"
     return None
+
+
+# ---- the quantity class of a side (a log, a property) ---------------------
+
+# a class that carries no information: the PWLS root "property" is
+# "unitless", and about a third of the kinds inherit it
+NEUTRAL_CLASSES = {"", "unitless"}
+
+# every way PWLS spells "a ratio of two like quantities": these are the SAME
+# quantity class for pairing purposes — a porosity is "volume per volume" and
+# a water saturation "dimensionless", and they must pair
+FRACTION_CLASSES = {
+    "dimensionless", "volume per volume", "length per length",
+    "mass per mass", "force per force", "power per power", "time per time",
+    "amount of substance per amount of substance", "PWLS:pressure per pressure",
+}
+
+
+def quantity_class_of(kind, title):
+    """The PWLS quantity class of a side: its KIND's, or — when the side
+    declares no kind, or the kind is not in the table — its TITLE's, since a
+    property is often titled with a kind name. "" when neither is known."""
+    return quantity_class(kind) or quantity_class(title)
+
+
+def norm_class(c):
+    """The class as the guard compares it: the uninformative ones read as
+    unknown, and every spelling of a ratio of like quantities reads the same.
+    Once normalised, no kind of the shipped PWLS table conflicts with an
+    ancestor's class: the guard never breaks a pairing the hierarchy
+    allows."""
+    c = (c or "").strip()
+    if c in NEUTRAL_CLASSES:
+        return ""
+    return "fraction" if c in FRACTION_CLASSES else c

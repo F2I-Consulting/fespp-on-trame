@@ -6,7 +6,7 @@ porosity: the cells must be weighed by what they hold. This module hands
 the statistics two weights per representation, both index-aligned with
 its property arrays:
 
-  * the CELL VOLUME — `volumetrics_dispatch.cell_geometry`, the very same
+  * the CELL VOLUME — `grid_cells.geometry`, the very same
     read the Volumetrics card cubes, so the two panels can never disagree
     about what a cell is worth;
   * the PORE VOLUME — volume x net-to-gross x porosity, the two terms
@@ -55,8 +55,8 @@ def geometry_for(rep_path, dataset):
     """``(volumes, centre_z)`` of every cell of `dataset`, index-aligned
     with its property arrays, computed once per representation and served
     from the cache while the dataset still has the same cell and point
-    counts. The read itself is `volumetrics_dispatch.cell_geometry`."""
-    from fesviz.engine import volumetrics_dispatch as vd
+    counts. The read itself is `grid_cells.geometry`."""
+    from fesviz.engine import grid_cells
     try:
         n_cells = int(dataset.GetNumberOfCells())
         n_points = int(dataset.GetNumberOfPoints())
@@ -68,7 +68,7 @@ def geometry_for(rep_path, dataset):
         return hit[2], hit[3]
     import time
     t0 = time.monotonic()
-    vol, zc = vd.cell_geometry(dataset)
+    vol, zc = grid_cells.geometry(dataset)
     dt = time.monotonic() - t0
     if dt > 1.0:
         # the one cost a grid pays once per session, said in the log so a
@@ -91,8 +91,8 @@ def _numpy():
 def _type_label(t):
     """`"TriangulatedSet"` -> `"triangulated set"` — the type as a sentence
     names it, for the note that refuses a weighted mean."""
-    from fesviz.engine import volumetrics_dispatch as vd
-    known = vd._KIND_LABEL.get(t)
+    from fesviz.engine import grid_cells
+    known = grid_cells.KIND_LABEL.get(t)
     if known:
         return known
     out = []
@@ -142,7 +142,7 @@ def weights_for(state, tree, source_registry, rep_path):
 
 
 def _compute(state, tree, source_registry, rep_path):
-    from fesviz.engine import property_values, volumetrics_dispatch as vd
+    from fesviz.engine import grid_cells, property_values
     np = _numpy()
     title = _title_of(tree, rep_path)
     try:
@@ -156,21 +156,21 @@ def _compute(state, tree, source_registry, rep_path):
         rep_type = tree.find_type(nid) or ""
     except Exception:
         rep_type = ""
-    if rep_type not in vd._GRIDS:
+    if rep_type not in grid_cells.GRIDS:
         return _empty(f"{title} is a {_type_label(rep_type)}: it has no cells"
                       " with a volume, so no weighted mean.")
     unreadable = (f"The cells of {title} could not be read: tick it in the"
                   " tree for a weighted mean.")
     try:
-        props = vd.property_choices(state, tree, rep_path)
+        props = grid_cells.property_choices(state, tree, rep_path)
     except Exception:
         props = []
     by_path = {p["path"]: p for p in props}
-    picks = vd.auto_pick(props) if props else {}
+    picks = grid_cells.auto_pick(props) if props else {}
     anchor = next((picks.get(k) for k in ("poro", "ntg", "sw", "region")
                    if picks.get(k)), None) or next(iter(by_path), None)
     try:
-        dataset = vd._block_of(state, tree, source_registry, rep_path, anchor)
+        dataset = grid_cells.block_of(state, tree, source_registry, rep_path, anchor)
     except Exception:
         dataset = None
     if dataset is None:
@@ -211,7 +211,7 @@ def _compute(state, tree, source_registry, rep_path):
                              f" ({0 if v is None else len(v)} values for"
                              f" {n} cells): the pore-volume-weighted mean is"
                              " not reported.")
-        factor = vd.fraction_factor(by_path[path].get("unit"))
+        factor = grid_cells.fraction_factor(by_path[path].get("unit"))
         return (np.asarray(v, float) * factor if factor != 1.0
                 else np.asarray(v, float)), t, ""
 

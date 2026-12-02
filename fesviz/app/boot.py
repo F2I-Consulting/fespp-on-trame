@@ -1092,18 +1092,33 @@ def boot_engine(server, *, fespp_plugin_path):
         _display_title=_display_title,
         _node_title=_node_title)
 
-    # volumetrics with fluid contacts (engine/volumetrics_dispatch) (app/features/volumetrics)
-    from fesviz.app.features import volumetrics as _feature_volumetrics
-    _push_volumetrics, _refresh_welllog, _volumetrics, _wellbore_of = _feature_volumetrics.register(
+    # the cards that list a view's arrays follow the ticks (app/features/ticked_cards)
+    from fesviz.app.features import ticked_cards as _feature_ticked_cards
+    _feature_ticked_cards.register(
+        core,
+        _push_card_arrays=_push_card_arrays,
+        _refresh_values=_refresh_values)
+
+    # the well log view (app/features/welllog)
+    from fesviz.app.features import welllog as _feature_welllog
+    _refresh_welllog, _wellbore_of = _feature_welllog.register(
         core,
         _defer=_defer,
         _display_title=_display_title,
-        _globe_scene=_globe_scene,
         _panel_tick_read=_panel_tick_read,
-        _push_card_arrays=_push_card_arrays,
+        _say=_say)
+
+    # its "From grid" curves (app/features/log_sample)
+    from fesviz.app.features import log_sample as _feature_log_sample
+    _feature_log_sample.register(core, _refresh_welllog=_refresh_welllog)
+
+    # volumetrics with fluid contacts (engine/volumetrics_dispatch) (app/features/volumetrics)
+    from fesviz.app.features import volumetrics as _feature_volumetrics
+    _push_volumetrics, _volumetrics = _feature_volumetrics.register(
+        core,
+        _display_title=_display_title,
+        _globe_scene=_globe_scene,
         _pv_view_of=lambda *a, **k: _pv_view_of(*a, **k),
-        _refresh_values=_refresh_values,
-        _say=_say,
         _set_tool_target=_set_tool_target,
         _volumetrics_rep=_volumetrics_rep)
 

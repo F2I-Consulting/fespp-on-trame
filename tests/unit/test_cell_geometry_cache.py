@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from fesviz.engine import cell_weights, volumetrics_dispatch as vd
+from fesviz.engine import cell_weights, grid_cells
 
 
 class _Dataset:
@@ -37,7 +37,7 @@ def reads(monkeypatch):
         n.calls += 1
         return ([1.0] * dataset.GetNumberOfCells(), [0.0] * dataset.GetNumberOfCells())
 
-    monkeypatch.setattr(vd, "cell_geometry", fake)
+    monkeypatch.setattr(grid_cells, "geometry", fake)
     yield n
     cell_weights.clear_geometry()
 

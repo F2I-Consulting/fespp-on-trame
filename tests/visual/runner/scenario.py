@@ -3073,11 +3073,12 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 from vtkmodules.vtkCommonDataModel import vtkTetra
                 from vtkmodules.vtkFiltersVerdict import vtkCellSizeFilter
                 from fesviz.engine import volumetrics_dispatch as vd
+                from fesviz.engine import grid_cells as _gc
                 gid = _find_node_by_title(tree, step["grid"], step.get("under"))
                 rid = tree.find_representation_node(gid) if gid is not None else None
                 rep_path = tree.find_path(rid) if rid is not None else None
                 sr = getattr(server.context, "source_registry", None)
-                ds = vd._largest_block(sr.shared_source(), rep_path) if rep_path else None
+                ds = _gc.largest_block(sr.shared_source(), rep_path) if rep_path else None
                 if ds is None:
                     raise RuntimeError(f"cell_volume_probe: no block for {step['grid']!r}")
                 f = vtkCellSizeFilter()
@@ -3117,6 +3118,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # depth range, then the table is computed and its totals
                 # logged — the numbers are the assertion.
                 from fesviz.engine import volumetrics_dispatch as vd
+                from fesviz.engine import grid_cells as _gc
                 gid = _find_node_by_title(tree, step.get("grid") or step.get("prop"),
                                           step.get("under"))
                 if gid is None:
@@ -3150,7 +3152,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                     })
                 _log(out, f"volumetrics rep {rep_path[-30:]!r}: {len(props)} properties: "
                           f"{[(p['title'], p['kind'], p['unit'], p['type']) for p in props][:30]}")
-                picks = vd.auto_pick(props)
+                picks = _gc.auto_pick(props)
                 _log(out, f"volumetrics picks: "
                           f"{ {k: (next((p['title'] for p in props if p['path'] == v), None)) for k, v in picks.items()} }")
                 want = [v for v in picks.values() if v]
@@ -3163,19 +3165,18 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # what the arithmetic will index: the dataset the values
                 # point at, and the values themselves, must agree in length
                 try:
-                    from fesviz.engine import trajectory_sampling as _ts
                     from fesviz.engine.property_values import values_for as _vf
                     ds = None
                     for k, v in picks.items():
                         if not v:
                             continue
-                        ds = _ts._dataset_of(state, sr, tree, v, rep_path)
+                        ds = _gc.dataset_of(state, sr, tree, v, rep_path)
                         vals = _vf(state, tree, sr, v, rep_path)
                         _log(out, f"  {k}: dataset={ds.GetClassName() if ds is not None else None}"
                                   f" cells={ds.GetNumberOfCells() if ds is not None else None}"
                                   f" values={None if vals is None else len(vals)}")
                     if ds is None:
-                        ds = vd._largest_block(sr.shared_source(), rep_path)
+                        ds = _gc.largest_block(sr.shared_source(), rep_path)
                         _log(out, f"  block: dataset={ds.GetClassName() if ds is not None else None}"
                                   f" cells={ds.GetNumberOfCells() if ds is not None else None}")
                     # every property of the rep, read through the seam: the

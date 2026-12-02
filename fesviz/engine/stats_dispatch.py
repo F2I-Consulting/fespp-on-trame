@@ -410,15 +410,14 @@ def sum_meaningful(prop_kind, uom, kind_title="", title=""):
     instead of printing a number a reader would have to know to ignore.
     Unknown reads as meaningful: the column stays."""
     from fesviz.engine import (
-        health_dispatch, node_kinds, reconcile_dispatch,
+        health_dispatch, node_kinds, pwls_kinds,
     )
     if (prop_kind or "") == "CategoricalProperty":
         return False
     u = (uom or "").strip().lower()
     if u in node_kinds.PERCENT_UNITS or (u and u in node_kinds.FRACTION_UNITS):
         return False
-    cls = reconcile_dispatch.quantity_class_of(kind_title, title)
-    if reconcile_dispatch._norm_class(cls) == "fraction":
+    if pwls_kinds.norm_class(pwls_kinds.quantity_class_of(kind_title, title)) == "fraction":
         return False
     return not any(health_dispatch.expected_domain(t) == "fraction"
                    for t in (kind_title, title) if t)
@@ -797,7 +796,7 @@ def _weights_note(tree, array_path, weights, rows):
         notes.append("The pore volume is built from this very property, so"
                      " Mean (PV) here is the porosity weighted by itself —"
                      " always above the plain mean. The net-rock-weighted"
-                     " average porosity is PV ÷ NRV on the Volumetrics card.")
+                     " average porosity is PV ÷ NRV.")
     elif array_path and array_path == weights.get("ntg_path"):
         notes.append("The pore volume is built from this very property, so"
                      " Mean (PV) here is the net-to-gross weighted by"

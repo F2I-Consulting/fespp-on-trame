@@ -1,9 +1,8 @@
-"""engine/volumetrics_dispatch: the pure volume arithmetic and the term picks."""
+"""engine/volumetrics_dispatch: the pure volume arithmetic."""
 import math
 
 import pytest
 
-from fesviz.engine import pwls_kinds as pk
 from fesviz.engine import volumetrics_dispatch as vd
 
 np = pytest.importorskip("numpy")
@@ -45,25 +44,7 @@ def test_aggregate_excludes_inactive_cells_and_reads_missing_terms():
     total = out["totals"][-1]
     assert out["active"] == 1 and total["grv"] == 2.0 and total["nrv"] == 2.0
     assert abs(total["pv"] - 0.5) < 1e-12 and total["hcpv"] is None
-    assert vd.fraction_factor("%") == 0.01 and vd.fraction_factor("v/v") == 1.0
 
-
-def test_auto_pick_by_kind_then_by_title():
-    pk.use_table({"property": [None, ""], "porosity": ["property", ""],
-                  "total porosity": ["porosity", ""],
-                  "saturation": ["property", ""], "water saturation": ["saturation", ""]})
-    try:
-        props = [
-            {"path": "/a", "title": "PHIT", "kind": "total porosity", "unit": "", "type": "ContinuousProperty"},
-            {"path": "/b", "title": "NTG", "kind": "net to gross ratio", "unit": "", "type": "ContinuousProperty"},
-            {"path": "/c", "title": "SWAT", "kind": "", "unit": "", "type": "ContinuousProperty"},
-            {"path": "/d", "title": "fault_blocks", "kind": "Number", "unit": "", "type": "DiscreteProperty"},
-            {"path": "/e", "title": "Facies", "kind": "", "unit": "", "type": "CategoricalProperty"},
-        ]
-        picks = vd.auto_pick(props)
-        assert picks == {"poro": "/a", "ntg": "/b", "sw": "/c", "region": "/d"}
-    finally:
-        pk.use_table(None)
 
 
 def test_aggregate_leaves_out_cells_without_volume():

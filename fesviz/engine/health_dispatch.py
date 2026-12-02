@@ -237,7 +237,7 @@ def range_findings(kind, uom, lo, hi, title, path):
                 "warning", "range",
                 f"values up to {numfmt.fmt(hi)}: a percentage declared as a"
                 f" fraction? ('{kind}' in {uom} expects 0 to 1 — check the"
-                " unit, or read it as % in Volumetrics)", title, path))
+                " unit)", title, path))
         elif pct and hi > 100.0:
             out.append(_finding(
                 "warning", "range",
