@@ -113,5 +113,3 @@ _archive-*/
 adme.json
 scripts/adme-token.*
 
-# the component catalog built from widgets/_storybook (npm run build-catalog), served with the notes
-doc/notes-partagees/storybook/
