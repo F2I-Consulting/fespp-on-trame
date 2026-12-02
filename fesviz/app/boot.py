@@ -25,19 +25,13 @@ from fesviz.engine import node_facts
 from fesviz.engine import derived_props
 from fesviz.engine import osdu_explorer
 from fesviz.engine import tree_hidden
-from fesviz.engine import compare_matrix, compare_dispatch, compare_tree, stats_supports
+from fesviz.engine import compare_dispatch, stats_supports
 from fesviz.engine.state_defaults import init_state_defaults
 from fesviz.engine.vtk_log import setup_stderr_tee
 from fesviz.engine.plugins import resolve_esg_plugin
 from fesviz.app.views import per_view_state
 from fesviz.engine.wire.render_scheduler import RenderScheduler
 from fesviz.engine.wire.state_batcher import StateBatcher
-
-# The panels' state families, declared once (app/core/state_registry): the
-# seeding sites, on_panel_closed and the session read the same lists.
-from fesviz.app.core import state_registry
-_COMPARE_DIST_OPTS = state_registry.COMPARE_DIST_OPTS
-_COMPARE_PAYLOAD = state_registry.COMPARE_PAYLOAD
 
 
 # `highlight_where` (the assistant's "light the cells where PHIT > 0.2")
@@ -212,41 +206,9 @@ def boot_engine(server, *, fespp_plugin_path):
         # statistics rows name, and more than one panel's checklist
         "fespp_render_panels": [],
         "ui_crossplot_panels": [],   # the panel ids of the open cross-plots
-        # The Statistics view (singleton, `compare` in the code): one free
-        # selection of loaded properties, which survives a close of the view.
-        "ui_compare_items": [],      # [{path, real, ts}] in selection order
-        # One tab per PWLS kind, each showing at once its matrix, its overlaid
-        # distributions and the cross-plot of two of its rows. `ui_compare_tab`
-        # is a kind label; what follows up to `ui_compare_dist_opts` is the
-        # projection of the current kind's own state (`_compare["kinds"]`):
-        # baseline, sort, metrics, distribution options, one set per kind.
-        "ui_compare_kinds": [],      # [{kind, count}]
-        "ui_compare_tab": "",
-        "ui_compare_xplot_axes": {},
-        "ui_compare_baseline": "",   # item key, "" = the first item of the kind
-        "ui_compare_chips": [],
-        "ui_compare_blocks": [],
-        "ui_compare_rows": {},
-        "ui_compare_annotations": {},
-        "ui_compare_deltas": {},      # {key: {metric: {abs, rel}}} to the kind's baseline
-        "ui_compare_visible_metrics": list(compare_matrix._METRIC_KEYS),
-        "ui_compare_sort_key": "",
-        "ui_compare_sort_asc": True,
-        "ui_compare_dist_opts": dict(_COMPARE_DIST_OPTS),
-        "ui_compare_dist_figure": {"data": [], "layout": {}},
-        "ui_compare_dist_meta": {},
-        "ui_compare_xplot_note": "",
-        "ui_compare_note": "",       # what the panel did not do, said on screen
-        "ui_compare_note_severity": "warn",   # "warn" | "error"
-        "ui_compare_note_next": "",  # an error's next step, said apart (UI rule R10)
-        "ui_compare_tree_xml": "",
-        # the tree's Reservoir / Surface / Well tabs (+ Other while needed)
-        "ui_compare_tree_tabs": compare_tree.tree_tabs(""),
-        "ui_compare_tree_families": [],
         # the families (Reservoir, Surface, Well) the assembly holds: what a
         # panel's tree toolbar greys (engine/tree_families)
         "ui_tree_families": [],
-        "ui_compare_csv": {"name": "", "header": []},   # the Copy CSV's file name + header
         "ui_reconcile": {},          # the Log ↔ Grid table (engine/reconcile_dispatch)
         # the Log ↔ Grid panel's OWN logs (channels ticked in its tree) and
         # what its tree took out of the table (channels, grid properties):
@@ -736,7 +698,7 @@ def boot_engine(server, *, fespp_plugin_path):
         core,
         unhighlight_extracts=_clear_extract_highlights,
         clear_selection_of=_clear_selection_of,
-        colormap_array_path=lambda *a, **k: _cmap_array_path(*a, **k),
+        colormap_array_path=lambda *a, **k: colormap.array_path(*a, **k),
         display_title=_display_title,
         drop_block_highlight=lambda *a, **k: _drop_block_highlight(*a, **k),
         globe_scene=lambda *a, **k: _globe_scene(*a, **k),
@@ -884,7 +846,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _property_label=_property_label,
         _publish_session_rows=_publish_session_rows,
         _push_active_array_label=_push_active_array_label,
-        _push_colormap_state=lambda *a, **k: _push_colormap_state(*a, **k),
+        _push_colormap_state=lambda *a, **k: colormap.push_colormap_state(*a, **k),
         _push_timereal_state=lambda *a, **k: _push_timereal_state(*a, **k),
         _real_idx_for=_real_idx_for,
         _refresh_values=_refresh_values,
@@ -901,15 +863,15 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import view_wiring as _feature_view_wiring
     _volumetrics_rep, _wired_vids = _feature_view_wiring.register(
         core,
-        _apply_cmap_nodes=lambda *a, **k: _apply_cmap_nodes(*a, **k),
+        _apply_cmap_nodes=lambda *a, **k: colormap.apply_cmap_nodes(*a, **k),
         _axes_grid_titles=lambda *a, **k: navigation.axes_grid_titles(*a, **k),
-        _cursor_mode_off=lambda *a, **k: _cursor_mode_off(*a, **k),
+        _cursor_mode_off=lambda *a, **k: title_bar.cursor_mode_off(*a, **k),
         _cursor_pos=_cursor_pos,
         _defer=_defer,
         _detect_crs=_detect_crs,
         _push_active_array_label=_push_active_array_label,
         _push_card_arrays=_push_card_arrays,
-        _push_colormap_state=lambda *a, **k: _push_colormap_state(*a, **k),
+        _push_colormap_state=lambda *a, **k: colormap.push_colormap_state(*a, **k),
         _push_globe_state=_push_globe_state,
         _push_slicer_state=lambda *a, **k: slicers.push_slicer_state(*a, **k),
         _push_threshold_note=lambda *a, **k: _push_threshold_note(*a, **k),
@@ -923,64 +885,47 @@ def boot_engine(server, *, fespp_plugin_path):
         _threshold_isolate=lambda *a, **k: slicers.threshold_isolate(*a, **k),
         _threshold_target=lambda *a, **k: slicers.threshold_target(*a, **k))
 
-    # the title bar's hand and mouse (widgets/title3dview) (app/features/title_bar)
-    import re as _re
-    from fesviz.app.features import title_bar as _feature_title_bar
-    _apply_cmap_nodes, _cmap_apply_range, _cmap_array_path, _cmap_data_range, _cmap_done, _cmap_edges, _cmap_exp, _cmap_pushed, _cmap_target, _cmap_tfs, _cursor_mode_off, _hex, _lut_range, _presets, _push_colormap_state, _table_path, cmap_preset = _feature_title_bar.register(
+    # the Colormap card: the view's colour table of the active array, its
+    # edits and the session's tables (units/colormap)
+    from fesviz.units.colormap import Colormap
+    colormap = Colormap(
         core,
-        _codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
-        _eye_driven_colors=_eye_driven_colors,
-        _hide_nan_grids=lambda *a, **k: slicers.hide_nan_grids(*a, **k),
-        _hide_nan_set=lambda *a, **k: slicers.hide_nan_set(*a, **k),
-        _is_property_path=_is_property_path,
-        _property_label=_property_label,
-        _push_active_array_label=_push_active_array_label,
-        _real_idx_for=_real_idx_for,
-        _refresh_compare=lambda *a, **k: _refresh_compare(*a, **k),
-        _refresh_crossplot=lambda *a, **k: _refresh_crossplot(*a, **k),
-        _refresh_welllog=lambda *a, **k: welllog.refresh_welllog(*a, **k),
-        _rep_path_of=_rep_path_of,
-        _selection_off=_selection_off,
-        _set_tool_target=_set_tool_target)
+        codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
+        eye_driven_colors=_eye_driven_colors,
+        hide_nan_grids=lambda *a, **k: slicers.hide_nan_grids(*a, **k),
+        hide_nan_set=lambda *a, **k: slicers.hide_nan_set(*a, **k),
+        is_property_path=_is_property_path,
+        property_label=_property_label,
+        push_array_label=_push_active_array_label,
+        real_idx_for=_real_idx_for,
+        refresh_compare=lambda *a, **k: statistics.refresh_compare(*a, **k),
+        refresh_crossplot=lambda *a, **k: _refresh_crossplot(*a, **k),
+        refresh_welllog=lambda *a, **k: welllog.refresh_welllog(*a, **k),
+        rep_path_of=_rep_path_of,
+        set_tool_target=_set_tool_target)
 
-    # the session door (widgets/session, app/session_host) (app/features/colormap_session)
-    from fesviz.app.features import colormap_session as _feature_colormap_session
-    _feature_colormap_session.register(
-        core,
-        _cmap_done=_cmap_done,
-        _codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
-        _cmap_edges=_cmap_edges,
-        _cmap_exp=_cmap_exp,
-        _cmap_target=_cmap_target,
-        _cmap_tfs=_cmap_tfs,
-        _hide_nan_set=lambda *a, **k: slicers.hide_nan_set(*a, **k),
-        _presets=_presets,
-        _push_colormap_state=_push_colormap_state)
+    # the title bar's hand and mouse (units/title_bar)
+    from fesviz.units.title_bar import TitleBar
+    title_bar = TitleBar(core, selection_off=_selection_off)
 
-    # the Legends card (engine/legends) (app/features/legends_card)
-    from fesviz.app.features import legends_card as _feature_legends_card
-    _feature_legends_card.register(
-        core,
-        _cmap_pushed=_cmap_pushed,
-        _cmap_target=_cmap_target,
-        _eye_driven_colors=_eye_driven_colors,
-        _hex=_hex,
-        _lut_range=_lut_range,
-        _push_colormap_state=_push_colormap_state)
+    # the Legends card (units/legends)
+    from fesviz.units.legends import Legends
+    Legends(core, eye_driven_colors=_eye_driven_colors, push_if_moved=colormap.push_if_moved)
 
     # exact colours (the title bar's shading toggle) (app/features/exact_colours)
+    import re as _re
     from fesviz.app.features import exact_colours as _feature_exact_colours
     _feature_exact_colours.register(
         core,
-        _cmap_apply_range=_cmap_apply_range,
-        _cmap_data_range=_cmap_data_range,
-        _cmap_done=_cmap_done,
-        _cmap_target=_cmap_target,
-        _cmap_tfs=_cmap_tfs,
+        _cmap_apply_range=colormap.apply_range,
+        _cmap_data_range=colormap.data_range,
+        _cmap_done=colormap.done,
+        _cmap_target=colormap.target,
+        _cmap_tfs=colormap.tables_of,
         _re=_re,
         _say=_say,
-        _table_path=_table_path,
-        cmap_preset=cmap_preset)
+        _table_path=colormap.table_path,
+        cmap_preset=colormap.cmap_preset)
 
     # Per-view TIME + REALIZATION application (app/features/time_realization);
     # the card asking for them is the shared slicer card, wired below
@@ -988,7 +933,7 @@ def boot_engine(server, *, fespp_plugin_path):
     _timereal = _feature_time_realization.register(
         core,
         _eye_driven_colors=_eye_driven_colors,
-        _push_colormap_state=_push_colormap_state,
+        _push_colormap_state=colormap.push_colormap_state,
         on_eye_changed=on_eye_changed)
     _push_timereal_state = _timereal["push"]
 
@@ -1145,13 +1090,13 @@ def boot_engine(server, *, fespp_plugin_path):
         _crossplot_ys=_crossplot_ys,
         _node_title=_node_title,
         _property_or_note=_property_or_note,
-        _rebuild_compare_tree=lambda *a, **k: _rebuild_compare_tree(*a, **k),
+        _rebuild_compare_tree=lambda *a, **k: statistics.rebuild_compare_tree(*a, **k),
         _refresh_crossplot=_refresh_crossplot,
         _say=_say)
 
-    # the time-depth law (app/features/time_depth_law): edited in the
+    # the time-depth law (units/time_depth): edited in the
     # Stratigraphy view, kept with the session
-    from fesviz.app.features import time_depth_law as _feature_time_depth_law
+    from fesviz.units.time_depth import TimeDepthLaw
 
     def _loaded_bounds():
         """The bounds of the objects ticked, both domains, or None (the
@@ -1172,9 +1117,9 @@ def boot_engine(server, *, fespp_plugin_path):
                 b[2 * n + 1] = max(b[2 * n + 1], rb[2 * n + 1])
         return b if got else None
     from fesviz.engine import geo as _geo
-    _feature_time_depth_law.register(
-        core, _data_bounds=_loaded_bounds, _ask=_ask, _defer=_defer,
-        _axes=lambda: _geo.axes_grid_titles(_detect_crs("depth", codeless=True)))
+    TimeDepthLaw(
+        core, data_bounds=_loaded_bounds, ask=_ask, defer=_defer,
+        axes=lambda: _geo.axes_grid_titles(_detect_crs("depth", codeless=True)))
     # the velocity model as a grid of the tree (app/features/time_depth_tree)
     from fesviz.app.features import time_depth_tree as _feature_time_depth_tree
     _feature_time_depth_tree.register(core)
@@ -1208,7 +1153,7 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import view_context_menu as _feature_view_context_menu
     _feature_view_context_menu.register(
         core,
-        _cmap_array_path=_cmap_array_path,
+        _cmap_array_path=colormap.array_path,
         _display_title=_display_title,
         _globe_scene=_globe_scene,
         _hl_state=_hl_state,
@@ -1232,66 +1177,31 @@ def boot_engine(server, *, fespp_plugin_path):
         _derived_fanout=_derived_fanout,
         _refresh_calculator=_refresh_calculator)
 
-    # the Statistics view (engine/compare_dispatch) (app/features/compare)
-    from fesviz.app.features import compare as _feature_compare
-    _close_compare_view, _compare, _compare_current_kind, _compare_index, _compare_item_key, _compare_items, _compare_loaded_paths, _compare_names, _compare_note, _compare_parts, _compare_published, _compare_request_load, _compare_resort, _compare_set_axis, _compare_tick_note, _compare_uid, _kind_state, _project_kind_state, _rebuild_compare_tree, _refresh_compare, _refresh_compare_now, _refresh_compare_rows, _set_compare_items, _set_compare_parts, _sync_compare_tree_selection, open_compare = _feature_compare.register(
+    # the Statistics view: its selection, its kind tabs, its matrix and charts,
+    # what its docked tree lists and what its rows follow (units/statistics)
+    from fesviz.units.statistics import Statistics
+    statistics = Statistics(
         core,
-        _apply_selection=_apply_selection,
-        _defer=_defer,
-        _drop_crossplot=_drop_crossplot,
-        _drop_crossplot_figures=_drop_crossplot_figures,
-        _drop_tick_question=_drop_tick_question,
-        _property_label=_property_label,
-        _refresh_crossplot=_refresh_crossplot,
-        _register_crossplot=_register_crossplot,
-        _sync_compare_tree_eyes=lambda *a, **k: statistics_tree.sync_compare_eyes(*a, **k))
+        apply_selection=_apply_selection,
+        compare_add=lambda *a, **k: statistics_tree.compare_add(*a, **k),
+        defer=_defer,
+        drop_crossplot=_drop_crossplot,
+        drop_xplot_figures=_drop_crossplot_figures,
+        drop_tick_question=_drop_tick_question,
+        property_label=_property_label,
+        property_or_note=_property_or_note,
+        refresh_crossplot=_refresh_crossplot,
+        register_crossplot=_register_crossplot,
+        sync_compare_eyes=lambda *a, **k: statistics_tree.sync_compare_eyes(*a, **k))
 
     # the Statistics view's tree card, its one `set` channel and the session
     # door (app/session_host); the eyes of the panels' trees (units/statistics_tree)
     from fesviz.units.statistics_tree import StatisticsTree
     statistics_tree = StatisticsTree(
         core,
+        statistics=statistics,
         ask_tick=_ask_tick,
-        tree_tick=_tree_tick,
-        compare=_compare,
-        compare_current_kind=_compare_current_kind,
-        compare_index=_compare_index,
-        compare_item_key=_compare_item_key,
-        compare_items=_compare_items,
-        compare_loaded_paths=_compare_loaded_paths,
-        compare_names=_compare_names,
-        compare_note=_compare_note,
-        compare_parts=_compare_parts,
-        compare_published=_compare_published,
-        compare_request_load=_compare_request_load,
-        compare_resort=_compare_resort,
-        compare_set_axis=_compare_set_axis,
-        compare_tick_note=_compare_tick_note,
-        compare_uid=_compare_uid,
-        kind_state=_kind_state,
-        project_kind_state=_project_kind_state,
-        rebuild_compare_tree=_rebuild_compare_tree,
-        refresh_compare=_refresh_compare,
-        refresh_compare_now=_refresh_compare_now,
-        set_compare_items=_set_compare_items,
-        set_compare_parts=_set_compare_parts,
-        sync_tree_selection=_sync_compare_tree_selection,
-        open_compare=open_compare)
-
-    # what the rows of the Statistics view follow beside its selection
-    # (app/features/compare_parts)
-    from fesviz.app.features import compare_parts as _feature_compare_parts
-    _feature_compare_parts.register(
-        core,
-        _compare=_compare,
-        _compare_add=statistics_tree.compare_add,
-        _compare_parts=_compare_parts,
-        _property_or_note=_property_or_note,
-        _rebuild_compare_tree=_rebuild_compare_tree,
-        _refresh_compare=_refresh_compare,
-        _refresh_compare_rows=_refresh_compare_rows,
-        _set_compare_parts=_set_compare_parts,
-        _sync_compare_tree_selection=_sync_compare_tree_selection)
+        tree_tick=_tree_tick)
 
     # a panel closes; the trees' right-click menu (app/features/panels)
     from fesviz.app.features import panels as _feature_panels
@@ -1300,7 +1210,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _CALC_KEYS=_CALC_KEYS,
         _CROSSPLOT_WATCHED=_CROSSPLOT_WATCHED,
         _clear_selection_of=_clear_selection_of,
-        _close_compare_view=_close_compare_view,
+        _close_compare_view=statistics.close_compare_view,
         _derived_gc=_derived_gc,
         _drop_block_highlight=_drop_block_highlight,
         _slicer_armed=_slicer_armed,

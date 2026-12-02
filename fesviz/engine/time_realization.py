@@ -69,7 +69,7 @@ def register_per_view_time_label(state, tree, time_value_var, label_var):
     the global label format instead of showing the raw float.
 
     Also bumps `ui_per_view_time_pulse`, a shared monotonic
-    counter the Statistics view watches (app/features/compare_parts)
+    counter the Statistics view watches (units/statistics)
     so that a 3D view's rows follow that view's time.
     `time_value_<panel_id>` is dynamic per view, so no static
     watcher can name it; the pulse gives every per-view TC a single,

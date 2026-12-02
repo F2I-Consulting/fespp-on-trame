@@ -12,8 +12,8 @@ pins, refuses what a following row cannot take and computes the tab again
 only when it shows something else; the session door gives new uids; the
 right-click menu, the layout, an object replaced by a new version.
 
-What the Statistics view lends the unit (app/features/compare) is faked over
-plain data (`_Statistics`): what is pinned here is what the unit does with it."""
+The Statistics view the unit takes (units/statistics) is faked over plain data
+(`_Statistics`): what is pinned here is what the unit does with it."""
 from types import SimpleNamespace
 
 from fesviz.app.core.lifecycle import EVENTS, Lifecycle
@@ -29,14 +29,6 @@ from fesviz.engine import stats_supports
 from fesviz.engine import tick_confirm
 from fesviz.units.statistics_tree import StatisticsTree
 from tests.unit.test_compare_rows import _tree
-
-# the services of the Statistics view the unit takes, by their names
-SERVICES = ("compare_current_kind", "compare_index", "compare_item_key", "compare_items", "compare_loaded_paths",
-            "compare_names", "compare_note", "compare_parts", "compare_request_load", "compare_resort",
-            "compare_set_axis", "compare_tick_note", "compare_uid", "kind_state", "project_kind_state",
-            "rebuild_compare_tree", "refresh_compare", "refresh_compare_now", "set_compare_items",
-            "set_compare_parts", "sync_tree_selection", "open_compare")
-
 
 class _State(SimpleNamespace):
     """A trame state: names read and written at once, as attributes or as
@@ -86,23 +78,19 @@ class _Controller:
 
 
 class _Statistics:
-    """What the Statistics view lends its tree's unit, over plain data: the
+    """The Statistics view as its tree's unit uses it, over plain data: its
+    memory `compare`, the ticks it published `compare_published`; the
     selection is `ui_compare_items`, the parts `ui_compare_parts`; the notes
     said, the reads asked and the other calls are kept in order. Writing the
     selection or the parts publishes the tree's eyes, as the view does."""
 
     def __init__(self, state, path_map):
         self.state = state
-        self.memory = {"views": ["compare_1"], "path_map": dict(path_map), "pending": {}, "confirm": None,
-                       "kinds": {}}
-        self.published = {}
+        self.compare = {"views": ["compare_1"], "path_map": dict(path_map), "pending": {}, "confirm": None,
+                        "kinds": {}}
+        self.compare_published = {}
         self.uid = 0
         self.said, self.reads, self.calls = [], [], []
-
-    def services(self):
-        """The unit's named parameters that are the view's."""
-        return dict({name: getattr(self, name) for name in SERVICES},
-                    compare=self.memory, compare_published=self.published)
 
     def compare_current_kind(self):
         return getattr(self.state, "ui_compare_tab", "") or ""
@@ -151,7 +139,7 @@ class _Statistics:
         return f"i{self.uid}"
 
     def kind_state(self, kind):
-        return self.memory["kinds"].setdefault(kind, {"baseline": "", "sort_key": "", "sort_asc": True,
+        return self.compare["kinds"].setdefault(kind, {"baseline": "", "sort_key": "", "sort_asc": True,
                                                      "visible_metrics": ["Mean"], "dist_opts": {}})
 
     def project_kind_state(self):
@@ -159,7 +147,7 @@ class _Statistics:
 
     def rebuild_compare_tree(self, items=None):
         self.calls.append("rebuild")
-        if items is not None and self.memory["views"]:
+        if items is not None and self.compare["views"]:
             self.set_compare_items(items)
 
     def refresh_compare(self):
@@ -180,12 +168,12 @@ class _Statistics:
         self.sync_tree_selection()
 
     def sync_tree_selection(self):
-        if self.memory["confirm"]:
+        if self.compare["confirm"]:
             return
         have = {item["path"] for item in self.compare_items()} | set(self.compare_parts())
-        leaves = [leaf for leaf, real in self.memory["path_map"].items() if real in have]
-        for view_id in self.memory["views"]:
-            self.published[view_id] = set(leaves)
+        leaves = [leaf for leaf, real in self.compare["path_map"].items() if real in have]
+        for view_id in self.compare["views"]:
+            self.compare_published[view_id] = set(leaves)
             self.state[f"compare_tree_selected__{view_id}"] = leaves
 
     def open_compare(self):
@@ -247,7 +235,7 @@ def _session(monkeypatch):
 
     unit = StatisticsTree(core, ask_tick=ask_tick,
                           tree_tick=lambda view_id, kind, selection: told.ticks.append((view_id, kind, selection)),
-                          **statistics.services())
+                          statistics=statistics)
 
     def watcher(*keys):
         return next(function for watched, function in state.watchers if watched == keys)
@@ -280,7 +268,7 @@ def test_what_the_tree_the_view_and_the_session_call_keep_their_names(monkeypatc
     # the tree laid out by kind, its checkbox channel empty; its per-view keys wait for the view
     new = {key: value for key, value in session.state.written().items() if key not in session.seeded}
     assert new == {"ui_compare_tree_layout": "kind", "compare_tick": None}
-    assert session.call.compare_tree_map() == session.statistics.memory["path_map"]
+    assert session.call.compare_tree_map() == session.statistics.compare["path_map"]
 
 
 # ---- the checkbox: the session's load -------------------------------------------------
@@ -313,20 +301,20 @@ def test_a_tick_said_from_outside_asks_before_reading_a_lot_a_yes_replays_it(mon
     # same box as every tree asks, and nothing moves meanwhile
     porosity = [paths["poro"], paths["poro_mr"], paths["poro_h"], paths["formula"]]
     assert [(question.count, question.shown) for question in told.asked] == [(2, False)]
-    assert statistics.memory["confirm"] == {"vid": "compare_1", "ticked": porosity}
+    assert statistics.compare["confirm"] == {"vid": "compare_1", "ticked": porosity}
     assert _paths(statistics) == [] and statistics.reads == []
     told.asked[0].yes()
-    assert statistics.memory["confirm"] is None
+    assert statistics.compare["confirm"] is None
     assert statistics.reads == [[paths["poro_mr"], paths["poro_h"]]]
-    assert statistics.memory["pending"] == {paths["poro_mr"]: compare_dispatch.LOADING,
-                                            paths["poro_h"]: compare_dispatch.LOADING}
+    assert statistics.compare["pending"] == {paths["poro_mr"]: compare_dispatch.LOADING,
+                                             paths["poro_h"]: compare_dispatch.LOADING}
     assert _paths(statistics) == porosity
     assert statistics.calls[-2:] == ["rebuild", ("tick note", [])]
     # a no: nothing read, the boxes go back to what the view holds
     session.call.compare_tree_paths("compare_1", [session.leaf[paths["perm"]], "/compare/k3"])
     assert told.asked[-1].count == 2
     told.asked[-1].no()
-    assert statistics.memory["confirm"] is None and len(statistics.reads) == 1
+    assert statistics.compare["confirm"] is None and len(statistics.reads) == 1
     assert _paths(statistics) == porosity
 
 
@@ -336,7 +324,7 @@ def test_the_server_s_own_rewrite_coming_back_is_no_gesture(monkeypatch):
     session.call.compare_tree_paths("compare_1", [leaf[paths["poro"]]])
     assert _paths(statistics) == [paths["poro"]] and statistics.reads == [[]]
     calls = list(statistics.calls)
-    session.call.compare_tree_paths("compare_1", sorted(statistics.published["compare_1"]))
+    session.call.compare_tree_paths("compare_1", sorted(statistics.compare_published["compare_1"]))
     # a part the panel holds is no item either
     session.call.compare_tree_paths("compare_1", [leaf[paths["poro"]], leaf[paths["w1"]]])
     assert statistics.calls == calls and statistics.reads == [[]]
@@ -360,7 +348,7 @@ def test_an_eye_on_a_property_brings_its_kind_and_the_3d_view_in_use_paints_it_l
     assert _paths(session.statistics) == [paths["poro"], paths["poro_h"]]
     assert session.core.eyes.shown["view_1"] == [paths["perm"], paths["poro_h"], paths["poro"]]
     assert session.told.domain == [("view_1", [paths["poro_h"], paths["poro"]])]
-    assert "asked" not in session.statistics.memory
+    assert "asked" not in session.statistics.compare
     # its eye again: it closes, the 3D view's on it too
     session.call.compare_tree_eye("compare_1", {"path": leaf[paths["poro"]]})
     assert paths["poro"] not in _paths(session.statistics)
@@ -400,7 +388,7 @@ def test_the_boxes_and_the_eyes_are_published_per_view_once(monkeypatch):
     session.call.panel_tree_eyes("reconcile_1", "reconcile")
     assert state.reconcile_tree_shown__reconcile_1 == [paths["w1"], paths["poro"], paths["perm"], "/marker"]
     # no Statistics view open: its tree is left alone, the well log's follows
-    session.statistics.memory["views"] = []
+    session.statistics.compare["views"] = []
     state.visible_paths__view_1 = []
     state.writes.clear()
     session.unit.sync_panel_tree_eyes()
@@ -551,7 +539,7 @@ def test_the_session_door_restores_under_new_uids_and_reads_what_it_holds(monkey
     assert porosity["dist_opts"] == dict(COMPARE_DIST_OPTS, nbins=12)
     # what it holds and the session does not read is read, and waits
     assert statistics.reads[-1] == [paths["poro_mr"], paths["north"]]
-    assert statistics.memory["pending"] == {paths["poro_mr"]: compare_dispatch.LOADING}
+    assert statistics.compare["pending"] == {paths["poro_mr"]: compare_dispatch.LOADING}
     assert statistics.calls[-4:] == ["rebuild", "open", "refresh now", ("tick note", [])]
     # a document saved before the parts knew no Mean (L): it is not left out by a choice
     call.session_compare_restore({"kinds": {"porosity": {"visible_metrics": ["Mean"]}}})
@@ -590,7 +578,7 @@ def test_an_object_replaced_by_a_new_version_moves_its_rows_which_wait_for_it(mo
                                                                          paths["w1"]) else path)
     # a row on what the session does not read stays where it is
     assert _paths(statistics) == [f"{paths['poro']}_v2", paths["poro_h"]]
-    assert statistics.memory["pending"] == {f"{paths['poro']}_v2": compare_dispatch.LOADING}
+    assert statistics.compare["pending"] == {f"{paths['poro']}_v2": compare_dispatch.LOADING}
     assert statistics.compare_parts() == [f"{paths['w1']}_v2"] and "rebuild" in statistics.calls
 
 

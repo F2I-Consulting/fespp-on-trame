@@ -178,8 +178,8 @@ SUFFIXED_VARS = (
     ("reconcile_tree_colour__", lambda: None),
     # Declared by their panel only (factory None, see above): the Statistics
     # panel's open family cards and where they were left, and its trees
-    # (widgets/compare_tree), whose selection and eyes boot republishes when
-    # the panel opens (`_ensure_compare_view`)
+    # (widgets/compare_tree), whose selection and eyes the server republishes
+    # when the panel opens (units/statistics, `_ensure_view`)
     ("compare_tree_open__", None),
     ("compare_card_layout__", None),
     ("compare_tree_selected__", None),

@@ -125,7 +125,7 @@ class CompareTree:
             kind_built=True,
             layout_change=(server.controller.compare_tree_layout, "[$event]"),
             # every 3D view's extracts: an extract's eye adds its rows, deleting
-            # it is its view's business (app/features/compare_parts)
+            # it is its view's business (units/statistics)
             session_rows=("ui_compare_session_rows || []",),
             session_eye=(server.controller.compare_session_eye, f"[$event, '{vid}']"),
         )

@@ -35,6 +35,14 @@ KNOWN_ELSEWHERE = {
     # Unselect and a selection let go drop it
     "ui_nav_has_pick__": ["app/features/load_reactions.py", "app/features/rep_highlight.py",
                           "app/features/selection_state.py", "app/features/view_context_menu.py"],
+    # the Statistics view's session door gives a document's selection back under new uids
+    "ui_compare_items": ["units/statistics_tree.py"],
+    # "Stats", the tree's "Set as baseline", the widget's tab and a document show a kind's tab
+    "ui_compare_tab": ["units/statistics_tree.py"],
+    # the reader closes the Statistics view's note band
+    "ui_compare_note": ["units/statistics_tree.py"],
+    # the mouse's readout: the per-view wiring reads each sample of the pointer into it
+    "ui_cursor_pos__": ["app/features/view_wiring.py"],
 }
 
 

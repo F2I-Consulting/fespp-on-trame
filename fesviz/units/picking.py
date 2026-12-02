@@ -50,7 +50,7 @@ class Picking(Unit):
 
     - `unhighlight_extracts(view_id)`: the highlights of the view's selection extracts cleared (app/features/selection_state);
     - `clear_selection_of(view_id)`: the source's selection cleared when the view holds it, True if it did (app/features/selection_state);
-    - `colormap_array_path(view_id, path)`: the array the Colormap card edits for a node (app/features/colormap_card);
+    - `colormap_array_path(view_id, path)`: the array the Colormap card edits for a node (units/colormap);
     - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
     - `drop_block_highlight()`: the tree's block highlight dropped, the pick taking the one selection channel (app/features/rep_highlight);
     - `globe_scene(view_id)`: the scene of a Globe view, None for any other view (app/features/globe);

@@ -47,33 +47,9 @@ class StatisticsTree(Unit):
 
     `core` (app/core/context.Core) gives the shared services: the state,
     the controller, `ctx`, the tree, the panel trees, the eyes, the app's
-    events and the multi-view. The rest is named; first what the Statistics
-    view lends it (app/features/compare):
+    events and the multi-view. The rest is named:
 
-    - `compare`: the view's memory: views open, the tree's path map, reads awaited, a tick's question, kind states;
-    - `compare_current_kind()`: the kind tab shown;
-    - `compare_index(items, ref)`: the index of the item a widget event names, by its uid or its key;
-    - `compare_item_key(item)`: an item's key, its property at its realization and time step;
-    - `compare_items()`: the selection, normalised;
-    - `compare_loaded_paths()`: the properties whose values the session holds;
-    - `compare_names(paths)`: properties as a note names them;
-    - `compare_note(text, severity, next_step)`: the view's note band;
-    - `compare_parts()`: the parts of a grid whose rows follow the items of their grid;
-    - `compare_published`: {view: the tree's ticks the server last published};
-    - `compare_request_load(paths)`: the session asked to read properties; gives those that will never come;
-    - `compare_resort()`: the rows already computed, sorted again;
-    - `compare_set_axis(which, uid)`: an axis of the tab's cross-plot picked;
-    - `compare_tick_note(stuck)`: what a tick did not do, said;
-    - `compare_uid()`: a new item's uid;
-    - `kind_state(kind)`: one kind tab's own state;
-    - `project_kind_state()`: the shown kind's state into the widget's keys;
-    - `rebuild_compare_tree(items=None)`: the tree built again, `items` written with it;
-    - `refresh_compare()`: what the view shows, computed again one turn later;
-    - `refresh_compare_now()`: what the view shows, computed again now;
-    - `set_compare_items(items)`: the selection written;
-    - `set_compare_parts(parts)`: the parts written;
-    - `sync_tree_selection()`: the tree's eyes (`compare_tree_selected__`) follow the selection;
-    - `open_compare()`: the view opened, or focused;
+    - `statistics`: the Statistics view: its selection, parts, kind tabs, note and tree's xml (units/statistics);
 
     then the session's tick (app/features/tick_question):
 
@@ -97,39 +73,11 @@ class StatisticsTree(Unit):
     owned_keys = {"ui_compare_tree_layout": "kind", "compare_tick": None, "compare_tree_loaded__": None,
                   "compare_tree_eyeable__": None, "compare_tree_eye__": None, "compare_tree_shown__": None}
 
-    def __init__(self, core, *, ask_tick, tree_tick, compare, compare_current_kind, compare_index,
-                 compare_item_key, compare_items, compare_loaded_paths, compare_names, compare_note,
-                 compare_parts, compare_published, compare_request_load, compare_resort, compare_set_axis,
-                 compare_tick_note, compare_uid, kind_state, project_kind_state, rebuild_compare_tree,
-                 refresh_compare, refresh_compare_now, set_compare_items, set_compare_parts,
-                 sync_tree_selection, open_compare):
+    def __init__(self, core, *, statistics, ask_tick, tree_tick):
         self.panel_trees = core.panel_trees
+        self.statistics = statistics
         self.ask_tick = ask_tick
         self.tree_tick = tree_tick
-        self.compare = compare
-        self.compare_current_kind = compare_current_kind
-        self.compare_index = compare_index
-        self.compare_item_key = compare_item_key
-        self.compare_items = compare_items
-        self.compare_loaded_paths = compare_loaded_paths
-        self.compare_names = compare_names
-        self.compare_note = compare_note
-        self.compare_parts = compare_parts
-        self.compare_published = compare_published
-        self.compare_request_load = compare_request_load
-        self.compare_resort = compare_resort
-        self.compare_set_axis = compare_set_axis
-        self.compare_tick_note = compare_tick_note
-        self.compare_uid = compare_uid
-        self.kind_state = kind_state
-        self.project_kind_state = project_kind_state
-        self.rebuild_compare_tree = rebuild_compare_tree
-        self.refresh_compare = refresh_compare
-        self.refresh_compare_now = refresh_compare_now
-        self.set_compare_items = set_compare_items
-        self.set_compare_parts = set_compare_parts
-        self.sync_tree_selection = sync_tree_selection
-        self.open_compare = open_compare
         super().__init__(core)
         core.ctx.stats_follow_eyes = self.stats_follow_eyes
         # the view in the one grammar (app/scene/panel_trees): its tree speaks
@@ -147,10 +95,10 @@ class StatisticsTree(Unit):
         the session reads (an extract is its view's, it comes back with it),
         its tab and each kind tab's state."""
         selected = self._selected()
-        return {"items": [dict(item) for item in self.compare_items()],
-                "parts": [part for part in self.compare_parts() if part in selected],
+        return {"items": [dict(item) for item in self.statistics.compare_items()],
+                "parts": [part for part in self.statistics.compare_parts() if part in selected],
                 "tab": getattr(self.state, "ui_compare_tab", "") or "",
-                "kinds": copy.deepcopy(self.compare["kinds"])}
+                "kinds": copy.deepcopy(self.statistics.compare["kinds"])}
 
     def session_compare_restore(self, saved):
         """The view as a document saved it, its items under new uids. Returns
@@ -159,13 +107,13 @@ class StatisticsTree(Unit):
         renamed, items = {}, []
         for item in saved.get("items") or ():
             new = dict(item)
-            new["uid"] = self.compare_uid()
+            new["uid"] = self.statistics.compare_uid()
             if item.get("uid"):
                 renamed[item["uid"]] = new["uid"]
             items.append(new)
         self.state.ui_compare_items = items
         parts = list(saved.get("parts") or ())
-        self.set_compare_parts(parts)
+        self.statistics.set_compare_parts(parts)
         self._restore_kinds(saved, renamed)
         if saved.get("tab"):
             self.state.ui_compare_tab = saved["tab"]
@@ -175,10 +123,10 @@ class StatisticsTree(Unit):
         selected = self._selected()
         stuck = self._read_plan(plan, [part for part in parts if part not in selected])
         if plan["to_load"]:
-            self.rebuild_compare_tree()
-        self.open_compare()
-        self.refresh_compare_now()
-        self.compare_tick_note(stuck)
+            self.statistics.rebuild_compare_tree()
+        self.statistics.open_compare()
+        self.statistics.refresh_compare_now()
+        self.statistics.compare_tick_note(stuck)
         return renamed
 
     def _restore_kinds(self, saved, renamed):
@@ -198,8 +146,8 @@ class StatisticsTree(Unit):
                 tab["dist_opts"] = dict(COMPARE_DIST_OPTS, **tab["dist_opts"])
             # a document written by hand may say part of it: the rest is the
             # kind's default
-            self.compare["kinds"].pop(kind, None)
-            self.kind_state(kind).update(tab)
+            self.statistics.compare["kinds"].pop(kind, None)
+            self.statistics.kind_state(kind).update(tab)
 
     # ---- "Stats" and the eyes of the 3D views' trees ----------------------------------
 
@@ -214,7 +162,7 @@ class StatisticsTree(Unit):
         self._join_selection(entries)
         self.state.ui_compare_tab = self._kind_of(entries[-1]["path"])
         self.controller.open_compare()
-        self.refresh_compare()
+        self.statistics.refresh_compare()
 
     def _join_selection(self, entries):
         """Each entry ({path, real, ts}) joins the selection at the realization
@@ -227,7 +175,7 @@ class StatisticsTree(Unit):
                    for entry in entries or () if isinstance(entry, dict) and entry.get("path")]
         if not entries:
             return
-        items = self.compare_items()
+        items = self.statistics.compare_items()
         have = {(item["path"], item["real"], item["ts"]) for item in items}
         fresh = []
         for entry in entries:
@@ -247,7 +195,7 @@ class StatisticsTree(Unit):
         # the leaf of a property being read says so, as it does on a tick —
         # unless no view is open yet to hold a tree
         self._write_items(merged, rebuild=bool(plan["to_load"]))
-        self.compare_tick_note(stuck)
+        self.statistics.compare_tick_note(stuck)
 
     def stats_follow_eyes(self, opened, closed):
         """An eye of a 3D view's tree opened or closed: the Statistics view's on
@@ -255,16 +203,16 @@ class StatisticsTree(Unit):
         one-eye-per-grid rule closes by itself stays here: this view shows
         several properties of one grid."""
         parts = set(stats_supports.assembly_parts(self.tree))
-        held = self.compare_parts()
+        held = self.statistics.compare_parts()
         kept = ([part for part in held if part not in closed]
                 + [part for part in opened if part in parts and part not in held])
         if kept != held:
-            self.set_compare_parts(kept)
+            self.statistics.set_compare_parts(kept)
         self._keep_rows(lambda item: item["path"] not in closed)
         properties = [path for path in opened if node_facts.is_property(self.tree, path)]
         self._keep_kinds_of(properties)
         self._join_selection([{"path": path} for path in properties])
-        self.refresh_compare()
+        self.statistics.refresh_compare()
 
     def _keep_kinds_of(self, paths):
         """The properties among `paths` are the kind last asked for: the rows
@@ -278,17 +226,17 @@ class StatisticsTree(Unit):
 
     def _keep_rows(self, keep):
         """The items `keep(item)` accepts stay; written only when one leaves."""
-        items = self.compare_items()
+        items = self.statistics.compare_items()
         rows = [item for item in items if keep(item)]
         if len(rows) != len(items):
-            self.set_compare_items(rows)
+            self.statistics.set_compare_items(rows)
 
     # ---- the tree's checkboxes and what the view holds ------------------------------------
 
     def compare_tree_map(self):
         """The docked tree's synthetic path -> real property path (the
         harness ticks through it, as a click would)."""
-        return dict(self.compare["path_map"])
+        return dict(self.statistics.compare["path_map"])
 
     def compare_tree_paths(self, view_id, paths):
         """What the panel holds, said from outside its tree (the assistant's
@@ -301,7 +249,7 @@ class StatisticsTree(Unit):
         leaf is itself, a KIND or REPRESENTATION folder is every leaf under
         it — the widget sends the folder's own path and the cascade is the
         server's, exactly as in the data tree."""
-        path_map = self.compare["path_map"]
+        path_map = self.statistics.compare["path_map"]
         ticked = []
         for synthetic in paths or ():
             hits = ([path_map[synthetic]] if synthetic in path_map
@@ -316,7 +264,7 @@ class StatisticsTree(Unit):
         is no item: `_hold`)."""
         view_id = str(view_id or "")
         incoming = [path for path in (paths or ()) if path and not _is_part(path)]
-        published = self.compare_published
+        published = self.statistics.compare_published
         if view_id in published and set(incoming) == {path for path in published[view_id] if not _is_part(path)}:
             # the server's own rewrite coming back, not a gesture
             return
@@ -332,7 +280,7 @@ class StatisticsTree(Unit):
         would pull the property out of the 3D views showing it.
         Above `max_load` unread properties the tick ASKS first and this
         returns having changed nothing."""
-        items = self.compare_items()
+        items = self.statistics.compare_items()
         plan = self._tick_plan(ticked, items, max_load=max_load)
         if plan["confirm"]:
             self._ask_first(view_id, ticked, plan["confirm"])
@@ -341,26 +289,26 @@ class StatisticsTree(Unit):
         if plan["to_load"]:
             # the leaves of the properties being read now say "loading",
             # and the rebuild writes the selection once
-            self.rebuild_compare_tree(plan["items"])
+            self.statistics.rebuild_compare_tree(plan["items"])
         elif plan["items"] != items:
-            self.set_compare_items(plan["items"])
+            self.statistics.set_compare_items(plan["items"])
         else:
             # nothing changed but the widget may hold a folder tick: give it
             # back the leaves it actually stands for
-            self.sync_tree_selection()
-        self.compare_tick_note(stuck)
+            self.statistics.sync_tree_selection()
+        self.statistics.compare_tick_note(stuck)
 
     def _tick_plan(self, paths, items, max_load=None):
         """What ticking `paths` means for `items` (engine/compare_tree.tick_plan),
         over what the session holds and what it waits for."""
-        return compare_tree.tick_plan(paths, items, self.compare_loaded_paths(), self.compare["pending"],
-                                      max_load=max_load)
+        return compare_tree.tick_plan(paths, items, self.statistics.compare_loaded_paths(),
+                                      self.statistics.compare["pending"], max_load=max_load)
 
     def _read_plan(self, plan, also=()):
         """What `plan` waits for kept, its reads and `also` asked; gives what
         will never come (`compare_request_load`)."""
-        self.compare["pending"] = plan["pending"]
-        return self.compare_request_load(plan["to_load"] + list(also))
+        self.statistics.compare["pending"] = plan["pending"]
+        return self.statistics.compare_request_load(plan["to_load"] + list(also))
 
     def _ask_first(self, view_id, ticked, to_read):
         """One click that would read more than it can show asks first —
@@ -368,20 +316,20 @@ class StatisticsTree(Unit):
         kept here and replayed on a yes: nothing is read, nothing joins the
         view, and the boxes stay as the user left them until the
         answer (`sync_tree_selection` stands back meanwhile)."""
-        self.compare["confirm"] = {"vid": str(view_id or ""), "ticked": list(ticked)}
+        self.statistics.compare["confirm"] = {"vid": str(view_id or ""), "ticked": list(ticked)}
         self.ask_tick(len(to_read), self._confirmed, self._declined, shown=False)
 
     def _confirmed(self):
         """A yes: the tick that asked is replayed, uncapped."""
-        request = self.compare["confirm"]
-        self.compare["confirm"] = None
+        request = self.statistics.compare["confirm"]
+        self.statistics.compare["confirm"] = None
         if request:
             self._apply_tick(request["vid"], request["ticked"])
 
     def _declined(self):
         """A no: nothing was read, the boxes go back to what the view holds."""
-        self.compare["confirm"] = None
-        self.sync_tree_selection()
+        self.statistics.compare["confirm"] = None
+        self.statistics.sync_tree_selection()
 
     def _on_compare_tick(self, compare_tick=None, **_changes):
         """A checkbox of the Statistics tree: read or unload, as anywhere —
@@ -408,7 +356,7 @@ class StatisticsTree(Unit):
         view when it is open. A recipe has an eye and no box."""
         boxes = self._leaves_of(self._selected())
         able = self._held_leaves()
-        for view_id in list(self.compare["views"]):
+        for view_id in list(self.statistics.compare["views"]):
             self._publish(f"compare_tree_loaded__{view_id}", boxes)
             self._publish(f"compare_tree_eyeable__{view_id}", able)
 
@@ -416,7 +364,7 @@ class StatisticsTree(Unit):
         """The synthetic paths whose object the session holds: its selection,
         and the recipes, which no selection holds. They may carry an eye."""
         selected = self._selected()
-        return [leaf for leaf, real in self.compare["path_map"].items()
+        return [leaf for leaf, real in self.statistics.compare["path_map"].items()
                 if real in selected or derived_props.is_derived(real)]
 
     # ---- the eyes of the docked trees ----------------------------------------------------
@@ -473,15 +421,15 @@ class StatisticsTree(Unit):
         a 3D view is SHOWING, and which ones it could show (the ones the
         session holds — an eye on a property with no values would be a door
         onto nothing)."""
-        if not self.compare["views"]:
+        if not self.statistics.compare["views"]:
             return
         # and its boxes: a view opened on a tree the same as before (nothing
         # read since) gets them from here, no change of the tree announcing it
         self._sync_tree_loaded()
-        held = set(self.compare_loaded_paths())
+        held = set(self.statistics.compare_loaded_paths())
         eyes = self._leaves_of(self._visible_paths())
         able = self._leaves_of(held)
-        for view_id in list(self.compare["views"]):
+        for view_id in list(self.statistics.compare["views"]):
             self._publish(f"compare_tree_eye__{view_id}", eyes)
             self._publish(f"compare_tree_shown__{view_id}", able)
 
@@ -534,16 +482,16 @@ class StatisticsTree(Unit):
 
     def _view_ids(self):
         """The Statistics views open (one at most)."""
-        return list(self.compare["views"])
+        return list(self.statistics.compare["views"])
 
     def _held(self, view_id):
         """What the view holds, in its tree's paths: the ticks last published."""
-        return sorted(self.compare_published.get(view_id) or ())
+        return sorted(self.statistics.compare_published.get(view_id) or ())
 
     def _leaves_of(self, real_paths):
         """The tree's synthetic paths that stand for one of `real_paths`."""
         real_paths = set(real_paths)
-        return [leaf for leaf, real in self.compare["path_map"].items() if real in real_paths]
+        return [leaf for leaf, real in self.statistics.compare["path_map"].items() if real in real_paths]
 
     def _view_title(self, view_id):
         """The view's title, as a question about it names it."""
@@ -561,8 +509,8 @@ class StatisticsTree(Unit):
         properties = [path for path in paths if not _is_part(path)]
         if not properties:
             return [path for path in held if not _is_part(path)] + parts
-        path_map = self.compare["path_map"]
-        self.compare["asked"] = [path_map[path] for path in properties if path in path_map]
+        path_map = self.statistics.compare["path_map"]
+        self.statistics.compare["asked"] = [path_map[path] for path in properties if path in path_map]
         kinds = {self._kind_of(path_map.get(path)) for path in properties}
         same = [leaf for leaf in self._held_leaves()
                 if not _is_part(leaf) and self._kind_of(path_map.get(leaf)) in kinds]
@@ -575,14 +523,15 @@ class StatisticsTree(Unit):
         got here, an eye reads nothing. The 3D view in use follows, the
         properties whose eye was asked for (`_eye_opens`) given last: they
         paint their grid, over those of their kind that came with them."""
-        path_map = self.compare["path_map"]
-        before = set(self.compare_published.get(view_id) or ())
-        asked = self.compare.pop("asked", ())
+        path_map = self.statistics.compare["path_map"]
+        before = set(self.statistics.compare_published.get(view_id) or ())
+        asked = self.statistics.compare.pop("asked", ())
         opened = [path_map[path] for path in paths if path in path_map and path not in before]
         self._eyes_follow(sorted(opened, key=lambda path: path in asked),
                           [path_map[path] for path in before if path in path_map and path not in set(paths)])
-        self.set_compare_parts([path_map[path] for path in paths if _is_part(path) and path in path_map]
-                               + [part for part in self.compare_parts() if stats_supports.is_extract(part)])
+        self.statistics.set_compare_parts(
+            [path_map[path] for path in paths if _is_part(path) and path in path_map]
+            + [part for part in self.statistics.compare_parts() if stats_supports.is_extract(part)])
         self._hold_properties(view_id, paths)
 
     def _eyes_follow(self, opened, closed):
@@ -611,25 +560,25 @@ class StatisticsTree(Unit):
         selects it next, what the session still reads of the old one; meanwhile
         it waits, as a tick's read does. A recipe stays on its grid, and says
         so when that one leaves."""
-        items = self.compare_items()
+        items = self.statistics.compare_items()
         selected = self._selected()
         followed = [dict(item, path=moved(item["path"])) if item["path"] in selected else item for item in items]
         if followed != items:
-            loaded = set(self.compare_loaded_paths())
-            self.compare["pending"].update({now["path"]: compare_dispatch.LOADING
-                                            for now, was in zip(followed, items)
-                                            if now["path"] != was["path"] and now["path"] not in loaded})
+            loaded = set(self.statistics.compare_loaded_paths())
+            self.statistics.compare["pending"].update({now["path"]: compare_dispatch.LOADING
+                                                       for now, was in zip(followed, items)
+                                                       if now["path"] != was["path"] and now["path"] not in loaded})
             # the tree lists it from now on: what comes next holds it by its leaf
             self._write_items(followed, rebuild=True)
-        self.set_compare_parts([moved(part) for part in self.compare_parts()])
+        self.statistics.set_compare_parts([moved(part) for part in self.statistics.compare_parts()])
 
     def _write_items(self, items, rebuild):
         """The selection written once: by the tree's rebuild when `rebuild`
         and a view is open to hold the tree, else as it is."""
-        if rebuild and self.compare["views"]:
-            self.rebuild_compare_tree(items)
+        if rebuild and self.statistics.compare["views"]:
+            self.statistics.rebuild_compare_tree(items)
         else:
-            self.set_compare_items(items)
+            self.statistics.set_compare_items(items)
 
     # ---- the tree's layout and right-click menu --------------------------------------------
 
@@ -637,7 +586,7 @@ class StatisticsTree(Unit):
         """The docked tree's layout: by kind the server builds it, else the widget
         groups the representations it is given."""
         self.state.ui_compare_tree_layout = str(mode or "") or "kind"
-        self.rebuild_compare_tree()
+        self.statistics.rebuild_compare_tree()
 
     def compare_tree_action(self, _view_id, event):
         """The right-click menu of the docked tree: the baseline, and what the
@@ -645,7 +594,7 @@ class StatisticsTree(Unit):
         `when` offers the baseline on what the panel holds."""
         event = event if isinstance(event, dict) else {}
         action = event.get("action")
-        real = self.compare["path_map"].get(event.get("path"))
+        real = self.statistics.compare["path_map"].get(event.get("path"))
         if not action or not real:
             return
         if action == "compare-health":
@@ -656,18 +605,18 @@ class StatisticsTree(Unit):
     def _toggle_baseline(self, real):
         """"Set as baseline" on a property the panel holds; on the baseline
         itself, back to plain statistics."""
-        hit = next((item for item in self.compare_items() if item.get("path") == real), None)
+        hit = next((item for item in self.statistics.compare_items() if item.get("path") == real), None)
         if hit is None:
-            self.compare_note(
-                f"{self.compare_names([real])} is no longer in the statistics,"
+            self.statistics.compare_note(
+                f"{self.statistics.compare_names([real])} is no longer in the statistics,"
                 " so there is nothing to act on. Tick it again to put it"
                 " back.")
             return
         # the tree names any kind: its tab shows what the gesture did
         own = self._kind_of(real)
         self.state.ui_compare_tab = own
-        uid = hit.get("uid") or self.compare_item_key(hit)
-        self.compare_set("baseline", "" if self.kind_state(own)["baseline"] == uid else uid)
+        uid = hit.get("uid") or self.statistics.compare_item_key(hit)
+        self.compare_set("baseline", "" if self.statistics.kind_state(own)["baseline"] == uid else uid)
 
     # ---- the widget's one `set` channel -------------------------------------------------
 
@@ -680,12 +629,12 @@ class StatisticsTree(Unit):
         other panel — the widget has no say in it, and no `view_id` to send."""
         if self._on_following_row(key, value):
             return
-        items = self.compare_items()
-        kind = self.compare_current_kind()
+        items = self.statistics.compare_items()
+        kind = self.statistics.compare_current_kind()
         if key == "tab":
             self._show_tab(value)
         elif key == "xplot_axis":
-            self.compare_set_axis(*_pair(value))
+            self.statistics.compare_set_axis(*_pair(value))
             return
         elif key == "baseline":
             self._set_baseline(items, kind, value)
@@ -719,7 +668,7 @@ class StatisticsTree(Unit):
             return
         else:
             return
-        self.refresh_compare()
+        self.statistics.refresh_compare()
 
     def _show_tab(self, kind):
         """The tab of `kind`, else the first one."""
@@ -730,42 +679,42 @@ class StatisticsTree(Unit):
         """The baseline is an ITEM (its uid): it follows the row, whatever
         realization or time step it is moved to; it is its own kind's,
         whichever tab is shown. A row that is not there: the tab's own goes."""
-        index = self.compare_index(items, ref)
+        index = self.statistics.compare_index(items, ref)
         if index is not None:
             own = self._kind_of(items[index]["path"])
-            self.kind_state(own)["baseline"] = items[index].get("uid") or ""
+            self.statistics.kind_state(own)["baseline"] = items[index].get("uid") or ""
         elif kind:
-            self.kind_state(kind)["baseline"] = ""
+            self.statistics.kind_state(kind)["baseline"] = ""
 
     def _drop_row(self, items, ref):
         """ONE row, not every item of that property: a pinned copy and its
         source share an item key until the source moves on."""
-        index = self.compare_index(items, ref)
+        index = self.statistics.compare_index(items, ref)
         if index is not None:
-            self.set_compare_items(items[:index] + items[index + 1:])
+            self.statistics.set_compare_items(items[:index] + items[index + 1:])
 
     def _pin_row(self, items, ref):
         """A row's pin: a copy of the row as it is read now, its realization
         and time step fixed; the source row keeps its pickers and moves on."""
-        index = self.compare_index(items, ref)
+        index = self.statistics.compare_index(items, ref)
         if index is None:
             return
         source = items[index]
         options = self._axis_options(source["path"])
         if not (options.get("reals") or options.get("ts")):
-            self.compare_note(f"{self.compare_names([source['path']])} has neither realization"
-                              " nor time step: nothing to pin a copy at.")
+            self.statistics.compare_note(f"{self.statistics.compare_names([source['path']])} has neither"
+                                         " realization nor time step: nothing to pin a copy at.")
             return
         if (source["real"], source["ts"]) in _pinned_at(items, source["path"]):
-            self.compare_note(f"{self.compare_names([source['path']])} has a pinned row at this"
-                              " realization and time step already.")
+            self.statistics.compare_note(f"{self.statistics.compare_names([source['path']])} has a pinned row"
+                                         " at this realization and time step already.")
             return
-        self.set_compare_items(items + [_pinned_row(source["path"], source["real"], source["ts"])])
+        self.statistics.set_compare_items(items + [_pinned_row(source["path"], source["real"], source["ts"])])
 
     def _pin_all(self, items, ref, axis):
         """One pinned copy per time step (or per realization) of the item's
         property, at the item's other coordinate — a row's "Pin all Time Steps"."""
-        index = self.compare_index(items, ref)
+        index = self.statistics.compare_index(items, ref)
         if index is None or axis not in ("ts", "real"):
             return
         source = items[index]
@@ -774,7 +723,8 @@ class StatisticsTree(Unit):
         values = [int(value) for value in values if value is not None]
         axis_name = "time step" if axis == "ts" else "realization"
         if not values:
-            self.compare_note(f"{self.compare_names([source['path']])} has no {axis_name} to pin one row per.")
+            self.statistics.compare_note(f"{self.statistics.compare_names([source['path']])} has no {axis_name}"
+                                         " to pin one row per.")
             return
         have = _pinned_at(items, source["path"])
         fresh = []
@@ -783,49 +733,50 @@ class StatisticsTree(Unit):
             if (real, time_step) not in have:
                 fresh.append(_pinned_row(source["path"], real, time_step))
         if not fresh:
-            self.compare_note(f"{self.compare_names([source['path']])}: every {axis_name} is already pinned.")
+            self.statistics.compare_note(f"{self.statistics.compare_names([source['path']])}: every {axis_name}"
+                                         " is already pinned.")
             return
-        self.set_compare_items(items + fresh)
+        self.statistics.set_compare_items(items + fresh)
 
     def _unpin_all(self, items, ref):
         """Every pinned copy of the item's property goes; the sources stay."""
-        index = self.compare_index(items, ref)
+        index = self.statistics.compare_index(items, ref)
         if index is None:
             return
         path = items[index]["path"]
         kept = [item for item in items if not (item["path"] == path and item.get("pinned"))]
         if len(kept) == len(items):
-            self.compare_note(f"{self.compare_names([path])} has no pinned row.")
+            self.statistics.compare_note(f"{self.statistics.compare_names([path])} has no pinned row.")
             return
-        self.set_compare_items(kept)
+        self.statistics.set_compare_items(kept)
 
     def _move_row(self, items, axis, ref, value):
         """A row read at another realization (`axis` "real") or time step ("ts")."""
-        index = self.compare_index(items, ref)
+        index = self.statistics.compare_index(items, ref)
         if index is None:
             return
         items[index][axis] = int(value) if value is not None else None
-        self.set_compare_items(items)
+        self.statistics.set_compare_items(items)
 
     def _show_metrics(self, kind, metrics):
         """The metrics the tab shows: a pure display key, written and no more."""
         if not kind:
             return
         wanted = set(metrics or [])
-        self.kind_state(kind)["visible_metrics"] = [metric for metric in compare_matrix._METRIC_KEYS
-                                                    if metric in wanted]
-        self.project_kind_state()
+        self.statistics.kind_state(kind)["visible_metrics"] = [metric for metric in compare_matrix._METRIC_KEYS
+                                                               if metric in wanted]
+        self.statistics.project_kind_state()
 
     def _sort_tab(self, kind, sort_key, ascending):
         """The tab sorted by a column of its matrix: the rows already computed
         are reordered."""
         if not kind:
             return
-        tab = self.kind_state(kind)
+        tab = self.statistics.kind_state(kind)
         tab["sort_key"] = sort_key if sort_key in compare_matrix.SORT_KEYS else ""
         tab["sort_asc"] = bool(ascending)
-        self.project_kind_state()
-        self.compare_resort()
+        self.statistics.project_kind_state()
+        self.statistics.compare_resort()
 
     def _set_dist_opt(self, kind, option):
         """One histogram option of one kind's tab, `option` = [name, value];
@@ -833,7 +784,7 @@ class StatisticsTree(Unit):
         if not kind or not isinstance(option, (list, tuple)) or len(option) != 2:
             return False
         name, value = option
-        options = dict(COMPARE_DIST_OPTS, **self.kind_state(kind)["dist_opts"])
+        options = dict(COMPARE_DIST_OPTS, **self.statistics.kind_state(kind)["dist_opts"])
         if name == "nbins":
             try:
                 options["nbins"] = max(2, min(500, int(value)))
@@ -847,7 +798,7 @@ class StatisticsTree(Unit):
             options["norm"] = value
         else:
             return False
-        self.kind_state(kind)["dist_opts"] = options
+        self.statistics.kind_state(kind)["dist_opts"] = options
         return True
 
     def _on_following_row(self, key, value):
@@ -861,9 +812,10 @@ class StatisticsTree(Unit):
         if row is None:
             return False
         if key == "remove" and not compare_rows.is_view_row(row):
-            self.set_compare_parts([part for part in self.compare_parts() if part != row["support"]])
+            self.statistics.set_compare_parts([part for part in self.statistics.compare_parts()
+                                               if part != row["support"]])
         else:
-            self.compare_note(f"{row.get('label') or ref}: {_NOT_ON_FOLLOWING[key]}.")
+            self.statistics.compare_note(f"{row.get('label') or ref}: {_NOT_ON_FOLLOWING[key]}.")
         return True
 
     def _following_row(self, ref):

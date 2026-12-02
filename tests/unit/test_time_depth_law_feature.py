@@ -1,4 +1,4 @@
-"""The time-depth law feature (app/features/time_depth_law): the state it
+"""The time-depth law (units/time_depth): the state it
 publishes, no model to start with, the one generated of the TDLaws entered,
 its gestures on the columns' laws, on the columns and on the velocity model
 itself (the cells set by hand),
@@ -8,9 +8,10 @@ import types
 
 import pytest
 
-from fesviz.app.features import time_depth_law as feature
+from fesviz.app.core.lifecycle import Lifecycle
 from fesviz.engine.blockscope import domain_convert
 from fesviz.engine.time_depth import DEFAULT_CELLS as N
+from fesviz.units.time_depth import TimeDepthLaw
 
 
 class _Controller:
@@ -25,12 +26,27 @@ class _Controller:
 
 
 class _State(dict):
+    """A trame state: names read and written at once, as attributes or as
+    items; what it follows is kept, never run (the gestures are called)."""
+
     def __getattr__(self, key):
         return self.get(key)
 
+    def __setattr__(self, key, value):
+        self[key] = value
+
+    def change(self, *keys):
+        def bind(function):
+            return function
+        return bind
+
 
 def _core():
-    return types.SimpleNamespace(controller=_Controller(), ctx=types.SimpleNamespace(), multi_view=lambda: None, state=_State())
+    """A session: no tree, no view open until a test opens one (`views`)."""
+    core = types.SimpleNamespace(controller=_Controller(), ctx=types.SimpleNamespace(), state=_State(), tree=None,
+                                 lifecycle=Lifecycle(), views=None)
+    core.multi_view = lambda: core.views
+    return core
 
 
 ZERO = {"depth": 0.0, "twt": 0.0, "velocity": None}
@@ -55,7 +71,7 @@ def _generated(core):
 def test_registered_there_is_no_model_and_nothing_converts():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core)
+    TimeDepthLaw(core)
     st = core.state["ui_time_depth_law"]
     assert st["columns"] == [] and st["active"] == 0 and st["axes"] == ["Easting", "Northing"]
     assert st["generated"] is False and st["can_generate"] is False
@@ -83,7 +99,7 @@ def test_registered_there_is_no_model_and_nothing_converts():
     assert st["problems"] == ["a velocity model needs a TDLaw: enter one by hand, or read the wells'"]
     # the axes as the CRS names them
     named = _core()
-    feature.register(named, _axes=lambda: ("Easting (m)", "Northing (m)", "Elevation (m)"))
+    TimeDepthLaw(named, axes=lambda: ("Easting (m)", "Northing (m)", "Elevation (m)"))
     assert named.state["ui_time_depth_law"]["axes"] == ["Easting (m)", "Northing (m)"]
     domain_convert.register_cube("", None)
 
@@ -91,7 +107,7 @@ def test_registered_there_is_no_model_and_nothing_converts():
 def test_a_tdlaw_entered_the_model_is_generated_named_and_converts():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core, _data_bounds=lambda: BOUNDS)
+    TimeDepthLaw(core, data_bounds=lambda: BOUNDS)
     edit = core.controller.fns["time_depth_law_edit"]
     # a TDLaw added by hand starts on a line at 2 000 m/s, to edit, at the centre of the data's extent
     edit({"op": "add_column"})
@@ -162,7 +178,7 @@ def test_a_tdlaw_entered_the_model_is_generated_named_and_converts():
 def test_inputs_with_a_zone_start_with_one_tdlaw_given_once():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core, _data_bounds=lambda: BOUNDS)
+    TimeDepthLaw(core, data_bounds=lambda: BOUNDS)
     edit = core.controller.fns["time_depth_law_edit"]
     assert core.state["ui_time_depth_law"]["columns"] == [], "no zone yet: nothing to stand a TDLaw on"
     core.ctx.time_depth_ensure_zone()       # the model's view opened: the zone is the data's
@@ -182,7 +198,7 @@ def test_inputs_with_a_zone_start_with_one_tdlaw_given_once():
 def test_gestures_edit_the_law_and_publish_its_rows():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core, _data_bounds=lambda: BOUNDS)
+    TimeDepthLaw(core, data_bounds=lambda: BOUNDS)
     edit = _generated(core)
 
     def rows():
@@ -231,7 +247,7 @@ def test_gestures_edit_the_law_and_publish_its_rows():
 def test_the_cube_takes_the_data_extent_and_its_columns_are_what_the_views_draw():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core, _data_bounds=lambda: BOUNDS)
+    TimeDepthLaw(core, data_bounds=lambda: BOUNDS)
     # the model's one column, entered without a place, stands at the centre
     # of the data's extent: in its velocity model
     edit = _generated(core)
@@ -294,7 +310,7 @@ def test_the_cube_takes_the_data_extent_and_its_columns_are_what_the_views_draw(
 def test_columns_at_the_centre_take_free_places_inside_the_extent():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core, _data_bounds=lambda: BOUNDS)
+    TimeDepthLaw(core, data_bounds=lambda: BOUNDS)
     edit = _generated(core)
     for _ in range(6):
         edit({"op": "add_column", "at": "centre"})
@@ -322,7 +338,7 @@ def test_columns_at_the_centre_take_free_places_inside_the_extent():
 def test_without_data_the_cube_stands_around_its_columns_until_an_extent_is_typed():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core)
+    TimeDepthLaw(core)
     edit = core.controller.fns["time_depth_law_edit"]
     edit({"op": "add_column"})
     # nothing to stand on: no model is generated of a TDLaw without a place
@@ -378,8 +394,8 @@ def test_prefill_asks_then_reads_the_wells_time_logs():
     query = types.SimpleNamespace(index=lambda: index, fields=lambda u: fields.get(u, {}))
     channels = [("W1", "log1", "TWTIME", "s"), ("W1", "dt", "DT", "us/ft"),
                 ("W2", "log2", "TWT", "s"), ("W3", "v", "VELOCITY", "m/s"), ("W4", "log3", "TWT", "s")]
-    feature.register(core, _ask=ask, _query=lambda: query, _channels=lambda: channels,
-                     _data_bounds=lambda: BOUNDS)
+    TimeDepthLaw(core, ask=ask, query=lambda: query, channels=lambda: channels,
+                 data_bounds=lambda: BOUNDS)
     edit = core.controller.fns["time_depth_law_edit"]
     st = core.state["ui_time_depth_law"]
     assert st["prefill"] == {"ready": False, "done": [], "wells": 3, "wells_out": 0, "sonic": 2, "sonic_out": 0,
@@ -427,8 +443,8 @@ def test_prefill_asks_then_reads_the_wells_time_logs():
     # nothing to read: said next to the summary, no question
     asked.clear()
     bare = _core()
-    feature.register(bare, _ask=ask, _query=lambda: types.SimpleNamespace(index=lambda: [], fields=lambda u: {}),
-                     _channels=lambda: [])
+    TimeDepthLaw(bare, ask=ask, query=lambda: types.SimpleNamespace(index=lambda: [], fields=lambda u: {}),
+                 channels=lambda: [])
     bare_edit = bare.controller.fns["time_depth_law_edit"]
     bare_edit({"op": "prefill", "what": "wells"})
     said = bare.state["ui_time_depth_law"]
@@ -453,13 +469,13 @@ def test_the_menu_announces_what_a_pick_gives_once_the_card_is_open():
     query = types.SimpleNamespace(index=lambda: [], fields=field_of)
     channels = [("W1", "log1", "TWT", "s"), ("W3", "log3", "TWT", "s"), ("W3", "dt3", "DT", "us/ft")]
     deferred = []
-    feature.register(core, _ask=lambda *a, **k: None, _query=lambda: query, _channels=lambda: channels,
-                     _trajectories=lambda: [("W1", "t1"), ("W3", "t3")],
-                     _defer=lambda name, fn, views=None: deferred.append((fn, views)))
+    TimeDepthLaw(core, ask=lambda *a, **k: None, query=lambda: query, channels=lambda: channels,
+                 trajectories=lambda: [("W1", "t1"), ("W3", "t3")],
+                 defer=lambda name, fn, views=None: deferred.append((fn, views)))
     check = core.ctx.time_depth_prefill_check
     check()
     assert not deferred and core.state["ui_time_depth_law"]["prefill"]["wells"] == 2, "the card closed, nothing read"
-    core.multi_view = lambda: type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
+    core.views = type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
     check()
     assert len(deferred) == 1 and deferred[0][1] == ["view_1"]
     deferred[0][0]()
@@ -488,10 +504,10 @@ def test_a_store_says_it_at_the_pick_and_a_deviated_well_makes_no_law_even_where
     def ask(question, on_yes, on_no, on_third=None):
         asked["yes"] = on_yes
 
-    feature.register(core, _ask=ask, _query=lambda: query, _channels=lambda: [("W1", "log1", "TWT", "s")],
-                     _trajectories=lambda: [("W1", "t1")],
-                     _defer=lambda name, fn, views=None: deferred.append(fn))
-    core.multi_view = lambda: type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
+    TimeDepthLaw(core, ask=ask, query=lambda: query, channels=lambda: [("W1", "log1", "TWT", "s")],
+                 trajectories=lambda: [("W1", "t1")],
+                 defer=lambda name, fn, views=None: deferred.append(fn))
+    core.views = type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
     core.ctx.time_depth_prefill_check()
     st = core.state["ui_time_depth_law"]
     assert not deferred and st["prefill"]["wells"] == 1, "no request for the menu"
@@ -514,7 +530,7 @@ def test_extent_says_a_well_is_vertical():
 def test_a_refused_gesture_changes_nothing():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core)
+    TimeDepthLaw(core)
     edit = core.controller.fns["time_depth_law_edit"]
     edit({"op": "add", "depth": 1000, "twt": 1000})    # no TDLaw to put a point on
     assert core.state["ui_time_depth_law"]["columns"] == []
@@ -547,7 +563,7 @@ def test_a_refused_gesture_changes_nothing():
 def test_session_round_trip_and_listeners():
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core)
+    TimeDepthLaw(core)
     calls = []
     core.ctx.time_depth_law_listeners.append(lambda: calls.append(1))
     edit = core.controller.fns["time_depth_law_edit"]
@@ -570,7 +586,7 @@ def test_session_round_trip_and_listeners():
                    "extent_from": "typed", "active": 0, "name": "Velocity model 1"}
 
     other = _core()
-    feature.register(other)
+    TimeDepthLaw(other)
     # a document of the files' extent (gone): the zone it names stays, as one typed
     other.ctx.time_depth_law_restore(dict(doc, extent_from="files", extent=[0, 100, 0, 50, 0, 4000]))
     assert other.ctx.time_depth_law_doc() == dict(doc, extent=[0.0, 100.0, 0.0, 50.0, 0.0, 4000.0])
@@ -598,7 +614,7 @@ def test_session_round_trip_and_listeners():
     assert other.ctx.time_depth_cube() is None
     # the inputs of a model not generated come back as they were, still not a model
     draft = _core()
-    feature.register(draft)
+    TimeDepthLaw(draft)
     draft.controller.fns["time_depth_law_edit"]({"op": "add_column", "x": 1, "y": 2})
     saved = draft.ctx.time_depth_law_doc()
     assert saved["generated"] is False and "name" not in saved
@@ -645,10 +661,10 @@ def test_prefill_reads_the_sonic_logs_and_the_markers_by_their_interpretation():
     query = types.SimpleNamespace(index=lambda: index, fields=lambda u: fields.get(u, {}),
                                   xml=lambda uuids: [xml.get(u, "") for u in uuids],
                                   surface=lambda u: surface(1500) if u == "gt" else surface(2000))
-    feature.register(core, _ask=ask, _query=lambda: query,
-                     _channels=lambda: [("W1", "dt", "DT", "us/ft"), ("W2", "dt2", "DT", "us/ft")],
-                     _markers=lambda: [("W1", "mf", "strati", ["BCU"])],
-                     _grids=lambda: {"depth": 1, "time": 1})
+    TimeDepthLaw(core, ask=ask, query=lambda: query,
+                 channels=lambda: [("W1", "dt", "DT", "us/ft"), ("W2", "dt2", "DT", "us/ft")],
+                 markers=lambda: [("W1", "mf", "strati", ["BCU"])],
+                 grids=lambda: {"depth": 1, "time": 1})
     edit = core.controller.fns["time_depth_law_edit"]
     assert core.state["ui_time_depth_law"]["prefill"] == {"ready": False, "done": [], "wells": 0, "wells_out": 0, "sonic": 2, "sonic_out": 0,
                                                          "markers": 1, "markers_out": 0, "time_grids": 1, "depth_grids": 1}
@@ -728,7 +744,7 @@ def test_the_lattice_grids_are_the_rows_use_as_velocity_model_is_offered_on():
            "bbb": '<g><Points xsi:type="resqml20:Point3dHdf5Array"/></g>'}
     query = types.SimpleNamespace(index=lambda: index, fields=lambda u: {},
                                   xml=lambda uuids: [xml.get(u, "") for u in uuids])
-    feature.register(core, _query=lambda: query, _channels=lambda: [])
+    TimeDepthLaw(core, query=lambda: query, channels=lambda: [])
     assert core.ctx.time_depth_cube_grid_rows() == ["/data/_gridfolder_aaa"]
     # the query failing reads as no lattice, said in the log, not raised
     query.index = lambda: (_ for _ in ()).throw(RuntimeError("no channel"))
@@ -752,7 +768,7 @@ def test_a_session_with_a_velocity_model_of_the_data_asks_for_it_again():
     the loaded data."""
     pytest.importorskip("numpy")
     core = _core()
-    feature.register(core)
+    TimeDepthLaw(core)
     core.ctx.time_depth_law_restore({"name": "V cube", "from": "grid:Vint", "data": "/data/grid",
                                      "velocity": "/data/grid/Vint"})
     st = core.state["ui_time_depth_law"]

@@ -30,7 +30,7 @@ class PanelFamily:
 
 
 # the cross-plot of the Statistics view; its axes are the view's to write
-# (`CROSSPLOT_AXES`, app/features/compare)
+# (`CROSSPLOT_AXES`, units/statistics)
 CROSSPLOT = PanelFamily(
     "crossplot", "ui_crossplot_{key}_{pid}",
     keys=("x", "xreal", "xts", "ys", "color", "logx", "logy",

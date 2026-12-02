@@ -8,8 +8,8 @@ property on a part of its grid, or on what a 3D view draws of it
 
 Mount point only: the control surface is the decoupled
 ``fesviz_compare`` widget (``widgets/compare``); every value it shows
-is computed by ``engine/compare_dispatch`` and pushed by ``app/features/compare``
-(``compare_set`` / ``compare_tree_paths`` / ``_refresh_compare``).
+is computed by ``engine/compare_dispatch`` and pushed by ``units/statistics``
+(``compare_set`` / ``compare_tree_paths`` / ``refresh_compare``).
 
 The figures stay ``trame_plotly`` widgets in the widget's ``dist`` and ``xplot``
 slots — the histogram, and the cross-plot toolbar + figure of the panel id

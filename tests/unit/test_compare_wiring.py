@@ -1,8 +1,7 @@
 """The Statistics view's wiring: the docked tree, the rows that follow an item
-and what makes them follow (app/features/compare, units/statistics_tree,
-app/features/compare_parts).
+and what makes them follow (units/statistics, units/statistics_tree).
 
-The three modules are wired as boot does, over a fake assembly and a state
+The two units are made as boot makes them, over a fake assembly and a state
 that runs its watchers on a flush; the panels' grammar and the application's
 events are the real ones. The value reads are monkeypatched, what is pinned
 here is who calls what.
@@ -18,8 +17,6 @@ import pytest
 
 import fesviz
 from fesviz.app.core.lifecycle import Lifecycle
-from fesviz.app.features import compare as compare_feature
-from fesviz.app.features import compare_parts as parts_feature
 from fesviz.app.scene.panel_trees import PanelTrees
 from fesviz.engine import cell_weights
 from fesviz.engine import compare_dispatch as cd
@@ -33,6 +30,7 @@ from fesviz.engine import stats_dispatch as sd
 from fesviz.engine import stats_supports
 from fesviz.engine import tick_confirm
 from fesviz.engine import view_resources
+from fesviz.units.statistics import Statistics
 from fesviz.units.statistics_tree import StatisticsTree
 from tests.unit.test_compare_rows import _tree
 
@@ -184,7 +182,7 @@ class FakeRecipes:
 
 @pytest.fixture
 def app(monkeypatch):
-    """The session, the three features wired, the Statistics view open."""
+    """The session, the two units made, the Statistics view open."""
     tree, p = _tree()
     recipes = FakeRecipes()
     monkeypatch.setattr(derived_props, "get_store", lambda: recipes)
@@ -230,38 +228,23 @@ def app(monkeypatch):
     # the road of a tick, which a test may replace by the session's own (`_session_road`)
     road = SimpleNamespace(apply_selection=apply_selection, tree_tick=tree_tick,
                            ask_tick=lambda count, yes, no, shown=True: log.asked.append(count))
-    returned = compare_feature.register(
-        core, _apply_selection=lambda *a, **k: road.apply_selection(*a, **k), _defer=defer, _drop_crossplot=noop,
-        _drop_crossplot_figures=noop, _drop_tick_question=noop, _property_label=lambda q: "",
-        _refresh_crossplot=lambda pid: log.crossplot.append(pid), _register_crossplot=noop,
-        _sync_compare_tree_eyes=lambda: None)
-    (_close, _compare, current_kind, index, item_key, items, loaded_paths, names, note, parts,
-     published, request_load, resort, set_axis, tick_note, uid, kind_state, project, rebuild,
-     refresh, refresh_now, refresh_rows, set_items, set_parts, sync_selection, open_compare) = returned
+    statistics = Statistics(
+        core, apply_selection=lambda *a, **k: road.apply_selection(*a, **k),
+        compare_add=lambda entries: statistics_tree.compare_add(entries), defer=defer, drop_crossplot=noop,
+        drop_xplot_figures=noop, drop_tick_question=noop, property_label=lambda q: "",
+        property_or_note=lambda path, what: path in p.values(),
+        refresh_crossplot=lambda pid: log.crossplot.append(pid), register_crossplot=noop,
+        sync_compare_eyes=lambda: None)
     statistics_tree = StatisticsTree(
-        core, ask_tick=lambda *a, **k: road.ask_tick(*a, **k),
-        compare=_compare, tree_tick=lambda *a: road.tree_tick(*a),
-        compare_current_kind=current_kind, compare_index=index, compare_item_key=item_key,
-        compare_items=items, compare_loaded_paths=loaded_paths, compare_names=names,
-        compare_note=note, compare_parts=parts, compare_published=published,
-        compare_request_load=request_load, compare_resort=resort, compare_set_axis=set_axis,
-        compare_tick_note=tick_note, compare_uid=uid, kind_state=kind_state,
-        project_kind_state=project, rebuild_compare_tree=rebuild,
-        refresh_compare=refresh, refresh_compare_now=refresh_now,
-        set_compare_items=set_items, set_compare_parts=set_parts,
-        sync_tree_selection=sync_selection, open_compare=open_compare)
-    add = statistics_tree.compare_add
-    parts_feature.register(
-        core, _compare=_compare, _compare_add=add, _compare_parts=parts,
-        _property_or_note=lambda path, what: path in p.values(), _rebuild_compare_tree=rebuild,
-        _refresh_compare=refresh, _refresh_compare_rows=refresh_rows,
-        _set_compare_parts=set_parts, _sync_compare_tree_selection=sync_selection)
-    open_compare()
+        core, statistics=statistics, ask_tick=lambda *a, **k: road.ask_tick(*a, **k),
+        tree_tick=lambda *a: road.tree_tick(*a))
+    statistics.open_compare()
     state.flush()
     return SimpleNamespace(state=state, core=core, c=core.controller, p=p, tree=tree, log=log, views=views,
-                           compare=_compare, compare_add=add, items=items, kind_state=kind_state,
-                           refresh=refresh, rebuild=rebuild, recipes=recipes, open_compare=open_compare,
-                           road=road)
+                           compare=statistics.compare, compare_add=statistics_tree.compare_add,
+                           items=statistics.compare_items, kind_state=statistics.kind_state,
+                           refresh=statistics.refresh_compare, rebuild=statistics.rebuild_compare_tree,
+                           recipes=recipes, open_compare=statistics.open_compare, road=road)
 
 
 def _syn(app, path):
@@ -1470,8 +1453,7 @@ def test_a_document_does_not_read_again_what_the_session_let_go(app):
 
 # ---- what a feature takes, what closing writes ------------------------------------
 
-@pytest.mark.parametrize("module", ["compare", "compare_parts", "volumetrics", "node_helpers",
-                                    "log_sample", "ticked_cards"])
+@pytest.mark.parametrize("module", ["volumetrics", "node_helpers", "log_sample", "ticked_cards"])
 def test_a_feature_takes_no_name_it_does_not_read(module):
     feature = ast.parse(_package_file("app", "features", f"{module}.py"))
     register = next(n for n in feature.body if isinstance(n, ast.FunctionDef) and n.name == "register")

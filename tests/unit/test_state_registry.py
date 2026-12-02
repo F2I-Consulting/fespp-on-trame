@@ -1,7 +1,8 @@
 """app/core/state_registry: each panel's state family declared once, and
 the sites that seed, wire and close a panel read that declaration."""
-from fesviz.app import boot
 from fesviz.app.core import state_registry as reg
+from fesviz.units import statistics
+from fesviz.units.statistics import tabs
 
 
 def test_every_family_is_consistent():
@@ -17,6 +18,7 @@ def test_the_variable_names():
     assert reg.CALCULATOR.var("expr", "c2") == "ui_calc_expr_c2"
 
 
-def test_boot_reads_the_one_declaration():
-    assert boot._COMPARE_PAYLOAD is reg.COMPARE_PAYLOAD
-    assert boot._COMPARE_DIST_OPTS is reg.COMPARE_DIST_OPTS
+def test_the_statistics_view_reads_the_one_declaration():
+    assert statistics.COMPARE_PAYLOAD is reg.COMPARE_PAYLOAD
+    assert statistics.COMPARE_DIST_OPTS is reg.COMPARE_DIST_OPTS
+    assert tabs.COMPARE_DIST_OPTS is reg.COMPARE_DIST_OPTS
