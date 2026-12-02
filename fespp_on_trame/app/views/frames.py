@@ -42,6 +42,53 @@ def render_backend():
     return _BACKEND[0] if _BACKEND else ""
 
 
+def _links():
+    """trame's link protocols of the ParaView module (image delivery, mouse...), on every server."""
+    from trame_vtk.modules.paraview import HELPERS_PER_SERVER
+    for helper in HELPERS_PER_SERVER.values():
+        root = getattr(helper, "_root_protocol", None)
+        yield from (root.getLinkProtocols() if root is not None else ())
+
+
+def web_application():
+    """ParaView's web application, which trame's protocols share and on which
+    they announce a gesture's start and end (Start/EndInteractionEvent); None
+    before the protocols exist."""
+    try:
+        for link in _links():
+            app = getattr(link, "app", None)
+            if app is not None:
+                return app
+    except Exception as exc:
+        print(f"[fespp] the web application not read ({exc!r})", file=sys.stderr, flush=True)
+    return None
+
+
+#: the most images a second trame pushes while a view moves (its own: 30); FESPP_MAX_FPS forces another
+MAX_FPS = 60
+
+
+def push_rate():
+    """Let trame push up to MAX_FPS images a second while a view moves (its
+    image delivery climbs one image a second at a time toward that ceiling
+    and falls back on its own when the frames take longer). Called once the
+    protocols exist; returns the rate set, None when there was no protocol."""
+    fps = _forced("FESPP_MAX_FPS", 1, 120, float) or MAX_FPS
+    done = None
+    try:
+        for link in _links():
+            if hasattr(link, "max_frame_rate"):
+                link.max_frame_rate = fps
+                link.target_frame_rate = fps
+                done = fps
+    except Exception as exc:
+        print(f"[fespp] image push: the rate not set ({exc!r})", file=sys.stderr, flush=True)
+        return None
+    if done:
+        print(f"[fespp] image push: up to {done:g} images/s while a view moves", file=sys.stderr, flush=True)
+    return done
+
+
 def drag_ratio(view):
     """Return the share of its resting resolution `view` (a view proxy) is
     drawn at: below 1 while trame streams the smaller frames of a drag, which
@@ -49,21 +96,17 @@ def drag_ratio(view):
     pixels, a name or a pictogram —, 1 at rest or when trame follows no size
     for the view."""
     try:
-        from trame_vtk.modules.paraview import HELPERS_PER_SERVER
         gid = view.GetGlobalIDAsString()
-        for helper in HELPERS_PER_SERVER.values():
-            root = getattr(helper, "_root_protocol", None)
-            for link in (root.getLinkProtocols() if root is not None else ()):
-                rest = ((getattr(link, "tracking_views", None) or {}).get(gid) or {}).get("originalSize")
-                if rest and rest[0] > 0:
-                    return max(0.05, min(1.0, float(view.ViewSize[0]) / float(rest[0])))
+        for link in _links():
+            rest = ((getattr(link, "tracking_views", None) or {}).get(gid) or {}).get("originalSize")
+            if rest and rest[0] > 0:
+                return max(0.05, min(1.0, float(view.ViewSize[0]) / float(rest[0])))
     except Exception as exc:
         if not _DRAG_SAID:
             _DRAG_SAID.append(True)
             print(f"[fespp] drag frames: the share of the resolution not read ({exc!r}) — what is drawn a fixed"
                   f" size in pixels shows larger while dragging", file=sys.stderr, flush=True)
     return 1.0
-
 
 def in_drag(view):
     """Whether `view` (a view proxy) draws a frame of a camera drag. trame's

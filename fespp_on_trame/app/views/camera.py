@@ -12,6 +12,8 @@ import math
 
 from paraview import simple as pvsimple
 
+from fespp_on_trame.engine.wheel_burst import WheelBursts
+
 # The view properties a saved camera is made of, the pivot included: vtk.js
 # orbits around CenterOfRotation, not around the focal point, and a reset
 # moves it, so a camera put back without its pivot turns around wherever the
@@ -524,6 +526,11 @@ class CameraActivity:
         if self._pressed:
             self._last = self._clock()
 
+    @property
+    def held(self):
+        """A mouse button is down, and was seen within STALE seconds."""
+        return self._pressed and self._last is not None and self._clock() - self._last < self.STALE
+
     def touched_since(self, t):
         """A press, a release, a drag or a wheel notch AFTER `t` (a reading
         of the same clock): what stops a camera flight. A button already
@@ -605,3 +612,70 @@ def install_activity_watch(view_id, pv_view, activity=None):
         print(f"[fespp] camera watch ({view_id}):", exc, flush=True)
         return None
     return kept
+
+
+# ---------------------------------------------------------------- a wheel burst drawn as a drag
+WHEEL_BURSTS = WheelBursts()
+_BURST_VIEWS = {}   # view id -> the view proxy its bursts move
+_BURST_END = []     # the observer on the web application's EndInteractionEvent, once hung
+
+
+def _burst_ended(*_):
+    for vid in WHEEL_BURSTS.end(held=ACTIVITY.held):
+        view = _BURST_VIEWS.get(vid)
+        try:
+            if view is not None:
+                view.UseInteractiveRenderingForScreenshots = 0
+        except Exception as exc:
+            print(f"[fespp] wheel burst ({vid}):", exc, flush=True)
+
+
+def install_wheel_drag(view_id, pv_view):
+    """Draw `pv_view`'s wheel bursts as drags (engine/wheel_burst): the flag
+    trame's mouse handler raises from a press to its release, raised from a
+    burst's first notch to the end of the interaction. Returns the callable
+    the caller keeps alive (VTK holds no reference to a Python callable), or
+    None."""
+    from fespp_on_trame.app.views import frames
+    if pv_view is None or not hasattr(pv_view, "UseInteractiveRenderingForScreenshots"):
+        return None
+    try:
+        interactor = pv_view.GetClientSideObject().GetInteractor()
+    except Exception as exc:
+        print(f"[fespp] wheel burst ({view_id}):", exc, flush=True)
+        return None
+    if interactor is None:
+        return None
+    vid = str(view_id)
+
+    def notch(*_):
+        if not WHEEL_BURSTS.notch(vid):
+            return
+        if not _BURST_END:
+            app = frames.web_application()
+            if app is None:
+                # no protocol yet, so no end to wait for: this burst draws whole
+                WHEEL_BURSTS.forget(vid)
+                return
+            app.AddObserver("EndInteractionEvent", _burst_ended)
+            _BURST_END.append(_burst_ended)
+        try:
+            pv_view.UseInteractiveRenderingForScreenshots = 1
+        except Exception as exc:
+            WHEEL_BURSTS.forget(vid)
+            print(f"[fespp] wheel burst ({vid}):", exc, flush=True)
+
+    try:
+        for name in _WHEEL_EVENTS:
+            interactor.AddObserver(name, notch, 3.0)
+    except Exception as exc:
+        print(f"[fespp] wheel burst ({view_id}):", exc, flush=True)
+        return None
+    _BURST_VIEWS[vid] = pv_view
+    return notch
+
+
+def forget_wheel_drag(view_id):
+    """View `view_id` closed."""
+    _BURST_VIEWS.pop(str(view_id), None)
+    WHEEL_BURSTS.forget(str(view_id))

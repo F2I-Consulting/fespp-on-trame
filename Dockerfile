@@ -302,6 +302,10 @@ RUN /opt/trame/entrypoint.sh build && \
       ls -d /deploy/server/www/__${m}_* >/dev/null || exit 1; \
     done
 
+# a drag sends the server a mouse move every 16 ms, not 33 (the script says why)
+COPY ./deploy/patches /deploy/patches
+RUN for p in /deploy/patches/trame_vtk_*.sh; do tr -d '\r' < "$p" | sh || exit 1; done
+
 # The BlockScope-Native engine (engine/blockscope/__init__.py) is behind a
 # feature flag, which must reach the SESSION process: without it wire_view
 # silently falls back to the per-representation pipeline, and the Globe view

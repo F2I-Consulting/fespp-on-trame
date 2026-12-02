@@ -31,7 +31,7 @@ from trame.widgets import paraview
 from trame_fespp_dock.widgets import FpDock
 
 from fespp_on_trame.app.views.camera import (
-    copy_camera_properties, install_activity_watch, install_wheel_wall)
+    copy_camera_properties, forget_wheel_drag, install_activity_watch, install_wheel_drag, install_wheel_wall)
 from fespp_on_trame.app.views import per_view_state
 from fespp_on_trame.app.views.views_config import VIEW_KINDS, DEFAULT_KIND
 from fespp_on_trame.app.views import frames
@@ -157,6 +157,8 @@ class MultiView(FpDock):
         self._wheel_walls = {}
         # per panel, the callables feeding camera.ACTIVITY (kept alive here)
         self._camera_watch = {}
+        # their wheel bursts drawn as drags (camera.install_wheel_drag), kept alive here
+        self._wheel_drag = {}
         # (view a, view b) -> the name of ParaView's own camera link between
         # them (`_apply_camera_links`)
         self._camera_links = {}
@@ -566,7 +568,14 @@ class MultiView(FpDock):
             # the data's CRS): the top right is the Legends overlay's
             pv_view.OrientationAxesVisibility = 1
             (self._pv_bare if bare else self._pv_internal)[panel_id] = pv_view
-            _tune_lod(pv_view, _say_render_backend(pv_view))
+            backend = _say_render_backend(pv_view)
+            _tune_lod(pv_view, backend)
+            # a burst of wheel notches drawn as a drag, the decimated copy included: where there is a
+            # threshold to pass (a graphics card never decimates, and its wheel frames are full size)
+            if backend == "software" or os.environ.get("FESPP_LOD_MB", "").strip():
+                drag = install_wheel_drag(panel_id, pv_view)
+                if drag is not None:
+                    self._wheel_drag[panel_id] = drag
             # the wheel stops at the face of the data instead of flying
             # through it. Kept on the manager because VTK holds no reference
             # to a Python callable: dropped here, the observers would be
@@ -685,6 +694,8 @@ class MultiView(FpDock):
         self.fill.panel_closed(panel_id)
         self._wheel_walls.pop(panel_id, None)
         self._camera_watch.pop(panel_id, None)
+        if self._wheel_drag.pop(panel_id, None) is not None:
+            forget_wheel_drag(panel_id)
         if self.server.state.fespp_last_render_panel_id == panel_id:
             self.server.state.fespp_last_render_panel_id = ""
         # drop the closed view from every camera-link group — a future view

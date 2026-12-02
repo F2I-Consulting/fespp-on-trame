@@ -348,6 +348,12 @@ def boot_engine(server, *, fespp_plugin_path):
         from fespp_on_trame.engine import loop_watch
         loop_watch.start()
 
+    # trame's image push climbs to 60 images a second while a view moves, not 30 (app/views/frames)
+    @controller.add("on_server_ready")
+    def _image_push_rate(**_kwargs):
+        from fespp_on_trame.app.views import frames
+        frames.push_rate()
+
     # --- Phase 3: explicit-selection + selector + activator ---
     try:
         from paraview.servermanager import vtkSMPropertyHelper
