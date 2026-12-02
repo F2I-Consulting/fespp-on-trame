@@ -28,8 +28,9 @@
            segmented control (UI rule R13). A grid keeps its whole block
            (geometry, properties, SubRep, blocked wellbores) in every layout:
            the grouping rows sit above the block, never inside it. -->
-      <!-- the strips start on one edge, their labels in a column before them -->
-      <div v-if="(layout && layoutOffered) || domainOffered" class="fdx-strips">
+      <!-- the strips start on one edge, their labels in a column before them;
+           a tab with no object has nothing to lay out, filter or select -->
+      <div v-if="tabRoots.length && ((layout && layoutOffered) || domainOffered)" class="fdx-strips">
         <template v-if="layout && layoutOffered">
           <span class="fp-lab" title="How the trees are laid out">Layout</span>
           <div class="fdx-layout">
@@ -49,7 +50,7 @@
           </div>
         </template>
       </div>
-      <div v-if="bulkSelect" class="fdx-select">
+      <div v-if="bulkSelect && tabRoots.length" class="fdx-select">
         <button class="fdx-select-btn" :class="{ open: selectMenuOpen }" @click="toggleSelectMenu">Select ▾</button>
         <div v-if="selectMenuOpen" class="fdx-backdrop" @click="closeSelectMenu"></div>
         <div v-if="selectMenuOpen" class="fdx-menu">
@@ -390,6 +391,8 @@ function hoistGridGeometry(container) {
   if (gi < 0) return;
   const geom = props.children.splice(gi, 1)[0];
   geom.title = "geometry";
+  // what the row draws, for the sentences that name it ("Center the 3D view on <grid>")
+  geom.objectTitle = container.title;
   // the container is what it wraps: its tab, its icon (kindOf)
   container.geomType = geom.partial ? (geom.supporttype || "") : geom.type;
   if (container.geomType && !GEOMETRY_TYPES.has(container.geomType)) container.iconType = container.geomType;
@@ -1466,7 +1469,7 @@ export default {
         .map((a) => ({
           ...a,
           ...(a.label && a.label.indexOf("{title}") >= 0
-            ? { label: a.label.replace("{title}", node.title || "this object") } : {}),
+            ? { label: a.label.replace("{title}", node.objectTitle || node.title || "this object") } : {}),
           read: readable && a.when === "loaded",
         }));
     },

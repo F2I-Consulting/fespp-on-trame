@@ -184,11 +184,12 @@ test('the components hold their invariants across every panel and card',
     // a few extra panels are enough to hide the render view's toolbar.
     const tabsBefore = await page.locator(M.dockTab).evaluateAll(
       (els) => els.map((e) => (e.innerText || '').trim()));
-    // a greyed panel button says why and opens nothing (28/10): skipped
+    // a greyed panel button says why and opens nothing (28/10): skipped;
+    // the 3D image door is a setting of every view, no panel
     const panels = await page.locator(M.topBarButton + '[title]').evaluateAll(
       (els) => els.filter((e) => !e.disabled)
         .map((e) => e.getAttribute('title'))
-        .filter((t) => t && !/^(reload|import|session|about)/i.test(t)));
+        .filter((t) => t && !/^(reload|import|session|about|3D image)/i.test(t)));
     for (const title of panels) {
       // some buttons ASK before they open anything: the helper answers
       await clickTopBar(page, title);

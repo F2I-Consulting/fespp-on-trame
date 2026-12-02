@@ -51,14 +51,15 @@
                :title="'Where ' + s.title + ' is published'">source</a>
             <span v-if="readNames.has(s.epc)" class="uf-state uf-state-done"
                   title="Already read in this session">read</span>
+            <!-- the sample coming: its bar in the button's place, the list keeps its height -->
+            <fp-progress v-else-if="sampleFetch.id === s.id" class="uf-fetching"
+                         :title="'Fetching ' + sampleFetch.file"
+                         :value="sampleFetch.total ? (100 * sampleFetch.done) / sampleFetch.total : null" />
             <fp-btn v-else class="uf-open" tiny label="Open" :disabled="!!sampleFetch.id"
                     :title="sampleFetch.id ? 'Another sample is coming: one at a time'
                                            : 'Fetch it from where it is published and read it'"
                     @click="pendingSample = s.epc; $emit('open-sample', s.id)" />
           </div>
-          <fp-progress v-if="sampleFetch.id === s.id" class="uf-progress"
-                       :label="'Fetching ' + sampleFetch.file"
-                       :value="sampleFetch.total ? (100 * sampleFetch.done) / sampleFetch.total : null" />
         </div>
       </div>
     </div>
@@ -85,7 +86,7 @@
       </div>
     </div>
 
-    <div class="uf-foot">
+    <div class="uf-foot" v-if="status || (sending && !bodySent) || allDone">
       <!-- No Import button: a file dropped is a file imported. The short
            wait only lets an .epc and its .h5, dropped one after the other,
            travel together: the server reads an .epc against the .h5 of the
@@ -371,7 +372,7 @@ export default {
 .uf-compact .uf-drop { margin: 0; padding: 5px 10px; text-align: left; }
 .uf-compact .uf-drop-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .uf-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.uf-browse { background: none; border: none; color: var(--fp-accent); cursor: pointer;
+.uf-browse { background: none; border: none; color: var(--fp-accent); cursor: pointer; opacity: 1;
   text-decoration: underline; font: inherit; position: relative; z-index: 1; }
 .uf-prior { padding: 0 8px 2px; }
 .uf-prior-h { font: 600 11px/1.8 system-ui, sans-serif; letter-spacing: 0.03em;
@@ -382,6 +383,8 @@ export default {
 .uf-samples-list { max-height: 168px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .uf-sample { padding: 2px 0; }
 .uf-src { font-size: 11px; color: var(--fp-accent); }
+/* "read", the Open button and the bar take the same room: the source link stays put */
+.uf-sample .uf-state, .uf-open, .uf-fetching { flex: 0 0 44px; min-width: 44px; text-align: center; }
 .uf-files { padding: 0 8px; max-height: 200px; overflow: auto; }
 .uf-file { padding: 3px 0; }
 .uf-line { display: flex; align-items: center; gap: 6px; }

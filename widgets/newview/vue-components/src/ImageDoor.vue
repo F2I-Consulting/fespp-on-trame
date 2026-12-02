@@ -13,11 +13,11 @@
             <fp-select label="At most" :model-value="resolution" :options="resolutions"
                        title="The most pixels a 3D view is drawn at: a larger view is drawn smaller, its proportions kept, and stretched back by the browser"
                        @update:model-value="(v) => $emit('pick-resolution', v)" />
-            <label class="fp-lab" :title="movingTitle">
+            <div class="fp-lab" :title="movingTitle">
               <span>While moving</span>
               <fp-seg :model-value="moving" :options="movingOptions" :title="movingTitle"
                       @update:model-value="(v) => $emit('pick-moving', v)" />
-            </label>
+            </div>
           </div>
         </div>
       </div>

@@ -62,10 +62,11 @@ test('the shell mounts and the session is empty', async ({ app }) => {
     note('empty session: "' + tree.replace(/\s+/g, ' ').trim().slice(-16) + '"');
     // The panel buttons of the top bar are disabled, each saying why: a
     // button that would open an empty panel is not offered. Reload, Import,
-    // Session and the 3D views door (it goes from view to view, opens an
-    // empty one) are not panels of the data and stay enabled.
+    // Session, the 3D views door (it goes from view to view, opens an
+    // empty one) and the 3D image door (a setting of every view) are not
+    // panels of the data and stay enabled.
     const gated = await page.locator(M.topBarButton + '[title]').evaluateAll(
-      (els) => els.filter((e) => !/^(reload|import|session|about|3D views)/i.test(e.getAttribute('title')))
+      (els) => els.filter((e) => !/^(reload|import|session|about|3D views|3D image)/i.test(e.getAttribute('title')))
         .map((e) => ({ title: e.getAttribute('title'), disabled: e.disabled || e.hasAttribute('disabled') })));
     note('gated: ' + gated.filter((g) => g.disabled).length + ' of ' + gated.length);
     expect(gated.every((g) => g.disabled), 'every panel button is disabled without data').toBe(true);

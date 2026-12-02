@@ -75,7 +75,10 @@ def toolbar(entries, gate):
         e = toolbar_entry(t)
         why = gate(t)
         if why:
+            # the button shows its tip when it has one: the reason goes there too
             e["title"] = f"{e['title']} — {why}"
+            if e.get("tip"):
+                e["tip"] = f"{e['tip']} — {why}"
             e["disabled"] = True
         out.append(e)
     return out
