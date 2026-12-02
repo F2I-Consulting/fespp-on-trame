@@ -7,21 +7,16 @@ are held as points; a log's samples are lit on its graph and bring the log
 views to them; "highlight where" lights the matches of the active property
 (a formula's too) and says their count, past the cap none; the cells the wells
 cross are lit, in a zone of a property or not; a selection by value is held
-like a pick's.
-
-The matching's pure helpers are app/boot's; boot itself needs ParaView, so
-they are compiled here from its source alone."""
-import ast
+like a pick's."""
 import sys
-from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 
 import numpy as np
 
-import fesviz
 from fesviz.app.core.lifecycle import Lifecycle
 from fesviz.app.scene import selection_sources
 from fesviz.app.scene.selection import Selection
+from fesviz.engine import cell_highlight
 from fesviz.engine import log_track
 from fesviz.engine import node_facts
 from fesviz.engine import property_values
@@ -39,25 +34,6 @@ CLOUD = "/data/_pointsfolder_4/_points_4"
 LOG = "/data/_wellfolder_5/_frame_6/_gr_7"
 FRAME = "/data/_wellfolder_5/_frame_6"
 TRAJECTORY = "/data/_wellfolder_5/_traj_8"
-
-
-def boot_helpers(cap=None):
-    """app/boot's pure helpers of the highlights, compiled from its source;
-    `cap` stands for HIGHLIGHT_MAX_IDS."""
-    source = (Path(fesviz.__file__).parent / "app" / "boot.py").read_text(encoding="utf-8")
-    wanted = {"HIGHLIGHT_MAX_IDS", "highlight_plan", "well_path_samples", "composite_id_triplets"}
-    body = []
-    for node in ast.parse(source).body:
-        if isinstance(node, ast.FunctionDef) and node.name in wanted:
-            body.append(node)
-        elif isinstance(node, ast.Assign) and any(getattr(target, "id", "") in wanted for target in node.targets):
-            if cap is not None:
-                node.value = ast.Constant(cap)
-            body.append(node)
-    module = ModuleType("fesviz.app.boot")
-    exec(compile(ast.fix_missing_locations(ast.Module(body=body, type_ignores=[])), "boot.py", "exec"),
-         module.__dict__)
-    return module
 
 
 class _Block:
@@ -115,10 +91,11 @@ class _Line:
 def _session(monkeypatch, cap=None, tree=None, **values):
     """The highlights of a session whose view_1 reads the grid's PORO (two
     blocks of 3 cells, flats 4 and 5) and whose log views are log_1 and
-    log_2."""
+    log_2; `cap` stands for HIGHLIGHT_MAX_IDS."""
     values.setdefault("ui_node_values_by_view", {})
     journal = Journal()
-    monkeypatch.setitem(sys.modules, "fesviz.app.boot", boot_helpers(cap))
+    if cap is not None:
+        monkeypatch.setattr(cell_highlight, "HIGHLIGHT_MAX_IDS", cap)
     monkeypatch.setitem(sys.modules, "vtkmodules.vtkCommonDataModel", SimpleNamespace(vtkStaticCellLocator=_Locator))
     monkeypatch.setitem(sys.modules, "vtkmodules.util.numpy_support",
                         SimpleNamespace(vtk_to_numpy=lambda data: np.asarray(data, dtype=float)))

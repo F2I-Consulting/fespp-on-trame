@@ -27,10 +27,10 @@ class Volumetrics(Unit):
     the controller, `ctx`, the tree, the sources, the render scheduler, the
     displays and the multi-view. The rest is named:
 
-    - `display_title(path)`: the name a node is shown by (app/features/node_helpers);
+    - `display_title(path)`: the name a node is shown by (units/node_words);
     - `globe_scene(view_id)`: the Globe scene of a view, None for a plain 3D view (units/globe);
     - `pv_view_of(view_id)`: the ParaView view of a 3D view (units/navigation, made after this unit);
-    - `set_tool_target(view_id, tool, title)`: the object a card acts on, said in its title (app/features/node_helpers);
+    - `set_tool_target(view_id, tool, title)`: the object a card acts on, said in its title (units/node_words);
     - `volumetrics_rep(view_id)`: the grid the view's card follows (units/view_wiring).
     """
 

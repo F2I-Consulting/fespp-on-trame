@@ -4,7 +4,7 @@ wait would not answer, and nothing would say why.
 
 Past 400 ms (`fp-late`) only: a quick answer never flashes it, and the mouse
 goes through until then. Its state, ``ui_view_busy__<id>``, is written by
-`ctx.view_busy` (app/features/heavy). The host is positioned.
+`ctx.view_busy` (units/heavy). The host is positioned.
 """
 from trame.widgets import html
 

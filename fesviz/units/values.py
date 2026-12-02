@@ -4,7 +4,7 @@ a part of it), every row it keeps as CSV, its Read and its Keep / Remove,
 and the log view's pointer on the log it reads.
 
 The view reads values, the highlights draw a selection: `node_highlight`,
-its rows lit in the views, is app/features/values_highlights'. The table
+its rows lit in the views, is units/values_highlights'. The table
 itself (filter, page, CSV) is engine/values_table; the datasets of a node
 and the columns read off them, engine/blocks."""
 import numpy as np
@@ -46,10 +46,10 @@ class Values(Unit):
     - `derived_array_name(path)`: a formula's name on screen, "ƒ name" (units/formulas);
     - `derived_values`: {formula path: (values, assoc, array name)}, the formulas drawn (units/formulas);
     - `eye_driven_colors`: {view: {selector: eyed property path}}, what the eyes coloured (a dict of app/boot);
-    - `is_property_path(path)`: whether a node carries values (app/features/stepped_read);
+    - `is_property_path(path)`: whether a node carries values (units/stepped_read);
     - `real_idx_for(view_id, path)`: the realization a view shows of a property (app/boot);
-    - `refresh_values(view_id)`: the view's page asked again as it stands (app/features/selection_state);
-    - `panel_tick_read(paths, on_cancel)`: nodes read into no 3D view, a panel's tick (app/features/stepped_read);
+    - `refresh_values(view_id)`: the view's page asked again as it stands (units/selection_state);
+    - `panel_tick_read(paths, on_cancel)`: nodes read into no 3D view, a panel's tick (units/stepped_read);
     - `extract_cells(extract)`: {source flat: cell ids} a selection extract holds (units/picking).
 
     Without `panel_tick_read` no node is offered to be read; without
@@ -164,7 +164,7 @@ class Values(Unit):
         """The Values card's Keep / Remove (the manager, 29/10): the cells its
         rows highlight — or the 3D selection holds — kept, or taken out, as a
         new object under the grid: the tree row's own gesture
-        (app/features/extracts.selection_extract)."""
+        (units/extracts.selection_extract)."""
         view_id = str(view_id or "")
         path = self.activation.values_path(view_id)
         rep_path = self.blocks.rep_path_of(path) if path else ""

@@ -9,7 +9,7 @@ indices get their points' z converted by the velocity model (engine/velocity_mod
 the one law as a 1 × 1 cube, or the velocity model built from placed columns),
 everything else is the source's own data (a shallow copy). The stage runs
 in the server's own process, so the velocity model is handed to it by its key in
-`CUBES` (app/features/time_depth_law registers the active model's cube),
+`CUBES` (units/time_depth registers the active model's cube),
 never serialised. The data's sign is kept: in these files a depth below
 the zero is a negative z, and so is a two-way time. The structure is the
 source's (same blocks, same flat indices), so the cut, the picking and

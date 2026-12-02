@@ -306,40 +306,71 @@ def _unit_init(module, name):
                 if isinstance(n, ast.FunctionDef) and n.name == "__init__")
 
 
-def test_boot_gives_every_feature_the_names_it_takes():
+def _boot():
+    """app/boot, parsed."""
+    return ast.parse((Path(fesviz.__file__).parent / "app" / "boot.py").read_text(encoding="utf-8"))
+
+
+def test_boot_gives_every_unit_the_names_it_takes():
     """A name missing or left over would stop the application at its start, and
-    no other test runs `boot_engine`: a feature's `register` and a unit's
-    constructor (fesviz/units) alike."""
-    app_dir = Path(fesviz.__file__).parent / "app"
-    boot = ast.parse((app_dir / "boot.py").read_text(encoding="utf-8"))
-    modules = {a.asname or a.name: a.name for n in ast.walk(boot)
-               if isinstance(n, ast.ImportFrom) and n.module == "fesviz.app.features"
-               for a in n.names}
+    no other test runs `boot_engine`: each unit's constructor (fesviz/units)
+    against the names boot gives it."""
+    boot = _boot()
     units = {a.asname or a.name: (n.module.rsplit(".", 1)[-1], a.name) for n in ast.walk(boot)
              if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("fesviz.units.")
              for a in n.names}
-    checked, units_checked = 0, 0
+    checked = 0
     for call in ast.walk(boot):
-        if not isinstance(call, ast.Call):
+        if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id in units):
             continue
-        if (isinstance(call.func, ast.Attribute) and call.func.attr == "register"
-                and getattr(call.func.value, "id", "") in modules):
-            name = modules[call.func.value.id]
-            feature = ast.parse((app_dir / "features" / f"{name}.py").read_text(encoding="utf-8"))
-            args = next(n for n in feature.body if isinstance(n, ast.FunctionDef) and n.name == "register").args
-        elif isinstance(call.func, ast.Name) and call.func.id in units:
-            module, cls = units[call.func.id]
-            name = f"units/{module}.{cls}"
-            args = _unit_init(module, cls).args
-            units_checked += 1
-        else:
-            continue
+        module, cls = units[call.func.id]
+        args = _unit_init(module, cls).args
         takes = {a.arg for a in args.kwonlyargs}
         needs = {a.arg for a, default in zip(args.kwonlyargs, args.kw_defaults) if default is None}
         given = {k.arg for k in call.keywords}
-        assert given <= takes and needs <= given, (name, given ^ needs)
+        assert given <= takes and needs <= given, (f"units/{module}.{cls}", given ^ needs)
         checked += 1
-    assert checked > 20 and units_checked >= 1
+    assert checked > 40
+
+
+def _members(module, name):
+    """What an object of the class `name` of the module `module` (fesviz.<...>) has: its methods, its
+    class attributes, what its methods set on `self`, and the same of the unit base (fesviz/units/base)."""
+    file = Path(fesviz.__file__).parent.joinpath(*module.split(".")[1:])
+    file = file.with_suffix(".py") if file.with_suffix(".py").exists() else file / "__init__.py"
+    found = next(n for n in ast.parse(file.read_text(encoding="utf-8")).body
+                 if isinstance(n, ast.ClassDef) and n.name == name)
+    members = {n.name for n in found.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    members |= {t.id for n in found.body if isinstance(n, (ast.Assign, ast.AnnAssign))
+                for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) if isinstance(t, ast.Name)}
+    members |= {n.attr for n in ast.walk(found) if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
+                and getattr(n.value, "id", "") == "self"}
+    if any(getattr(base, "id", "") == "Unit" for base in found.bases):
+        members |= _members("fesviz.units.base", "Unit")
+    return members
+
+
+def test_boot_reaches_every_unit_by_a_name_it_has():
+    """Boot keeps each unit it makes in its registry (`units.<name> = Unit(core,
+    ...)`) and hands on what one has, `units.<name>.<member>`, at once or
+    through a late lambda: a unit made by boot, and a method or an attribute
+    of its class. A late lambda runs once the application does: a wrong name
+    there would wait for a click to stop it."""
+    boot = _boot()
+    modules = {a.asname or a.name: n.module for n in ast.walk(boot)
+               if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("fesviz.") for a in n.names}
+    made = {n.targets[0].attr: n.value.func.id for n in ast.walk(boot)
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Attribute)
+            and getattr(n.targets[0].value, "id", "") == "units" and isinstance(n.value, ast.Call)}
+    assert len(made) > 40 and all(cls in modules for cls in made.values())
+    reached = [(n.value.attr, n.attr) for n in ast.walk(boot) if isinstance(n, ast.Attribute)
+               and isinstance(n.value, ast.Attribute) and getattr(n.value.value, "id", "") == "units"]
+    unknown = sorted({name for name, _member in reached} - set(made))
+    assert not unknown, f"no unit of boot is named {unknown}"
+    missing = sorted({(name, member) for name, member in reached
+                      if member not in _members(modules[made[name]], made[name])})
+    assert not missing, f"no such member: {missing}"
+    assert len(reached) > 100
 
 
 # ---- one view -------------------------------------------------------------------

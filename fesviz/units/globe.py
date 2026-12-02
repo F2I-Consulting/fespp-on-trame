@@ -94,7 +94,7 @@ class Globe(Unit):
         """Projected EPSG of the loaded data (engine/geo.py), cached per CRS
         object set; `prefer` the vertical domain whose CRS answers when the
         data holds both ("time": a view switched to time names its axes
-        after the time CRS, app/features/view_domain). Read through the reader query channel — fesapi's typed
+        after the time CRS, units/view_domain). Read through the reader query channel — fesapi's typed
         CRS accessors, not the part's XML — so it answers the same over a
         local EPC and over ETP, where there is no zip to look in. None —
         never an error — when no CRS object carries a code: the Globe card

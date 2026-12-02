@@ -1,10 +1,10 @@
-"""app/boot `highlight_where`: the assistant's "light the cells where PHIT >
-0.2".
+"""`highlight_where` (units/values_highlights): the assistant's "light the
+cells where PHIT > 0.2".
 
 Its matching and the composite id list it selects are pure numpy helpers
-(`highlight_plan`, `composite_id_triplets`), tested here on their own; the
-controller itself needs a ParaView pipeline (the headless scenario
-assistant_drogon drives it).
+(`highlight_plan`, `composite_id_triplets`, engine/cell_highlight), tested
+here on their own; the controller itself needs a ParaView pipeline (the
+headless scenario assistant_drogon drives it).
 
 Why they matter: a broad condition on a large grid can match hundreds of
 thousands of cells, and sending each one through Python as its own ParaView
@@ -15,14 +15,14 @@ import time
 
 import numpy as np
 
-from fesviz.app import boot
+from fesviz.engine import cell_highlight
 from fesviz.engine import values_table
 
 
 def test_nan_and_ghost_cells_never_match():
     v = np.array([0.1, 0.25, np.nan, 0.3, 0.0, 0.5])
     ghost = np.array([0, 0, 0, 0, 32, 0], dtype=np.uint8)     # an inactive cell's 0.0 fill
-    plan = boot.highlight_plan(v, ghost, 0.0, None)
+    plan = cell_highlight.highlight_plan(v, ghost, 0.0, None)
     assert plan["idx"].tolist() == [0, 1, 3, 5]
     assert (plan["count"], plan["total"], plan["valid"], plan["too_many"]) == (4, 6, 4, 0)
 
@@ -30,25 +30,25 @@ def test_nan_and_ghost_cells_never_match():
 def test_both_bounds_are_inclusive_and_a_missing_ghost_array_is_nan():
     v = np.array([0.1, 0.2, 0.3, 0.4])
     ghost = np.array([np.nan, np.nan, 0.0, np.nan])           # a block without vtkGhostType
-    assert boot.highlight_plan(v, ghost, 0.2, 0.3)["idx"].tolist() == [1, 2]
-    assert boot.highlight_plan(v, None, None, 0.2)["idx"].tolist() == [0, 1]
+    assert cell_highlight.highlight_plan(v, ghost, 0.2, 0.3)["idx"].tolist() == [1, 2]
+    assert cell_highlight.highlight_plan(v, None, None, 0.2)["idx"].tolist() == [0, 1]
 
 
 def test_past_the_cap_nothing_is_selected_and_the_count_is_kept():
     v = np.linspace(0.0, 1.0, 1000)
-    plan = boot.highlight_plan(v, None, 0.5, None, limit=100)
+    plan = cell_highlight.highlight_plan(v, None, 0.5, None, limit=100)
     assert plan["idx"] is None and plan["too_many"] == 100 and plan["count"] == 500
-    assert boot.highlight_plan(v, None, 0.95, None, limit=100)["idx"].shape[0] == 50
+    assert cell_highlight.highlight_plan(v, None, 0.95, None, limit=100)["idx"].shape[0] == 50
     # the cap still admits a typical broad query: drogon's "porosity > 0.2"
     # matches 309 638 cells
-    assert 309_638 < boot.HIGHLIGHT_MAX_IDS <= 1_000_000
+    assert 309_638 < cell_highlight.HIGHLIGHT_MAX_IDS <= 1_000_000
 
 
 def test_triplets_follow_the_blocks_and_skip_a_block_without_flat_index():
     # three blocks of 4, 3, 5 cells; the middle one has no flat index
-    trip = boot.composite_id_triplets([4, 3, 5], [7, -1, 9], [0, 3, 4, 6, 7, 11, 3])
+    trip = cell_highlight.composite_id_triplets([4, 3, 5], [7, -1, 9], [0, 3, 4, 6, 7, 11, 3])
     assert trip.tolist() == [7, 0, 0, 7, 0, 3, 9, 0, 0, 9, 0, 4]
-    assert boot.composite_id_triplets([4], [1], []).size == 0
+    assert cell_highlight.composite_id_triplets([4], [1], []).size == 0
 
 
 def test_a_million_cells_match_in_numpy_time():
@@ -60,8 +60,8 @@ def test_a_million_cells_match_in_numpy_time():
     v[rng.random(n) < 0.05] = np.nan
     ghost = (rng.random(n) < 0.02).astype(np.uint8) * 32
     t0 = time.perf_counter()
-    plan = boot.highlight_plan(v, ghost, 0.95, None)          # ~4.6 % of the cells
-    trip = boot.composite_id_triplets([600_000, 400_000], [3, 4], plan["idx"])
+    plan = cell_highlight.highlight_plan(v, ghost, 0.95, None)          # ~4.6 % of the cells
+    trip = cell_highlight.composite_id_triplets([600_000, 400_000], [3, 4], plan["idx"])
     took = time.perf_counter() - t0
     print(f"[test] highlight plan + triplets on 1 M cells: {took * 1000:.0f} ms,"
           f" {plan['count']} matches")
@@ -75,8 +75,8 @@ def test_a_million_cells_match_in_numpy_time():
     assert took < 1.0
     # a broad condition: counted, never listed
     t0 = time.perf_counter()
-    broad = boot.highlight_plan(v, ghost, 0.2, None)
-    assert broad["idx"] is None and broad["count"] > boot.HIGHLIGHT_MAX_IDS
+    broad = cell_highlight.highlight_plan(v, ghost, 0.2, None)
+    assert broad["idx"] is None and broad["count"] > cell_highlight.HIGHLIGHT_MAX_IDS
     assert time.perf_counter() - t0 < 1.0
 
 

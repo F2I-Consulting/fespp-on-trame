@@ -4,7 +4,7 @@ tooltip as trame expressions.
 The PO, 28/10: "si pas utilisable rien à faire en enabled". Before any
 data every panel button is greyed ("import a file first"); after, a panel
 whose data is not there is greyed too, its tooltip saying what it needs.
-The facts are `ui_data_facts` (app/features/data_facts); a fact missing
+The facts are `ui_data_facts` (units/data_facts); a fact missing
 from it never greys a button.
 """
 

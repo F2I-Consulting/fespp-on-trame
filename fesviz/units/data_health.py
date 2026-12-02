@@ -18,8 +18,8 @@ class DataHealth(Unit):
 
     - `any_usable_crs()`: (usable, first info, CRS count, reason) over every CRS the reader holds (units/globe);
     - `defer(name, fn)`: `fn` one turn later, the views of kind `name` busy until it is done (units/heavy);
-    - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
-    - `node_title(path)`: the title of a tree node (app/features/node_helpers).
+    - `display_title(path, fallback)`: the name a node is shown by (units/node_words);
+    - `node_title(path)`: the title of a tree node (units/node_words).
     """
 
     # the harness's probe, the top bar's door, the table's Refresh, a tree's

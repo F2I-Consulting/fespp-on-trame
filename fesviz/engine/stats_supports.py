@@ -259,6 +259,12 @@ def keep_locators(reps):
         del _LOCATORS[rep]
 
 
+def keep_read_locators(ui_loaded_rep_paths=None, **_):
+    """The state watcher of `ui_loaded_rep_paths`: the locators of the grids
+    no longer read go (`keep_locators`)."""
+    keep_locators(ui_loaded_rep_paths or ())
+
+
 # ----------------------------------------------------------------------------
 # the map onto the grid's cells
 

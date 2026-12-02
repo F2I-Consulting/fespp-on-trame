@@ -42,7 +42,7 @@ The launcher is also the REST front of the sessions, under
 at `GET <prefix>/paraview/openapi.json`, and `GET <prefix>/paraview/docs`
 reads it in Swagger UI (Try it out included; the page loads Swagger UI
 from a CDN, so it needs the internet). The noun is the session document
-(`.fespp.json`, every group optional — `app/features/session_api.py`
+(`.fespp.json`, every group optional — `units/session_api.py`
 says the rules), the verb is apply:
 
 | | |
@@ -72,7 +72,7 @@ curl.exe -s http://127.0.0.1:8082/fespp/paraview/sessions/<id>/state
 Beside the document, two resources for a host that speaks of objects by
 uuid (an explorer, a catalogue): no document, short answers that are
 final. The rules are `engine/session_objects.py`, the gestures
-`app/features/session_api.py` (`session_select`, the views' eyes,
+`units/session_api.py` (`session_select`, the views' eyes,
 `load_file`), the session's routes `engine/io/session_endpoint`.
 
 | | |

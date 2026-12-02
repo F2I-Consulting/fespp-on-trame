@@ -20,7 +20,7 @@ class NodeWords(Unit):
 
     - `blocks`: the datasets and arrays of the session's nodes (engine/blocks.Blocks, made in app/boot);
     - `derived_array_name(path)`: a formula's name on screen, "ƒ name" (units/formulas);
-    - `is_property_path(path)`: whether a node carries values (app/features/stepped_read).
+    - `is_property_path(path)`: whether a node carries values (units/stepped_read).
     """
 
     # per view: what each tool card acts on, and the objects its list offers

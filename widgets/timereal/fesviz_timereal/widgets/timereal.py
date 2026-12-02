@@ -18,7 +18,7 @@ class TimeRealPanel(HtmlElement):
     card as the slicers): the shared slicer card (widgets/_shared/
     components/FpSlicer) on the view's time step, its realizations and its
     vector components — a cut of one value each, the player stepping it.
-    The host (app/features/timereal_slicer) applies the gestures.
+    The host (units/time_realization) applies the gestures.
 
     Props::
 
@@ -28,7 +28,7 @@ class TimeRealPanel(HtmlElement):
 
     Events::
 
-        edit({op, ...})   one gesture (app/features/slicer_card_host)
+        edit({op, ...})   one gesture (units/slicer_card)
     """
 
     def __init__(self, **kwargs):

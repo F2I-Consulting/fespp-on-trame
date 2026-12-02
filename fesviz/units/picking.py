@@ -48,22 +48,22 @@ class Picking(Unit):
     scheduler, the active nodes, the selection of the 3D views and the
     multi-view. The rest is named:
 
-    - `unhighlight_extracts(view_id)`: the highlights of the view's selection extracts cleared (app/features/selection_state);
-    - `clear_selection_of(view_id)`: the source's selection cleared when the view holds it, True if it did (app/features/selection_state);
+    - `unhighlight_extracts(view_id)`: the highlights of the view's selection extracts cleared (units/selection_state);
+    - `clear_selection_of(view_id)`: the source's selection cleared when the view holds it, True if it did (units/selection_state);
     - `colormap_array_path(view_id, path)`: the array the Colormap card edits for a node (units/colormap);
-    - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
+    - `display_title(path, fallback)`: the name a node is shown by (units/node_words);
     - `drop_block_highlight()`: the tree's block highlight dropped, the pick taking the one selection channel (units/rep_highlight);
-    - `globe_scene(view_id)`: the scene of a Globe view, None for any other view (app/features/globe);
-    - `leaf_dataset(flat)`: the reader's dataset of one block, or None (app/features/selection_state);
-    - `locator_for(dataset, what)`: the cached cell locator of a dataset, None for no cells (app/features/cursor);
-    - `own_selection(view_id)`: the source's selection made the view's, drawn there only (app/features/selection_state);
-    - `path_for_flat_index(flat)`: the assembly node a block belongs to (app/features/selection_state);
-    - `collection_flats(collection, path)`: the flats a node owns in a partitioned collection (app/features/session_rows);
-    - `pick_region(ev, pv_view)`: the client's press and release as a display rectangle (app/features/selection_state);
-    - `publish_cell_counts(view_id)`: the highlighted cells counted per tree row, published (app/features/session_rows);
-    - `refresh_values(view_id)`: the view's Values page asked again as it stands (app/features/selection_state);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
-    - `selection_ids(source)`: the [flat, proc, id, …] of a selection source (app/features/selection_state).
+    - `globe_scene(view_id)`: the scene of a Globe view, None for any other view (units/globe);
+    - `leaf_dataset(flat)`: the reader's dataset of one block, or None (units/selection_state);
+    - `locator_for(dataset, what)`: the cached cell locator of a dataset, None for no cells (units/cursor);
+    - `own_selection(view_id)`: the source's selection made the view's, drawn there only (units/selection_state);
+    - `path_for_flat_index(flat)`: the assembly node a block belongs to (units/selection_state);
+    - `collection_flats(collection, path)`: the flats a node owns in a partitioned collection (units/session_rows);
+    - `pick_region(ev, pv_view)`: the client's press and release as a display rectangle (units/selection_state);
+    - `publish_cell_counts(view_id)`: the highlighted cells counted per tree row, published (units/session_rows);
+    - `refresh_values(view_id)`: the view's Values page asked again as it stands (units/selection_state);
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
+    - `selection_ids(source)`: the [flat, proc, id, …] of a selection source (units/selection_state).
     """
 
     # the hand and the frustum tools of a 3D view

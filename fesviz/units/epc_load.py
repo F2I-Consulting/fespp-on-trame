@@ -25,7 +25,7 @@ class EpcLoad(Unit):
     sources. The rest is named:
 
     - `publish_globe_offer()`: whether the top bar offers the Globe, said again (units/globe);
-    - `refresh_assembly_xml()`: the trees' assembly read again from the reader (app/boot).
+    - `refresh_assembly_xml()`: the trees' assembly read again from the reader (units/assembly).
     """
 
     # what the collector calls once a file is read, and the door

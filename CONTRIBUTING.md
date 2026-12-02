@@ -13,17 +13,26 @@ architecture and the per-file reference are in the developer wiki
   Hide NaN leave out", "which node does a tree open on") is a function here,
   with its unit tests.
 - **`fesviz/app/`** wires them:
-  - `boot.py` is wiring only, no logic;
-  - `features/` has one feature per module, a `register(core, ...)` that sets
-    its controllers and state watchers and hands back what the rest calls;
+  - `boot.py` is wiring only, no logic: the engine and the typed context
+    `core`, then every unit, made domain by domain (`data_units`,
+    `view_units`, `card_units`...) and kept in the registry `units`. A
+    unit's watchers run in the order the units are made: never move one
+    across another;
   - `scene/` is the per-view model (eyes, activation, occupancy, selection),
     one writer per piece of state;
   - `views/` mounts the panels and their widgets.
-- **`fesviz/units/`** holds the server side of one widget as one class (a
-  *unit*; the Values view is the first): its constructor names what it
-  takes, each in one line of the class docstring; its methods are what the
-  widget's events do and what it shows, each short; one method wires its
-  controllers and the state it follows, in plain sight. `boot.py` makes it.
+- **`fesviz/units/`** holds the server side of the app, one class per
+  widget (a *unit*, subclass of `units/base.Unit`). Its tables, at the top,
+  say what it serves: `controllers` (the names the client calls, each the
+  method of that name), `watches` (state keys and the method that follows
+  them), `events` (app events) and `owned_keys` (the state keys a widget
+  shows that it writes, with their first value). Its constructor names what
+  it takes besides `core`, each in one line of the class docstring; its
+  methods are short. A unit too large for one module is a package
+  (`__init__.py` holds the class, helper modules hold pure functions). Each
+  unit has its tests on a fake core (`tests/unit/test_<unit>_unit.py`).
+  `boot.py` makes it (`SessionApi` is made by `__main__`, beside the
+  session door).
 - **`widgets/<name>/`** is one Vue widget package each: its source in
   `vue-components/src`, its Python wrapper in `fesviz_<pkg>/`, its built bundle
   in `fesviz_<pkg>/module/serve` (committed). `widgets/_shared` is the kit every

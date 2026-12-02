@@ -14,8 +14,8 @@ class TickedCards(Unit):
     `core` (app/core/context.Core) gives the shared services: the state and
     `ctx`. The rest is named:
 
-    - `push_card_arrays(view_id, active_path)`: a view's cards list its arrays again (app/features/node_helpers);
-    - `refresh_values(view_id)`: a view's Values table read again (app/features/selection_state).
+    - `push_card_arrays(view_id, active_path)`: a view's cards list its arrays again (units/node_words);
+    - `refresh_values(view_id)`: a view's Values table read again (units/selection_state).
     """
 
     watches = (("ui_loaded_array_paths", "_on_ticked_arrays"),)

@@ -59,11 +59,11 @@ class Statistics(Unit):
 
     - `apply_selection(paths, ask, push, shown)`: the session's selection set, what joins it read (tick_question);
     - `compare_add(entries)`: "Stats", entries joining the selection (units/statistics_tree, made after this unit);
-    - `defer(name, fn, views)`: `fn` one turn later, the views' bar running until it is done (app/features/heavy);
+    - `defer(name, fn, views)`: `fn` one turn later, the views' bar running until it is done (units/heavy);
     - `drop_crossplot(panel_id)`: a cross-plot panel out of the registry (units/crossplot);
     - `drop_xplot_figures(panel_id)`: a cross-plot panel's charts emptied, its settings kept (units/crossplot);
-    - `drop_tick_question()`: the question a tick asks taken away, no answer run (app/features/tick_question);
-    - `property_label(path)`: a property's name on screen, "" when the tree knows no title (app/features/node_helpers);
+    - `drop_tick_question()`: the question a tick asks taken away, no answer run (units/tick_question);
+    - `property_label(path)`: a property's name on screen, "" when the tree knows no title (units/node_words);
     - `property_or_note(path, what)`: whether a node carries values, the snackbar saying why not (node_helpers);
     - `refresh_crossplot(panel_id)`: a cross-plot panel's figure computed again (units/crossplot);
     - `register_crossplot(panel_id)`: a cross-plot panel registered and seeded (units/crossplot);

@@ -58,7 +58,7 @@ _REP_TYPES = ("IjkGrid", "UnstructuredGrid", "ExplicitStructuredGrid",
 _HIGHLIGHT_TYPES = _REP_TYPES + PROPERTY_KINDS + ("Marker", "WellboreMarker")
 
 # "Add to Well Log view" sends a WELLBORE to the correlation view with the
-# logs of the node clicked (app/features/view_doors.add_to_welllog) — every
+# logs of the node clicked (units/view_doors.add_to_welllog) — every
 # log of a frame, read first; "Add selected to Well Log view" on a frame,
 # those read already —, so the entry is offered on the folder itself and on
 # every node kind that only ever sits under one. A log channel is a property
@@ -74,7 +74,7 @@ _CONTEXT_ACTIONS = [
     # or a row under it ticked): an unread row has nothing to select, show,
     # send to a well log or count. A whole property not read yet offers them
     # all the same: the entry reads it first, as its box would
-    # (app/features/panels).
+    # (units/panels).
     # {title} is the row's name
     # where is it? the active 3D view turns to it, or comes closer too (the
     # PO, 20/10: a surface among many others could not be found); a
@@ -93,7 +93,7 @@ _CONTEXT_ACTIONS = [
     {"key": "calculator", "label": "Derived property",
      "types": list(PROPERTY_KINDS), "when": "loaded"},
     # the slicer cards of the active 3D view, on this object (the PO's
-    # manager, 28/10; app/features/slicer_doors): a grid's container is the
+    # manager, 28/10; units/slicer_card): a grid's container is the
     # grid, a property its object
     {"key": "geometry-slicer", "label": "Geometry slicer",
      "types": list(ISOLATABLE_KINDS) + ["GridContainer"], "when": "loaded"},
@@ -103,12 +103,12 @@ _CONTEXT_ACTIONS = [
     # a grid read as the velocity model (the PO, 03/11: a velocity
     # model saved as RESQML, loaded again and edited on): its extent, its
     # cells, its layers, the velocities of this property, or of its
-    # "velocity" one (app/features/time_depth_law). On the IJK grids whose
+    # "velocity" one (units/time_depth). On the IJK grids whose
     # geometry is a lattice alone (`rows`: their containers, published as
     # `ui_cube_grid_rows` by the feature), what is under them included
     {"key": "use-as-cube", "label": "Use as velocity model",
      "types": ["GridContainer", "IjkGrid"] + list(PROPERTY_KINDS), "when": "loaded", "rows": []},
-    # the velocity model's grid (app/features/time_depth_tree): its .epc and
+    # the velocity model's grid (units/time_depth_tree): its .epc and
     # its .h5 downloaded by the browser (`download`, the session's /export
     # route) — on that row and what is under it alone
     {"key": "save-epc", "label": "Save as EPC",
@@ -133,7 +133,7 @@ def context_actions(cube_rows, model=None, extras=None, log_frames=None):
     lattice grids' containers) and what is under them — but the active
     model's own row, which is it already —, "Save as EPC" on a generated
     model's grid, one entry per model (`model`:
-    app/features/time_depth_tree's ``ui_cube_tree``, {row, download, parked}),
+    units/time_depth_tree's ``ui_cube_tree``, {row, download, parked}),
     "Add to Well Log view" on the logs under `log_frames` too (the log
     frames' rows, ``ui_log_frame_rows``: a log's type is a grid property's,
     the type alone cannot offer it), and the entries features add (`extras`,
@@ -163,7 +163,7 @@ _ROWS_WIRED = set()
 # attribute and the tree's template would no longer compile.
 _CONTEXT_ACTIONS_VAR = "ui_tree_context_actions"
 # the entries a feature adds to the menu ({key, label, types, rows…}), its
-# dispatch in `ctx.context_actions_extra` (app/features/panels)
+# dispatch in `ctx.context_actions_extra` (units/panels)
 _EXTRA_ACTIONS_VAR = "ui_tree_extra_actions"
 # the colour chips a feature adds to its rows ({path: "#rrggbb"}), beside
 # the representations' own
@@ -284,7 +284,7 @@ class DataTree:
             solid_colors=(f"Object.assign({{}}, {_CHIPS_VAR} || {{}}, {_EXTRA_CHIPS_VAR} || {{}})",),
             selection_counts=(f"ui_sel_counts__{vid} || {{}}",),
             # the lattice grids, the generated velocity models among them
-            # (app/features/time_depth_models): their drawing, and their
+            # (units/time_depth/models): their drawing, and their
             # family — the Seismic tab takes them, the Reservoir one leaves them
             lattice_rows=("ui_cube_grid_rows || []",),
             active_model=("ui_active_model_row || ''",),

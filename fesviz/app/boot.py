@@ -1,14 +1,19 @@
-"""Engine boot: stand up the ParaView engine and wire the session handlers.
+"""Engine boot: stand up the ParaView engine and make the application's units.
 
-`boot_engine` loads the FESPP plugins, builds the engine objects (tree,
-EPC collector, ETP connector, source and scene registries, selector,
-activator), seeds the trame state and registers the controller handlers the
-widgets call: EPC load and OSDU / ETP connection, tree selection and
-progressive reads, picks and cursor readouts, the XML explorer, the per-view
-wiring, the analysis panels (statistics, volumetrics, ...) and 3D navigation.
+`boot_engine` loads the FESPP plugins, builds the engine objects (tree, EPC
+collector, ETP connector, source and scene registries, selector), seeds the
+state, registers the HTTP routes and gathers them in the typed context
+`core` (app/core/context); then it makes the units (fesviz/units) domain by
+domain, each kept in the registry `units` under its name.
 
-The few pure numpy helpers at module level take no server, so the unit
-tests exercise them directly."""
+A unit's controllers, watchers and app events register as it is made, and
+the watchers of one key run in that order: the units are made in one fixed
+order, never one moved across another. A unit takes one made before it
+directly (`units.colormap.push_if_moved`), one made after it through a late
+lambda on the registry (`lambda *a, **k: units.statistics.refresh_compare(*a, **k)`).
+Unplugging a widget is deleting its unit's line and its uses."""
+import functools
+import importlib
 import os
 import sys
 from pathlib import Path
@@ -23,8 +28,7 @@ from fesviz.engine.selector import Selector
 from fesviz.engine import node_kinds
 from fesviz.engine import node_facts
 from fesviz.engine import derived_props
-from fesviz.engine import tree_hidden
-from fesviz.engine import compare_dispatch, stats_supports
+from fesviz.engine import compare_dispatch, stats_supports, view_axes
 from fesviz.engine.state_defaults import init_state_defaults
 from fesviz.engine.vtk_log import setup_stderr_tee
 from fesviz.engine.plugins import resolve_esg_plugin
@@ -33,98 +37,34 @@ from fesviz.engine.wire.render_scheduler import RenderScheduler
 from fesviz.engine.wire.state_batcher import StateBatcher
 
 
-# `highlight_where` (the assistant's "light the cells where PHIT > 0.2")
-# selects the matches one ParaView id each. A selection of several hundred
-# thousand ids holds the single-threaded server for seconds and keeps
-# hundreds of MB, and the cost grows with the count. The cap keeps a broad
-# threshold on a grid of about a million cells (a third of its cells) in
-# reach. Above it nothing is selected: the previous highlight is put out, so
-# the reply that says so stays true, and the count is given instead.
-HIGHLIGHT_MAX_IDS = 500_000
-
-
-def highlight_plan(values, ghost, lo, hi, limit=HIGHLIGHT_MAX_IDS):
-    """What `highlight_where` lights, from the property's values over the
-    node's blocks (global index order): {idx, count, total, valid,
-    too_many}. A cell matches when its value is within [lo, hi] (None = an
-    open bound); NaN never does, nor a cell its ghost array flags (an
-    inactive cell's 0.0 fill). `valid` = the cells that carry a value. Past
-    `limit` matches, `idx` is None and `too_many` the limit. Pure numpy: no
-    Python loop over the cells."""
-    import numpy as np
-    v = np.asarray(values, dtype=float)
-    ok = ~np.isnan(v)
-    if ghost is not None:
-        g = np.asarray(ghost)
-        ok &= (np.nan_to_num(g, nan=0.0) == 0) if g.dtype.kind == "f" else (g == 0)
-    hit = ok.copy()
-    if lo is not None:
-        hit &= v >= lo
-    if hi is not None:
-        hit &= v <= hi
-    count = int(np.count_nonzero(hit))
-    out = {"count": count, "total": int(v.shape[0]), "valid": int(np.count_nonzero(ok)),
-           "too_many": 0, "idx": None}
-    if count > limit:
-        out["too_many"] = int(limit)
-    else:
-        out["idx"] = np.flatnonzero(hit)
-    return out
-
-
-def well_path_samples(points, step=1.0, cap=20000):
-    """Points `step` apart along the polyline `points` ((n, 3)), the last
-    one included — where a trajectory is looked up in the grid, cell by
-    cell (well_cells_where). At most `cap` of them: the step grows on a
-    long path. Pure numpy."""
-    import numpy as np
-    p = np.asarray(points, dtype=float).reshape(-1, 3)
-    if len(p) < 2:
-        return p
-    seg = np.linalg.norm(np.diff(p, axis=0), axis=1)
-    s = np.concatenate([[0.0], np.cumsum(seg)])
-    length = float(s[-1])
-    if length <= 0.0:
-        return p[:1]
-    step = max(float(step), length / float(cap))
-    t = np.append(np.arange(0.0, length, step), length)
-    return np.column_stack([np.interp(t, s, p[:, k]) for k in range(3)])
-
-
-def composite_id_triplets(sizes, flats, indices):
-    """GLOBAL indices (cumulative over blocks of `sizes` elements, the Values
-    table's index column) as the flat [flat_index, 0, local_id, ...] list a
-    composite ID selection takes; a block without a flat index (-1) is
-    skipped. One searchsorted per block — `_select_ids` walks every id of
-    every block in Python, fine for a page of the Values table."""
-    import numpy as np
-    idx = np.unique(np.asarray(indices, dtype=np.int64))
-    parts, start = [], 0
-    for n, flat in zip(sizes, flats):
-        end = start + int(n)
-        if flat >= 0:
-            a, b = np.searchsorted(idx, [start, end])
-            if b > a:
-                t = np.zeros((b - a, 3), dtype=np.int64)
-                t[:, 0] = flat
-                t[:, 2] = idx[a:b] - start
-                parts.append(t.ravel())
-        start = end
-    return np.concatenate(parts) if parts else np.zeros(0, dtype=np.int64)
+class Units:
+    """The units of the application by name, as boot makes them."""
 
 
 def boot_engine(server, *, fespp_plugin_path):
-    """Stand up the engine and return the ParaView render view.
+    """Stand up the engine, make every unit and return the ParaView render view."""
+    view = _plugins_and_view(Path(fespp_plugin_path))
+    units = Units()
+    core = _make_core(server, view, units)
+    data_units(core, units)
+    selection_units(core, units)
+    values_units(core, units)
+    view_units(core, units)
+    card_units(core, units)
+    analysis_units(core, units)
+    time_depth_units(core, units)
+    navigation_units(core, units)
+    statistics_units(core, units)
+    reaction_units(core, units)
+    _scenario(core, view)
+    return view
 
-    Four phases: plugins, data structures, selector / activator, state
-    defaults; then the handlers. Engine objects are stashed on
-    `server.context` for the per-view widgets to reach."""
-    state = server.state
-    controller = server.controller
-    fespp_plugin_path = Path(fespp_plugin_path)
 
-    # --- Phase 1: plugins + render view ---
-    pvsimple.LoadPlugin(str(fespp_plugin_path))
+# ---- the engine ---------------------------------------------------------------------
+
+def _plugins_and_view(plugin_path):
+    """Load the FESPP plugins and give the first render view."""
+    pvsimple.LoadPlugin(str(plugin_path))
     # ExplicitStructuredGrid carries the IJK crop filters. It is looked up
     # under the ParaView install (engine/plugins); the fallback is its place
     # beside a FESPP plugin installed in ParaView's own plugin folder, named
@@ -132,14 +72,12 @@ def boot_engine(server, *, fespp_plugin_path):
     esg = None
     try:
         esg = resolve_esg_plugin(str(
-            fespp_plugin_path.parents[1] / "ExplicitStructuredGrid"
-            / ("ExplicitStructuredGrid"
-               + (".dll" if sys.platform == "win32" else ".so"))))
+            plugin_path.parents[1] / "ExplicitStructuredGrid"
+            / ("ExplicitStructuredGrid" + (".dll" if sys.platform == "win32" else ".so"))))
         pvsimple.LoadPlugin(esg)
     except Exception as exc:
         # without it every IJK slice fails later, far from the cause
-        print(f"[fespp] ExplicitStructuredGrid plugin not loaded ({esg}): {exc}",
-              file=sys.stderr, flush=True)
+        print(f"[fespp] ExplicitStructuredGrid plugin not loaded ({esg}): {exc}", file=sys.stderr, flush=True)
     # Leaf representations instead of ParaView's heavy composite ones on every
     # Show/GetRepresentation (see engine/sources/leaf_rep): a composite
     # representation allocates about a hundred vtkTextMappers per
@@ -147,7 +85,6 @@ def boot_engine(server, *, fespp_plugin_path):
     # sooner with split views. Must run before the first Show.
     from fesviz.engine.sources import leaf_rep
     leaf_rep.install()
-
     view = pvsimple.GetActiveViewOrCreate("RenderView")
     # Not `view.Visible = 1`: in ParaView 6.1 `Visible` is the XML label of
     # CameraOrientationWidgetVisibility, which would put the camera
@@ -157,11 +94,17 @@ def boot_engine(server, *, fespp_plugin_path):
     # `_apply_axes_labels`).
     view.OrientationAxesVisibility = 1
     setup_stderr_tee()
+    return view
 
-    # --- Phase 2: data structures ---
-    tree = Tree(None)
-    collector = Collector()
-    etp_connector = ETPConnector()
+
+def _make_core(server, view, units):
+    """The engine objects, the state's defaults, the HTTP routes and the
+    scene's single owners in the typed context every unit takes
+    (app/core/context), each stashed on `server.context` for the per-view
+    widgets to reach; the scene reaches two units made later through
+    `units`."""
+    state, ctx = server.state, server.context
+    tree, collector, etp_connector = Tree(None), Collector(), ETPConnector()
     # The registries chain the per-rep pipelines on whichever source is
     # ACTIVE (EPC collector, or the ETP store once connected), never on the
     # collector alone: a selector built under ETP on a collector-chained
@@ -174,32 +117,180 @@ def boot_engine(server, *, fespp_plugin_path):
     # made with the view and released with it
     from fesviz.engine.view_resources import ViewResourcesRegistry
     view_resources = ViewResourcesRegistry(active_data_source)
-    server.context.source_registry = source_registry
-
-    # --- Phase 4 (seed state first so Phase 3 reads have defaults) ---
+    ctx.source_registry = source_registry
     init_state_defaults(state)
+    _routes(server)
+    selector = _selector(tree, collector)
+    ctx.view_resources = view_resources
+    ctx.tree = tree
+    ctx.collector = collector
+    ctx.etp_connector = etp_connector
+    ctx.selector = selector
+    ctx.render_view = view
+    # the session door reads each object's Citation through it (app/session_host)
+    ctx.active_data_source = active_data_source
+    scheduler, batcher, lifecycle, notifier = _plumbing(server, active_data_source)
+    # ONE derived-property store (engine/derived_props): RECIPES, not data
+    derived_store = derived_props.DerivedStore(server)
+    derived_props.set_store(derived_store)
+    ctx.derived_store = derived_store
+    activation, cards, eyes, selection, panel_trees, displays = _scene(state, ctx, tree, units)
+    from fesviz.app.core.context import Core
+    core = Core(
+        server=server, state=state, controller=server.controller, ctx=ctx, tree=tree, collector=collector,
+        etp_connector=etp_connector, active_data_source=active_data_source, source_registry=source_registry,
+        view_resources=view_resources, selector=selector, scheduler=scheduler, batcher=batcher,
+        lifecycle=lifecycle, notifier=notifier, eyes=eyes, activation=activation, cards=cards,
+        displays=displays, selection=selection, panel_trees=panel_trees, derived_store=derived_store,
+        multi_view=lambda: getattr(ctx, "multi_view", None))
+    # the session's documents are wired with the page, beside the Session
+    # door (units/session_api, made by fesviz/__main__): the core they take
+    ctx.core = core
+    return core
 
-    # Session state seeds. The `*_by_view` buckets are keyed by view_id; the
-    # attribute ones are read by the Attributes tool and written by the
-    # engine.
-    _state_seed = {
+
+def _routes(server):
+    """The HTTP routes beside the page — the uploads, the public samples,
+    the session's documents, the exports, the ETP diagnostics — and what
+    runs once the server is bound to its port. Before server.start(): the
+    aiohttp patches must be in place when trame builds its application."""
+    # importing temp_dir creates the session temp dir (+ cleanup hooks),
+    # where the uploads and the debug dumps go
+    importlib.import_module("fesviz.engine.io.temp_dir")
+    from fesviz.engine.io.upload_endpoint import register_upload_route, resolve_upload_session_id
+    register_upload_route(server)
+    # the public samples the Import data dialog offers, fetched and read the same way (engine/io/sample_open)
+    from fesviz.engine.io import sample_open
+    sample_open.register(server)
+    # the document routes beside it (/apply, /state: engine/io/session_endpoint)
+    from fesviz.engine.io import session_endpoint
+    session_endpoint.register(server)
+    # /export?file=: what the session wrote for the reader (the velocity model's EPC)
+    from fesviz.engine.io import export_endpoint
+    export_endpoint.register(server)
+    server.state.upload_session_id = ""
+    # GET /debug/etp dumps the live ETP and pipeline state, only under
+    # FESPP_DEBUG_ROUTES=1: the route has no authentication
+    from fesviz.engine.io.etp_debug_endpoint import register_debug_routes
+    register_debug_routes(server)
+    # In a container (wslink launcher) the client must POST to
+    # /api/{sid}/upload: Apache's FallbackResource swallows a bare /upload
+    # and answers index.html with a 200, so the upload is silently lost and
+    # the tree stays empty. The sid is read from proxy-mapping.txt once the
+    # port is known.
+    server.controller.add("on_server_ready")(functools.partial(resolve_upload_session_id, server))
+    # a frozen view says where the server was in the session log (the loop held over 1.5 s, its stack)
+    from fesviz.engine import loop_watch
+    server.controller.add("on_server_ready")(loop_watch.start)
+    # trame's image push climbs to 60 images a second while a view moves, not 30
+    from fesviz.app.views import frames
+    server.controller.add("on_server_ready")(frames.push_rate)
+
+
+def _selector(tree, collector):
+    """The tree's selection as FESPP selectors, the collector reading only
+    what they name (its ExplicitSelection)."""
+    try:
+        from paraview.servermanager import vtkSMPropertyHelper
+        collector_proxy = collector.get_source().SMProxy
+        if collector_proxy is not None and collector_proxy.GetProperty("ExplicitSelection") is not None:
+            vtkSMPropertyHelper(collector_proxy, "ExplicitSelection").Set(1)
+            collector_proxy.UpdateVTKObjects()
+    except Exception:
+        pass
+    return Selector(tree)
+
+
+def _plumbing(server, active_data_source):
+    """The render and state plumbing, the assembly index, the app's events
+    and its one way to tell the reader: (scheduler, batcher, lifecycle,
+    notifier)."""
+    state, ctx = server.state, server.context
+    # one render per dirty view, debounced continuous controls (layer S of
+    # doc/dev/TARGET_ARCHITECTURE.md)
+    scheduler = RenderScheduler(lambda: getattr(server.context, "multi_view", None))
+    ctx.render_scheduler = scheduler
+    # load_generation stamps every debounced callback; a new data load
+    # increments it so stale callbacks no-op at fire time.
+    ctx.load_generation = 0
+    batcher = StateBatcher(server, generation=lambda: server.context.load_generation)
+    ctx.state_batcher = batcher
+    from fesviz.engine.blockscope.assembly_index import AssemblyIndex
+    ctx.assembly_index = AssemblyIndex(active_data_source.output_collection)
+    ctx.blockscope_scenes = {}  # view_id -> PdcScene
+    # the application's events (app/core/lifecycle): a view closing, new
+    # data — each family subscribes its own clean-up where it keeps its state
+    from fesviz.app.core.lifecycle import Lifecycle
+    lifecycle = Lifecycle()
+    ctx.lifecycle = lifecycle
+    # one way to tell the reader something (app/core/notifier)
+    from fesviz.app.core.notifier import Notifier
+    notifier = Notifier(state)
+    ctx.notifier = notifier
+    lifecycle.on("new_data", compare_dispatch.forget_reads)
+    state.change("ui_loaded_rep_paths")(stats_supports.keep_read_locators)
+    # data_load.run() invokes these engine lifecycle hooks; trame raises on an
+    # unregistered controller call, so they are registered as no-ops.
+    server.controller.on_data_loaded = lambda *a, **k: None
+    server.controller.on_active_proxy_change = lambda *a, **k: None
+    return scheduler, batcher, lifecycle, notifier
+
+
+def _scene(state, ctx, tree, units):
+    """The scene's single owners (app/scene): (activation, cards, eyes,
+    selection, panel_trees, displays)."""
+    # ONE writer of the active nodes, ONE rule for the card targets
+    from fesviz.app.scene.activation import Activation
+    activation = Activation(
+        state, rep_path_of=lambda *a, **k: units.blocks.rep_path_of(*a, **k),
+        qualifies=functools.partial(node_facts.card_qualifies, tree),
+        loaded=lambda: list(state.ui_loaded_rep_paths or []),
+        views=lambda: [view_id for view_id in list(getattr(ctx, "blockscope_scenes", None) or {})
+                       if per_view_state.is_live(view_id)],
+        kind_of=lambda path: node_facts.kind_of(tree, path),
+        title_of=lambda path: node_facts.display_title(tree, path, ""))
+    ctx.activation = activation
+    # ONE writer of the open cards
+    from fesviz.app.scene.cards import Cards
+    from fesviz.app.views.tools_config import MODE_TOOLS
+    cards = Cards(state, MODE_TOOLS)
+    ctx.cards = cards
+    # ONE writer of the eye sets: the explicit callers apply, the state
+    # watcher of each view's tree runs only a set no pass has left
+    from fesviz.app.scene.eyes import Eyes
+    eyes = Eyes(state, lambda view_id, paths: units.eye_pass.run(view_id, paths),
+                is_live=per_view_state.is_live, skip_echoes=True)
+    ctx.eyes = eyes
+    # the cells selected in the 3D views and the selection extracts, per view
+    from fesviz.app.scene.selection import Selection
+    selection = Selection()
+    ctx.selection = selection
+    # the panels whose tree follows the one grammar — checkbox = loaded,
+    # common to every view; eye = in THIS view
+    from fesviz.app.scene.panel_trees import PanelTrees
+    panel_trees = PanelTrees()
+    ctx.panel_trees = panel_trees
+    # every display a view draws outside its composite, walked by the
+    # vertical exaggeration, Represent By and the closing of a view
+    from fesviz.app.scene.displays import Displays
+    displays = Displays()
+    ctx.displays = displays
+    return activation, cards, eyes, selection, panel_trees, displays
+
+
+def _seed_app_state(state):
+    """The app-wide keys no unit owns, each set when the session has none.
+    The `*_by_view` buckets are keyed by view id; the per-view keys
+    (visible_paths__<vid>, active_path__<vid>, ...) are seeded as each view
+    is made (app/views/per_view_state)."""
+    seed = {
         "ui_open_tools_by_view": {},
         "ui_node_xml_by_view": {},
         "ui_color_arrays_by_view": {},
         "ui_active_array_by_view": {},
         "ui_active_colormap_by_view": {},
-        "assembly_xml": "",      # the assembly as XML: the tree widget builds the tree from it
-        "assembly_rev": 0,        # bumped at every assembly refresh: what the watchers follow
-        "lazy_rev": 0,            # bumped when objects a lazy ETP load left on the store were read
-        "ui_has_data": False,   # something imported (EPC or ETP dataspace)
         "fespp_active_panel_id": "",
-        # the render views, {id, title, globe} (view_manager): what a 3D view's
-        # statistics rows name, and more than one panel's checklist
-        "fespp_render_panels": [],
         "ui_crossplot_panels": [],   # the panel ids of the open cross-plots
-        # the families (Reservoir, Surface, Well) the assembly holds: what a
-        # panel's tree toolbar greys (engine/tree_families)
-        "ui_tree_families": [],
         "ui_calc_panels": [],        # the (singleton) calculator panel id
         "ui_derived_props": [],      # DerivedStore.publish mirror
         "context_action": None,  # {action, path, n} from any render tree's menu
@@ -212,1027 +303,390 @@ def boot_engine(server, *, fespp_plugin_path):
         # units/epc_load).
         "empty_color_snackbar_visible": False,
         "empty_color_snackbar_text": "",
-        # visible_paths__<vid> / active_path__<vid> / colour_request__<vid>
-        # are PER VIEW — seeded via per_view_state.seed in controller.wire_view
-        # as each view is created (ui_colormaps is seeded next to its consumer,
-        # tools_config._build_attributes).
     }
-    for _k, _v in _state_seed.items():
-        if getattr(state, _k, None) is None:
-            setattr(state, _k, _v)
+    for key, initial in seed.items():
+        if getattr(state, key, None) is None:
+            setattr(state, key, initial)
 
-    # Reuse the app's upload path: importing temp_dir creates the session temp
-    # dir (+ cleanup hooks), where the uploads and the debug dumps go;
-    # register_upload_route patches aiohttp to serve /upload. Must run before
-    # server.start() so the patch is in place.
-    from fesviz.engine.io import temp_dir as _temp_dir
-    from fesviz.engine.io.upload_endpoint import (
-        register_upload_route,
-        resolve_upload_session_id,
-    )
-    register_upload_route(server)
-    # the public samples the Import data dialog offers, fetched and read the same way (engine/io/sample_open)
-    from fesviz.engine.io import sample_open
-    sample_open.register(server)
-    # the document routes beside it (/apply, /state: engine/io/session_endpoint)
-    from fesviz.engine.io import session_endpoint
-    session_endpoint.register(server)
-    # /export?file=: what the session wrote for the reader (the velocity model's EPC)
-    from fesviz.engine.io import export_endpoint
-    export_endpoint.register(server)
-    state.upload_session_id = ""
-    # Diagnostics: GET /debug/etp dumps the live ETP and pipeline state, so a
-    # browser-driven ETP session can be inspected from outside. Registered
-    # only under FESPP_DEBUG_ROUTES=1: the route has no authentication.
-    from fesviz.engine.io.etp_debug_endpoint import register_debug_routes
-    register_debug_routes(server)
 
-    # In a container (wslink launcher) the client must POST to
-    # /api/{sid}/upload: Apache's FallbackResource swallows a bare /upload
-    # and answers index.html with a 200, so the upload is silently lost and
-    # the tree stays empty. The sid is resolved from proxy-mapping.txt once
-    # the port is known.
-    @controller.add("on_server_ready")
-    def _set_upload_session_id(**_kwargs):
-        resolve_upload_session_id(server)
+def _scenario(core, view):
+    """The headless harness's scenario, run once the server is ready when
+    FESPP_SCENARIO names one. Its driver lives with the tests
+    (tests/visual/runner/scenario.py): test-visual.ps1 injects it and names
+    it in FESPP_SCENARIO_RUNNER — the product does not ship it."""
+    scenario_path = os.environ.get("FESPP_SCENARIO")
+    if not scenario_path:
+        return
+    runner_path = os.environ.get("FESPP_SCENARIO_RUNNER") or ""
+    if not os.path.isfile(runner_path):
+        print(f"[fespp] FESPP_SCENARIO is set but FESPP_SCENARIO_RUNNER"
+              f" ({runner_path!r}) names no scenario driver: nothing runs", flush=True)
+        return
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fespp_scenario", runner_path)
+    runner = importlib.util.module_from_spec(spec)
+    sys.modules["fespp_scenario"] = runner
+    spec.loader.exec_module(runner)
+    core.controller.add("on_server_ready")(
+        lambda **_state: runner.schedule(core.server, core.state, core.controller, core.tree, view, scenario_path))
 
-    # a frozen view says where the server was in the session log
-    # (engine/loop_watch: the loop held over 1.5 s, its stack)
-    @controller.add("on_server_ready")
-    def _start_loop_watch(**_kwargs):
-        from fesviz.engine import loop_watch
-        loop_watch.start()
 
-    # trame's image push climbs to 60 images a second while a view moves, not 30 (app/views/frames)
-    @controller.add("on_server_ready")
-    def _image_push_rate(**_kwargs):
-        from fesviz.app.views import frames
-        frames.push_rate()
+# ---- the units, domain by domain, in the order they are made ---------------------------
 
-    # --- Phase 3: explicit-selection + selector + activator ---
-    try:
-        from paraview.servermanager import vtkSMPropertyHelper
-        cp = collector.get_source().SMProxy
-        if cp is not None and cp.GetProperty("ExplicitSelection") is not None:
-            vtkSMPropertyHelper(cp, "ExplicitSelection").Set(1)
-            cp.UpdateVTKObjects()
-    except Exception:
-        pass
-    selector = Selector(tree)
-
-    # Stash for the per-view widgets.
-    ctx = server.context
-    ctx.view_resources = view_resources
-    ctx.tree = tree
-    ctx.collector = collector
-    ctx.etp_connector = etp_connector
-    ctx.selector = selector
-    ctx.render_view = view
-    # the session door reads each object's Citation through it (app/session_host)
-    ctx.active_data_source = active_data_source
-
-    # --- Render plumbing: one render per dirty view + debounced continuous
-    # controls (RenderScheduler / StateBatcher, layer S of
-    # doc/dev/TARGET_ARCHITECTURE.md).
-    scheduler = RenderScheduler(lambda: getattr(server.context, "multi_view", None))
-    ctx.render_scheduler = scheduler
-    # load_generation stamps every debounced callback; a new data load
-    # increments it so stale callbacks no-op at fire time.
-    ctx.load_generation = 0
-    batcher = StateBatcher(server, generation=lambda: server.context.load_generation)
-    ctx.state_batcher = batcher
-
-    def _active_pdc():
-        """The ACTIVE source's collection (the reader's output, or the ETP
-        store's once connected) — what the assembly index reads."""
-        try:
-            return active_data_source.get_source().GetClientSideObject().GetOutputDataObject(0)
-        except Exception as exc:
-            print(f"[fespp] assembly index: no active collection ({exc})", flush=True)
-            return None
-
-    from fesviz.engine.blockscope.assembly_index import AssemblyIndex
-    ctx.assembly_index = AssemblyIndex(_active_pdc)
-    ctx.blockscope_scenes = {}  # view_id -> PdcScene
-
-    # the application's events (app/core/lifecycle): a view closing, new
-    # data — each family subscribes its own clean-up where it keeps its state
-    from fesviz.app.core.lifecycle import Lifecycle
-    lifecycle = Lifecycle()
-    ctx.lifecycle = lifecycle
-    # one way to tell the reader something (app/core/notifier)
-    from fesviz.app.core.notifier import Notifier
-    notifier = Notifier(state)
-    ctx.notifier = notifier
-
-    @lifecycle.on("new_data")
-    def _new_data_caches():
-        """The cell geometry the statistics and the volumetrics weigh with,
-        and the Statistics rows, belong to the last file's cells."""
-        from fesviz.engine import cell_weights as _cw
-        _cw.clear_geometry()
-        compare_dispatch.clear_reads()
-        stats_supports.clear_caches()
-
-    @state.change("ui_loaded_rep_paths")
-    def _locators_of_what_is_read(ui_loaded_rep_paths=None, **_):
-        stats_supports.keep_locators(ui_loaded_rep_paths or ())
-
-    # data_load.run() invokes these engine lifecycle hooks; trame raises on an
-    # unregistered controller call, so they are registered as no-ops.
-    controller.on_data_loaded = lambda *a, **k: None
-    controller.on_active_proxy_change = lambda *a, **k: None
-
-    def _refresh_assembly_xml():
-        # The tree widget consumes the EPCCollector's vtkDataAssembly as XML.
-        # Serialize the same live assembly that drives tree.set_tree.
-        # A new assembly is new data: what was read from the last one goes
-        lifecycle.emit("new_data")
-        try:
-            from paraview.vtk.vtkCommonCore import vtkIndent
-            src = active_data_source.get_source()
-            # The pipeline OUTPUT is the only surface this class shows to
-            # Python: FESPP's readers are ClientServer-wrapped, never
-            # Python-wrapped, so GetClientSideObject() degrades them to the
-            # wrapped base and GetLiveAssembly / GetAssembly are invisible
-            # (see engine/repo_query).
-            cso = src.GetClientSideObject()
-            asm = None
-            if hasattr(cso, "GetOutput"):
-                out = cso.GetOutput()
-                if hasattr(out, "GetDataAssembly"):
-                    asm = out.GetDataAssembly()
-            if asm is not None:
-                try:
-                    state.ui_has_data = asm.GetNumberOfChildren(asm.GetRootNode()) > 0
-                except Exception:
-                    state.ui_has_data = True
-                # The XML is the tree widget's payload (widgets/tree reads
-                # assembly_xml and builds the browser tree from it): it stays in
-                # the synced state, 2.6 MB for a 4 600-node dataspace. The
-                # server-side watchers (health, compare tree, assistant
-                # examples) follow the revision counter instead.
-                xml = tree_hidden.without_features(
-                    asm.SerializeToXML(vtkIndent()), tree_hidden.seismic_features(src))
-                _put_assembly(xml)
-                state.assembly_rev = int(getattr(state, "assembly_rev", 0) or 0) + 1
-                if (os.environ.get("FESPP_DEBUG_ASSEMBLY") or "").strip() == "1":
-                    # Debug aid: the assembly the trees are built from, as
-                    # XML, overwritten on every refresh. In the process's
-                    # temp directory, never beside the package: an image
-                    # installs it in site-packages.
-                    _dump = os.path.join(_temp_dir.temp_dir, "last_assembly.xml")
-                    try:
-                        with open(_dump, "w", encoding="utf-8") as _fh:
-                            _fh.write(xml)
-                        print(f"[fespp] assembly_xml {len(xml)} chars -> {_dump}",
-                              file=sys.stderr, flush=True)
-                    except Exception as exc:
-                        print(f"[fespp] assembly_xml not written to {_dump}: {exc}",
-                              file=sys.stderr, flush=True)
-        except Exception as exc:
-            print("[fespp] assembly_xml error:", exc, flush=True)
-
-    def _put_assembly(xml):
-        """The trees' assembly, and the families it holds."""
-        from fesviz.engine import tree_families
-        state.assembly_xml = xml
-        held = tree_families.present_names(xml)
-        if held != (getattr(state, "ui_tree_families", None) or []):
-            state.ui_tree_families = held
-
-    def _publish_lazy_read(xml=True):
-        """Objects a lazy ETP load left on the store were read: their nodes
-        now carry kind, unit, range and component count. `lazy_rev` moves
-        the watchers that weigh those (health, the Statistics tree, the
-        assistant's catalogue) and, with `xml`, the browser tree gets the
-        assembly again (its ×N vector tag). Never `assembly_rev`: that one
-        means new data and wipes the Statistics reads and the cell geometry
-        (_refresh_assembly_xml)."""
-        try:
-            if xml:
-                from paraview.vtk.vtkCommonCore import vtkIndent
-                asm = getattr(tree, "_data_assembly", None)
-                if asm is not None:
-                    src = active_data_source.get_source()
-                    _put_assembly(tree_hidden.without_features(
-                        asm.SerializeToXML(vtkIndent()), tree_hidden.seismic_features(src)))
-            state.lazy_rev = int(getattr(state, "lazy_rev", 0) or 0) + 1
-        except Exception as exc:
-            print("[fespp] lazy read: tree publish error:", exc, flush=True)
-
-    # Never overwrite controller.view_update per panel (the single-view trap):
-    # frames are pushed per panel through the multi_view's html_view registry.
-    def _multi_view():
-        return getattr(server.context, "multi_view", None)
-
-    # ONE derived-property store (engine/derived_props): RECIPES, not data
-    _derived_store = derived_props.DerivedStore(server)
-    derived_props.set_store(_derived_store)
-    ctx.derived_store = _derived_store
-
-    # The representation kinds an isolate can host (engine/node_kinds).
-    # IjkGrid brings crops and slicers; the others get the extractor alone
-    # and can still be thresholded — the chain never needs a structured
-    # grid, only the crops do.
-    ISOLATABLE = node_kinds.ISOLATABLE_KINDS
-
-    def _card_qualifies(tool, rep_path):
-        """Whether the card `tool` can act on `rep_path`: the Slicers and the
-        Thresholds isolate any ISOLATABLE representation (a grid, a
-        sub-representation, a surface, a polyline or point set — the
-        Geometry slicer in I/J/K on an IJK grid, in X/Y/Z on the others,
-        29/10), the Volumetrics cube cells with a volume."""
-        nid = tree.find_node_id(rep_path) if rep_path else None
-        kind = (tree.find_type(nid) or "") if nid is not None else ""
-        if tool in ("slicers", "thresholds"):
-            return kind in ISOLATABLE
-        if tool == "volumetrics":
-            from fesviz.engine import volumetrics_dispatch as vd
-            return vd.is_volume_rep(tree, rep_path)
-        return False
-
-    # ONE writer of the active nodes, ONE rule for the card targets
-    # (app/scene/activation)
-    from fesviz.app.scene.activation import Activation
-    activation = Activation(
-        state, rep_path_of=lambda *a, **k: _rep_path_of(*a, **k),
-        qualifies=_card_qualifies,
-        loaded=lambda: list(state.ui_loaded_rep_paths or []),
-        views=lambda: [v for v in list(getattr(ctx, "blockscope_scenes", None) or {})
-                       if per_view_state.is_live(v)],
-        kind_of=lambda p: node_facts.kind_of(tree, p),
-        title_of=lambda p: node_facts.display_title(tree, p, ""))
-    ctx.activation = activation
-
-    # ONE writer of the open cards (app/scene/cards)
-    from fesviz.app.scene.cards import Cards
-    from fesviz.app.views.tools_config import MODE_TOOLS as _MODE_TOOLS
-    cards = Cards(state, _MODE_TOOLS)
-    ctx.cards = cards
-
-    # Per-view memory of the colours the EYE set drove last round
-    # (vid -> {selector: eyed array path}): closing the last array eye of a
-    # rep clears only those, so a colour picked in the Colormap editor is
-    # never wiped.
-    _eye_driven_colors = {}
-    # ONE writer of the eye sets (app/scene/eyes): the explicit callers apply,
-    # the state watcher of each view's tree runs only a set no pass has left;
-    # made here, the eye pass (`_eye_pass`, below) called late-bound
-    from fesviz.app.scene.eyes import Eyes
-    eyes = Eyes(state, lambda vid, paths: _eye_pass(vid, paths),
-                is_live=per_view_state.is_live, skip_echoes=True)
-    ctx.eyes = eyes
-
-    # the cells selected in the 3D views and the selection extracts, per
-    # view (app/scene/selection)
-    from fesviz.app.scene.selection import Selection
-    selection = Selection()
-    ctx.selection = selection
-    # the panels whose tree follows the one grammar — checkbox = loaded,
-    # common to every view; eye = in THIS view (app/scene/panel_trees)
-    from fesviz.app.scene.panel_trees import PanelTrees
-    panel_trees = PanelTrees()
-    ctx.panel_trees = panel_trees
-
-    # every display a view draws outside its composite, walked by the
-    # vertical exaggeration, Represent By and the closing of a view
-    # (app/scene/displays.py, slice 2 of the overhaul)
-    from fesviz.app.scene.displays import Displays
-    displays = Displays()
-    ctx.displays = displays
-
-    # the typed context every feature receives (app/core/context, Q10 A)
-    from fesviz.app.core.context import Core
-    core = Core(
-        server=server, state=state, controller=controller, ctx=ctx,
-        tree=tree, collector=collector, etp_connector=etp_connector,
-        active_data_source=active_data_source, source_registry=source_registry,
-        view_resources=view_resources,
-        selector=selector,
-        scheduler=scheduler, batcher=batcher, lifecycle=lifecycle,
-        notifier=notifier, eyes=eyes, activation=activation, cards=cards,
-        displays=displays, selection=selection, panel_trees=panel_trees,
-        derived_store=_derived_store,
-        multi_view=_multi_view)
-    # the session's documents are wired with the page, beside the Session
-    # door (units/session_api, made by fesviz/__main__): the core they take
-    ctx.core = core
-
-    # an EPC loaded from the Import data door, the red snackbar of the load
-    # errors (units/epc_load)
+def data_units(core, units):
+    """The data: the assembly the trees are built from, the Import data door
+    (an EPC, the OSDU tab and its dataspace explorer), the ticks of every
+    tree and their stepped read, the blocks a node is read from and what the
+    cards say of a node."""
+    from fesviz.units.assembly import Assembly
+    units.assembly = Assembly(core)
+    # the app-wide keys after the assembly's: the first flush runs watchers in the order their keys were first set
+    _seed_app_state(core.state)
     from fesviz.units.epc_load import EpcLoad
-    EpcLoad(
-        core,
-        publish_globe_offer=lambda *a, **k: globe.publish_availability(*a, **k),
-        refresh_assembly_xml=_refresh_assembly_xml)
-
-    # the OSDU tab of the Import data door: the connection, its token and
-    # the ETP session watched (units/osdu_etp)
+    units.epc_load = EpcLoad(core, publish_globe_offer=lambda *a, **k: units.globe.publish_availability(*a, **k),
+                             refresh_assembly_xml=units.assembly.refresh_xml)
     from fesviz.units.osdu_etp import OsduEtp
-    osdu_etp = OsduEtp(
-        core,
-        list_dataspaces=lambda *a, **k: osdu_explorer.list_dataspaces(*a, **k),
-        say=lambda *a, **k: _say(*a, **k))
-
-    # the stepped read's state (see "a big read goes step by step" below),
-    # made here: the dataspace explorer reads it too
-    _progressive = {"gen": 0, "stop": False, "stepping": False, "expired": False, "lost": False,
-                    "disconnected": False, "per_object": {}}
-
-    # the dataspace explorer of the OSDU tab, a dataspace loaded from it and
-    # what a lazy load left on the store (units/osdu_explorer)
+    units.osdu_etp = OsduEtp(core, list_dataspaces=lambda *a, **k: units.dataspace_explorer.list_dataspaces(*a, **k),
+                             say=lambda *a, **k: units.node_words.say(*a, **k))
+    # the stepped read's state: the dataspace explorer reads it too
+    progressive = {"gen": 0, "stop": False, "stepping": False, "expired": False, "lost": False,
+                   "disconnected": False, "per_object": {}}
     from fesviz.units.osdu_explorer import OsduExplorer
-    osdu_explorer = OsduExplorer(
-        core,
-        osdu_etp=osdu_etp,
-        progress=lambda *a, **k: _progress(*a, **k),
-        progressive=_progressive,
-        publish_lazy_read=_publish_lazy_read)
-
-    # Previous EFFECTIVE selection (post-cascade paths): the expansion works
-    # on deltas (added / removed against the previous one), so the watcher
-    # keeps its own baseline instead of trusting the raw widget value.
-    _prev_selected = {"paths": []}
-    # What a PANEL's tree asked to read (Statistics, the well-log)
-    # and the representations that read pulled in. A tick there puts the
-    # object in the panel and nowhere else: these paths are born with a
-    # closed eye, and the two born-visible writers (`_on_selectors` for the
-    # arrays, `_on_loaded_reps` for the representations) leave them out of
-    # every 3D view's eye set. The eye of the panel tree is then the door
-    # to the scene. A path leaves the set when it leaves the selection, so
-    # ticking it again in the data tree shows it as any data-tree tick does.
-    _panel_reads = set()
-
-    # one question before a tick reads a lot, and the selection every tree
-    # ticks (units/tick_question)
+    units.dataspace_explorer = OsduExplorer(
+        core, osdu_etp=units.osdu_etp, progress=lambda *a, **k: units.stepped_read.progress(*a, **k),
+        progressive=progressive, publish_lazy_read=units.assembly.publish_lazy_read)
     from fesviz.units.tick_question import TickQuestion
-    tick_question = TickQuestion(
-        core,
-        is_object_path=lambda *a, **k: stepped_read.is_object_path(*a, **k),
-        panel_reads=_panel_reads,
-        prev_selected=_prev_selected,
-        say=lambda *a, **k: _say(*a, **k),
-        set_selectors=lambda *a, **k: stepped_read.set_selectors(*a, **k))
-    _apply_selection = tick_question.apply_selection
-    _ask = tick_question.ask
-    _ask_tick = tick_question.ask_tick
-    _drop_tick_question = tick_question.drop_tick_question
-    _tree_tick = tick_question.tree_tick
-
-    # a big read goes step by step (engine/progressive_load), the pill that
-    # says how far it is and its Stop (units/stepped_read)
+    units.tick_question = TickQuestion(
+        core, is_object_path=lambda *a, **k: units.stepped_read.is_object_path(*a, **k), panel_reads=set(),
+        prev_selected={"paths": []}, say=lambda *a, **k: units.node_words.say(*a, **k),
+        set_selectors=lambda *a, **k: units.stepped_read.set_selectors(*a, **k))
     from fesviz.units.stepped_read import SteppedRead
-    stepped_read = SteppedRead(
-        core,
-        apply_selection=tick_question.apply_selection,
-        frame_first=lambda *a, **k: globe.frame_first(*a, **k),
-        osdu_etp=osdu_etp,
-        progressive=_progressive,
-        say=lambda *a, **k: _say(*a, **k),
-        set_selection=tick_question.set_selection)
-    _is_property_path = stepped_read.is_property_path
-    _panel_tick_read = stepped_read.panel_tick_read
-    _progress = stepped_read.progress
-
-    # the datasets a node is read from and the columns read off them, one
-    # for the session (engine/blocks)
+    units.stepped_read = SteppedRead(
+        core, apply_selection=units.tick_question.apply_selection,
+        frame_first=lambda *a, **k: units.globe.frame_first(*a, **k), osdu_etp=units.osdu_etp,
+        progressive=progressive, say=lambda *a, **k: units.node_words.say(*a, **k),
+        set_selection=units.tick_question.set_selection)
     from fesviz.engine.blocks import Blocks
-    blocks = Blocks(core, is_property_path=_is_property_path,
-                    real_idx_for=lambda *a, **k: _real_idx_for(*a, **k))
-
-    # what the cards say about a tree node (units/node_words)
+    units.blocks = Blocks(core, is_property_path=units.stepped_read.is_property_path,
+                          real_idx_for=functools.partial(view_axes.real_for, core.state, core.tree))
     from fesviz.units.node_words import NodeWords
-    node_words = NodeWords(
-        core,
-        blocks=blocks,
-        derived_array_name=lambda *a, **k: formulas.derived_array_name(*a, **k),
-        is_property_path=_is_property_path)
-    _display_title = node_words.display_title
-    _node_title = node_words.node_title
-    _property_label = node_words.property_label
-    _property_or_note = node_words.property_or_note
-    _push_active_array_label = node_words.push_array_label
-    _push_card_arrays = node_words.push_card_arrays
-    _push_grid_targets = node_words.push_grid_targets
-    _say = node_words.say
-    _set_tool_target = node_words.set_tool_target
-    _blocks_for_rep = blocks.of_rep
-    _rep_card_arrays = blocks.card_arrays
-    _rep_path_of = blocks.rep_path_of
+    units.node_words = NodeWords(
+        core, blocks=units.blocks, derived_array_name=lambda *a, **k: units.formulas.derived_array_name(*a, **k),
+        is_property_path=units.stepped_read.is_property_path)
 
-    # the selection state of a view (units/selection_state)
+
+def selection_units(core, units):
+    """The cells picked and selected in the 3D views: a view's selection
+    state, the heavy recomputes behind a view's bar, the formulas seen in
+    3D, the session's own rows and the selection extracts, the picking and
+    the cursor's readout; the XML explorer."""
     from fesviz.units.selection_state import SelectionState
-    selection_state = SelectionState(
-        core,
-        publish_cell_counts=lambda *a, **k: session_rows.publish_cell_counts(*a, **k))
-    _clear_extract_highlights = selection_state.unhighlight_extracts
-    _clear_selection_of = selection_state.clear_selection_of
-    _display_xy = selection_state.display_xy
-    _leaf_dataset = selection_state.leaf_dataset
-    _own_selection = selection_state.own_selection
-    _path_for_flat_index = selection_state.path_for_flat_index
-    _pick_region = selection_state.pick_region
-    _refresh_values = selection_state.refresh_values
-    _selection_ids = selection_state.selection_ids
-    _selection_off = selection_state.selection_off
-
-    # (view, grid) whose Slicers card shows Volume mode with no isolate
-    # built yet (units/slicers); a closed view's go with it (units/panels)
-    _slicer_armed = set()
-
-    # the heavy recomputes run one turn later, behind the bar of their view (units/heavy)
+    units.selection_state = SelectionState(
+        core, publish_cell_counts=lambda *a, **k: units.session_rows.publish_cell_counts(*a, **k))
     from fesviz.units.heavy import Heavy
-    heavy = Heavy(core)
-    _defer = heavy.defer
-    _heavy = heavy.busy_flags
-
-    # a derived property seen in 3D: its eye, its values (units/formulas)
+    units.heavy = Heavy(core)
     from fesviz.units.formulas import Formulas
-    formulas = Formulas(
-        core,
-        blocks_for_rep=_blocks_for_rep,
-        nav_note=lambda *a, **k: navigation.nav_note(*a, **k))
-
-    # the session's own objects in the trees: selection extracts, derived
-    # rows, and who draws a grid in a view (units/session_rows)
+    units.formulas = Formulas(core, blocks_for_rep=units.blocks.of_rep,
+                              nav_note=lambda *a, **k: units.navigation.nav_note(*a, **k))
     from fesviz.units.session_rows import SessionRows
-    session_rows = SessionRows(
-        core,
-        derived_forget=formulas.derived_forget,
-        derived_values=formulas.derived_values,
-        live_view_ids=formulas.live_view_ids,
-        path_for_flat_index=selection_state.path_for_flat_index,
-        pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
-        rep_path_of=blocks.rep_path_of)
-    _extract_colour = session_rows.extract_colour
-    _pdc_flats = session_rows.collection_flats
-    _publish_sel_counts = session_rows.publish_cell_counts
-    _publish_session_rows = session_rows.publish_session_rows
-    _row_of_rep = session_rows.row_of_rep
-    occupancy = session_rows.occupancy
-
-    # the selection extracts and their session rows (units/extracts)
+    units.session_rows = SessionRows(
+        core, derived_forget=units.formulas.derived_forget, derived_values=units.formulas.derived_values,
+        live_view_ids=units.formulas.live_view_ids, path_for_flat_index=units.selection_state.path_for_flat_index,
+        pv_view_of=lambda *a, **k: units.navigation.pv_view_of(*a, **k), rep_path_of=units.blocks.rep_path_of)
     from fesviz.units.extracts import Extracts
-    Extracts(
-        core,
-        derived_fanout=lambda *a, **k: calculator.derived_fanout(*a, **k),
-        derived_forget=formulas.derived_forget,
-        display_title=node_words.display_title,
-        extract_cells=lambda *a, **k: picking.extract_cells(*a, **k),
-        globe_scene=lambda *a, **k: globe.scene_of(*a, **k),
-        live_view_ids=formulas.live_view_ids,
-        nav_note=lambda *a, **k: navigation.nav_note(*a, **k),
-        push_array_label=node_words.push_array_label,
-        pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
-        refresh_calculator=lambda *a, **k: calculator.refresh_calculator(*a, **k),
-        refresh_values=selection_state.refresh_values,
-        rep_path_of=blocks.rep_path_of,
-        session_rows=session_rows)
-
-    # picking in a 3D view and the picked cell's readout (units/picking)
+    units.extracts = Extracts(
+        core, derived_fanout=lambda *a, **k: units.calculator.derived_fanout(*a, **k),
+        derived_forget=units.formulas.derived_forget, display_title=units.node_words.display_title,
+        extract_cells=lambda *a, **k: units.picking.extract_cells(*a, **k),
+        globe_scene=lambda *a, **k: units.globe.scene_of(*a, **k), live_view_ids=units.formulas.live_view_ids,
+        nav_note=lambda *a, **k: units.navigation.nav_note(*a, **k),
+        push_array_label=units.node_words.push_array_label,
+        pv_view_of=lambda *a, **k: units.navigation.pv_view_of(*a, **k),
+        refresh_calculator=lambda *a, **k: units.calculator.refresh_calculator(*a, **k),
+        refresh_values=units.selection_state.refresh_values, rep_path_of=units.blocks.rep_path_of,
+        session_rows=units.session_rows)
     from fesviz.units.picking import Picking
-    picking = Picking(
-        core,
-        unhighlight_extracts=_clear_extract_highlights,
-        clear_selection_of=_clear_selection_of,
-        colormap_array_path=lambda *a, **k: colormap.array_path(*a, **k),
-        display_title=_display_title,
-        drop_block_highlight=lambda *a, **k: rep_highlight.drop_block_highlight(*a, **k),
-        globe_scene=lambda *a, **k: globe.scene_of(*a, **k),
-        leaf_dataset=_leaf_dataset,
-        locator_for=lambda *a, **k: _locator_for(*a, **k),
-        own_selection=_own_selection,
-        path_for_flat_index=_path_for_flat_index,
-        collection_flats=_pdc_flats,
-        pick_region=_pick_region,
-        publish_cell_counts=_publish_sel_counts,
-        refresh_values=_refresh_values,
-        rep_path_of=_rep_path_of,
-        selection_ids=_selection_ids)
-
-    # the mouse's readout under a 3D view and its cell locators (units/cursor)
+    units.picking = Picking(
+        core, unhighlight_extracts=units.selection_state.unhighlight_extracts,
+        clear_selection_of=units.selection_state.clear_selection_of,
+        colormap_array_path=lambda *a, **k: units.colormap.array_path(*a, **k),
+        display_title=units.node_words.display_title,
+        drop_block_highlight=lambda *a, **k: units.rep_highlight.drop_block_highlight(*a, **k),
+        globe_scene=lambda *a, **k: units.globe.scene_of(*a, **k), leaf_dataset=units.selection_state.leaf_dataset,
+        locator_for=lambda *a, **k: units.cursor.locator_for(*a, **k),
+        own_selection=units.selection_state.own_selection,
+        path_for_flat_index=units.selection_state.path_for_flat_index,
+        collection_flats=units.session_rows.collection_flats, pick_region=units.selection_state.pick_region,
+        publish_cell_counts=units.session_rows.publish_cell_counts,
+        refresh_values=units.selection_state.refresh_values, rep_path_of=units.blocks.rep_path_of,
+        selection_ids=units.selection_state.selection_ids)
     from fesviz.units.cursor import Cursor
-    cursor = Cursor(
-        core,
-        cell_ijk=picking.cell_ijk,
-        cell_value_text=picking.cell_value_text,
-        display_title=_display_title,
-        display_xy=_display_xy,
-        globe_scene=lambda *a, **k: globe.scene_of(*a, **k),
-        rep_path_of=_rep_path_of,
-        wellbore_title=picking.wellbore_title)
-    _cursor_pos = cursor.cursor_pos
-    _locator_for = cursor.locator_for
-
-    # the XML explorer view (units/xml_explorer)
+    units.cursor = Cursor(
+        core, cell_ijk=units.picking.cell_ijk, cell_value_text=units.picking.cell_value_text,
+        display_title=units.node_words.display_title, display_xy=units.selection_state.display_xy,
+        globe_scene=lambda *a, **k: units.globe.scene_of(*a, **k), rep_path_of=units.blocks.rep_path_of,
+        wellbore_title=units.picking.wellbore_title)
     from fesviz.units.xml_explorer import XmlExplorer
-    xml_explorer = XmlExplorer(core)
+    units.xml_explorer = XmlExplorer(core)
 
-    # --- per-view wiring: the view manager calls this for each view it creates.
-    # selected_paths (load) is session-global; visibility / active / colour are
-    # PER VIEW (state vars suffixed by view_id). The eye watcher itself lives in
-    # the DataTree widget (app/views/widgets/data_tree.py) and forwards here.
-    # what lights cells in a view: the Values view's rows, "highlight
-    # where", the well cells (units/values_highlights)
+
+def values_units(core, units):
+    """The Values view: what lights cells in a view (its rows, "highlight
+    where", the wells' cells), its table and its Map; an object's solid
+    colour and opacity, in the Colormap card."""
     from fesviz.units.values_highlights import ValuesHighlights
-    values_highlights = ValuesHighlights(
-        core,
-        blocks=blocks,
-        clear_selection_of=selection_state.clear_selection_of,
-        derived_array_name=formulas.derived_array_name,
-        drop_block_highlight=lambda *a, **k: rep_highlight.drop_block_highlight(*a, **k),
-        is_property_path=_is_property_path,
-        own_selection=selection_state.own_selection,
-        publish_cell_counts=session_rows.publish_cell_counts,
-        real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
-        say_took=lambda *a, **k: property_slicer.say_took(*a, **k))
-    _record_selection = values_highlights.record_selection
-    _select_ids = values_highlights.select_ids
-    # the Values view (units/values)
+    units.values_highlights = ValuesHighlights(
+        core, blocks=units.blocks, clear_selection_of=units.selection_state.clear_selection_of,
+        derived_array_name=units.formulas.derived_array_name,
+        drop_block_highlight=lambda *a, **k: units.rep_highlight.drop_block_highlight(*a, **k),
+        is_property_path=units.stepped_read.is_property_path, own_selection=units.selection_state.own_selection,
+        publish_cell_counts=units.session_rows.publish_cell_counts, real_idx_for=units.blocks.real_idx_for,
+        say_took=lambda *a, **k: units.property_slicer.say_took(*a, **k))
     from fesviz.units.values import Values
-    Values(
-        core,
-        blocks=blocks,
-        derived_array_name=formulas.derived_array_name,
-        derived_values=formulas.derived_values,
-        eye_driven_colors=_eye_driven_colors,
-        is_property_path=_is_property_path,
-        real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
-        refresh_values=_refresh_values,
-        panel_tick_read=_panel_tick_read,
-        extract_cells=picking.extract_cells)
-    # its Map: a K layer of an IJK grid, coloured (units/values_map)
+    # the first to read the colours the eyes drove, per view: the eye pass and the cards share its dict
+    units.values = Values(
+        core, blocks=units.blocks, derived_array_name=units.formulas.derived_array_name,
+        derived_values=units.formulas.derived_values, eye_driven_colors={},
+        is_property_path=units.stepped_read.is_property_path, real_idx_for=units.blocks.real_idx_for,
+        refresh_values=units.selection_state.refresh_values, panel_tick_read=units.stepped_read.panel_tick_read,
+        extract_cells=units.picking.extract_cells)
     from fesviz.units.values_map import ValuesMap
-    ValuesMap(core, blocks=blocks)
-    # an object's solid colour and opacity, in the Colormap card
-    # (units/object_look)
+    units.values_map = ValuesMap(core, blocks=units.blocks)
     from fesviz.units.object_look import ObjectLook
-    ObjectLook(core, rep_path_of=_rep_path_of)
+    units.object_look = ObjectLook(core, rep_path_of=units.blocks.rep_path_of)
 
-    def _real_idx_for(vid, array_path):
-        """This view's chosen realization for an MR property (Time &
-        Realizations card), else the default — the first available
-        (engine/view_axes, the one rule)."""
-        from fesviz.engine import view_axes
-        return view_axes.real_for(state, tree, vid, array_path)
 
-    # A blocked wellbore and a sub-representation are the same thing seen
-    # twice: a SUBSET of this grid's cells. The plugin mirrors the grid's
-    # cell arrays onto both (declareSupportingCells /
-    # syncCellDataFromSupportingGrid), so both are paintable by a property of
-    # the grid. `Sub` is what a SubRepresentation arrives as — the plugin
-    # strips the "Representation" suffix from the xml tag.
-    _DERIVED_KINDS = ("BlockedWellbore", "Sub", "SubRepresentation")
-
-    def _derived_rep_paths(rep_path):
-        """Loaded reps DERIVED from this grid (the blocked wellbores and the
-        sub-representations under the same grid container): they carry the
-        grid's cell properties, so a property eye paints them too — even with
-        the grid itself hidden."""
-        head = rep_path.rsplit("/", 1)[0]
-        container = head.rsplit("/", 1)[0] if "/" in head else ""
-        if "_gridfolder_" not in container.rsplit("/", 1)[-1]:
-            return []
-        out = []
-        for lp in (state.ui_loaded_rep_paths or []):
-            if lp == rep_path or not lp.startswith(container + "/"):
-                continue
-            nid = tree.find_node_id(lp)
-            if nid is not None and tree.find_type(nid) in _DERIVED_KINDS:
-                out.append(lp)
-        return out
-
-    # --- multi-view frame-push fan-out -------------------------------------
-    @controller.set("view_update_for")
-    def view_update_for(panel_id):
-        mv = _multi_view()
-        hv = mv.get_html_view(panel_id) if mv is not None else None
-        if hv is not None:
-            try:
-                hv.update()
-            except Exception:
-                pass
-
-    @controller.set("view_update_all")
-    def view_update_all(*_a, **_k):
-        mv = _multi_view()
-        if mv is None:
-            return
-        for hv in mv.html_views():
-            try:
-                hv.update()
-            except Exception:
-                pass
-
-    # engine code calls controller.view_update() generically -> push every view
-    controller.view_update = view_update_all
-
-    # the eye pass of one view and its memories (units/eye_pass)
+def view_units(core, units):
+    """The views: the frames they push, the eye pass of a view, the Globe
+    views and the per-view wiring (wire_view, the scene, the toolbar and the
+    cards)."""
+    from fesviz.units.frame_push import FramePush
+    units.frame_push = FramePush(core)
     from fesviz.units.eye_pass import EyePass
-    eye_pass = EyePass(
-        core,
-        codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
-        derived_array_name=formulas.derived_array_name,
-        derived_gc=formulas.derived_gc,
-        derived_rep_paths=_derived_rep_paths,
-        derived_resolved=formulas.derived_resolved,
-        extract_colour=_extract_colour,
-        eye_driven_colors=_eye_driven_colors,
-        frame_first=lambda *a, **k: globe.frame_first(*a, **k),
-        globe_refresh_marks=lambda *a, **k: globe.refresh_marks(*a, **k),
-        globe_scene=lambda *a, **k: globe.scene_of(*a, **k),
-        loaded_content=lambda *a, **k: globe.loaded_content(*a, **k),
-        property_label=_property_label,
-        publish_session_rows=_publish_session_rows,
-        push_array_label=_push_active_array_label,
-        push_colormap_state=lambda *a, **k: colormap.push_colormap_state(*a, **k),
-        push_timereal_state=lambda *a, **k: time_realization.push_timereal_state(*a, **k),
-        real_idx_for=_real_idx_for,
-        refresh_values=_refresh_values,
-        rep_path_of=_rep_path_of,
-        settle_isolate=lambda *a, **k: slicers.settle_isolate(*a, **k),
-        sync_isolate_colour=lambda *a, **k: slicers.sync_isolate_colour(*a, **k),
-        sync_panel_tree_eyes=lambda *a, **k: statistics_tree.sync_panel_tree_eyes(*a, **k))
-    _eye_pass = eye_pass.run
-    on_eye_changed = eye_pass.on_eye_changed
-
-    # the Globe views: the projected CRS of the data, the Globe card (units/globe)
+    units.eye_pass = EyePass(
+        core, codes_mask_sync=lambda *a, **k: units.slicers.codes_mask_sync(*a, **k),
+        derived_array_name=units.formulas.derived_array_name, derived_gc=units.formulas.derived_gc,
+        derived_rep_paths=lambda rep_path: node_facts.derived_rep_paths(
+            core.tree, rep_path, core.state.ui_loaded_rep_paths),
+        derived_resolved=units.formulas.derived_resolved, extract_colour=units.session_rows.extract_colour,
+        eye_driven_colors=units.values.eye_driven_colors,
+        frame_first=lambda *a, **k: units.globe.frame_first(*a, **k),
+        globe_refresh_marks=lambda *a, **k: units.globe.refresh_marks(*a, **k),
+        globe_scene=lambda *a, **k: units.globe.scene_of(*a, **k),
+        loaded_content=lambda *a, **k: units.globe.loaded_content(*a, **k),
+        property_label=units.node_words.property_label,
+        publish_session_rows=units.session_rows.publish_session_rows,
+        push_array_label=units.node_words.push_array_label,
+        push_colormap_state=lambda *a, **k: units.colormap.push_colormap_state(*a, **k),
+        push_timereal_state=lambda *a, **k: units.time_realization.push_timereal_state(*a, **k),
+        real_idx_for=units.blocks.real_idx_for, refresh_values=units.selection_state.refresh_values,
+        rep_path_of=units.blocks.rep_path_of, settle_isolate=lambda *a, **k: units.slicers.settle_isolate(*a, **k),
+        sync_isolate_colour=lambda *a, **k: units.slicers.sync_isolate_colour(*a, **k),
+        sync_panel_tree_eyes=lambda *a, **k: units.statistics_tree.sync_panel_tree_eyes(*a, **k))
     from fesviz.units.globe import Globe
-    globe = Globe(core)
-
-    # the per-view wiring: wire_view, the scene (the Globe's one turn later), the toolbar and the cards
-    # (units/view_wiring)
+    units.globe = Globe(core)
     from fesviz.units.view_wiring import ViewWiring
-    view_wiring = ViewWiring(
-        core,
-        apply_cmap_nodes=lambda *a, **k: colormap.apply_cmap_nodes(*a, **k),
-        axes_grid_titles=lambda *a, **k: navigation.axes_grid_titles(*a, **k),
-        cursor_mode_off=lambda *a, **k: title_bar.cursor_mode_off(*a, **k),
-        cursor_pos=_cursor_pos,
-        defer=_defer,
-        detect_crs=globe.detect_crs,
-        push_array_label=_push_active_array_label,
-        push_card_arrays=_push_card_arrays,
-        push_colormap_state=lambda *a, **k: colormap.push_colormap_state(*a, **k),
-        push_globe_state=globe.push_state,
-        push_slicer_state=lambda *a, **k: slicers.push_slicer_state(*a, **k),
-        push_threshold_note=lambda *a, **k: property_slicer.push_threshold_note(*a, **k),
-        push_threshold_state=lambda *a, **k: property_slicer.push_threshold_state(*a, **k),
-        push_volumetrics=lambda *a, **k: _push_volumetrics(*a, **k),
-        pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
-        rep_path_of=_rep_path_of,
-        selection_off=_selection_off,
-        slicer_grid=lambda *a, **k: slicers.slicer_grid(*a, **k),
-        threshold_isolate=lambda *a, **k: slicers.threshold_isolate(*a, **k))
+    units.view_wiring = ViewWiring(
+        core, apply_cmap_nodes=lambda *a, **k: units.colormap.apply_cmap_nodes(*a, **k),
+        axes_grid_titles=lambda *a, **k: units.navigation.axes_grid_titles(*a, **k),
+        cursor_mode_off=lambda *a, **k: units.title_bar.cursor_mode_off(*a, **k),
+        cursor_pos=units.cursor.cursor_pos, defer=units.heavy.defer, detect_crs=units.globe.detect_crs,
+        push_array_label=units.node_words.push_array_label, push_card_arrays=units.node_words.push_card_arrays,
+        push_colormap_state=lambda *a, **k: units.colormap.push_colormap_state(*a, **k),
+        push_globe_state=units.globe.push_state,
+        push_slicer_state=lambda *a, **k: units.slicers.push_slicer_state(*a, **k),
+        push_threshold_note=lambda *a, **k: units.property_slicer.push_threshold_note(*a, **k),
+        push_threshold_state=lambda *a, **k: units.property_slicer.push_threshold_state(*a, **k),
+        push_volumetrics=lambda *a, **k: units.volumetrics.push_volumetrics(*a, **k),
+        pv_view_of=lambda *a, **k: units.navigation.pv_view_of(*a, **k), rep_path_of=units.blocks.rep_path_of,
+        selection_off=units.selection_state.selection_off,
+        slicer_grid=lambda *a, **k: units.slicers.slicer_grid(*a, **k),
+        threshold_isolate=lambda *a, **k: units.slicers.threshold_isolate(*a, **k))
 
-    # the Colormap card: the view's colour table of the active array, its
-    # edits and the session's tables (units/colormap)
+
+def card_units(core, units):
+    """The cards of a 3D view: the Colormap card, the title bar's hand and
+    mouse, the Legends card and the exact colours; the slicers (a grid cut
+    in one view) and their one card and player — the Geometry, Property and
+    Time & Realizations slicers —; what a property is; depth or time."""
     from fesviz.units.colormap import Colormap
-    colormap = Colormap(
-        core,
-        codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
-        eye_driven_colors=_eye_driven_colors,
-        hide_nan_grids=lambda *a, **k: slicers.hide_nan_grids(*a, **k),
-        hide_nan_set=lambda *a, **k: slicers.hide_nan_set(*a, **k),
-        is_property_path=_is_property_path,
-        property_label=_property_label,
-        push_array_label=_push_active_array_label,
-        real_idx_for=_real_idx_for,
-        refresh_compare=lambda *a, **k: statistics.refresh_compare(*a, **k),
-        refresh_crossplot=lambda *a, **k: crossplot.refresh_crossplot(*a, **k),
-        refresh_welllog=lambda *a, **k: welllog.refresh_welllog(*a, **k),
-        rep_path_of=_rep_path_of,
-        set_tool_target=_set_tool_target)
-
-    # the title bar's hand and mouse (units/title_bar)
+    units.colormap = Colormap(
+        core, codes_mask_sync=lambda *a, **k: units.slicers.codes_mask_sync(*a, **k),
+        eye_driven_colors=units.values.eye_driven_colors,
+        hide_nan_grids=lambda *a, **k: units.slicers.hide_nan_grids(*a, **k),
+        hide_nan_set=lambda *a, **k: units.slicers.hide_nan_set(*a, **k),
+        is_property_path=units.stepped_read.is_property_path, property_label=units.node_words.property_label,
+        push_array_label=units.node_words.push_array_label, real_idx_for=units.blocks.real_idx_for,
+        refresh_compare=lambda *a, **k: units.statistics.refresh_compare(*a, **k),
+        refresh_crossplot=lambda *a, **k: units.crossplot.refresh_crossplot(*a, **k),
+        refresh_welllog=lambda *a, **k: units.welllog.refresh_welllog(*a, **k),
+        rep_path_of=units.blocks.rep_path_of, set_tool_target=units.node_words.set_tool_target)
     from fesviz.units.title_bar import TitleBar
-    title_bar = TitleBar(core, selection_off=_selection_off)
-
-    # the Legends card (units/legends)
+    units.title_bar = TitleBar(core, selection_off=units.selection_state.selection_off)
     from fesviz.units.legends import Legends
-    Legends(core, eye_driven_colors=_eye_driven_colors, push_if_moved=colormap.push_if_moved)
-
-    # exact colours (the title bar's shading toggle), the legends' doors to
-    # the Colormap card and its rescales (units/exact_colours)
+    units.legends = Legends(core, eye_driven_colors=units.values.eye_driven_colors,
+                            push_if_moved=units.colormap.push_if_moved)
     from fesviz.units.exact_colours import ExactColours
-    ExactColours(core, colormap=colormap, say=_say)
-
-    # Per-view IJK slicers — a GridIsolate: the grid cut in one view, its
-    # block swapped out of the composite (units/slicers)
+    units.exact_colours = ExactColours(core, colormap=units.colormap, say=units.node_words.say)
     from fesviz.units.slicers import Slicers
-    slicers = Slicers(
-        core,
-        isolatable=ISOLATABLE,
-        globe_scene=globe.scene_of,
-        push_grid_targets=_push_grid_targets,
-        slicer_armed=_slicer_armed,
-        occupancy=occupancy)
-
-    # the shared slicer card of the Geometry, Property and Time & Realizations
-    # slicers, one widget and player (28/10): its gestures and its doors, a
-    # right-click in the tree or the 3D view (units/slicer_card); the player
-    # of its rows, which asks the card each step (units/slicer_player)
+    units.slicers = Slicers(core, isolatable=node_kinds.ISOLATABLE_KINDS, globe_scene=units.globe.scene_of,
+                            push_grid_targets=units.node_words.push_grid_targets, slicer_armed=set(),
+                            occupancy=units.session_rows.occupancy)
     from fesviz.units.slicer_player import SlicerPlayer
-    slicer_player = SlicerPlayer(
-        core,
-        steps_of=lambda *a, **k: slicer_card.steps_of(*a, **k),
-        play_step=lambda *a, **k: slicer_card.play_step(*a, **k))
+    units.slicer_player = SlicerPlayer(core, steps_of=lambda *a, **k: units.slicer_card.steps_of(*a, **k),
+                                       play_step=lambda *a, **k: units.slicer_card.play_step(*a, **k))
     from fesviz.units.slicer_card import SlicerCard
-    slicer_card = SlicerCard(
-        core,
-        player=slicer_player,
-        rep_path_of=_rep_path_of,
-        rep_card_arrays=_rep_card_arrays)
-    # the Geometry slicer: the card's rows on the isolate above (units/geometry_slicer)
+    units.slicer_card = SlicerCard(core, player=units.slicer_player, rep_path_of=units.blocks.rep_path_of,
+                                   rep_card_arrays=units.blocks.card_arrays)
     from fesviz.units.geometry_slicer import GeometrySlicer
-    GeometrySlicer(
-        core,
-        card=slicer_card,
-        blocks_for_rep=_blocks_for_rep,
-        ensure_isolate=slicers.ensure_isolate,
-        push_slicer_state=slicers.push_slicer_state,
-        # an object's bounds before any isolate (units/navigation, made below)
-        rep_bounds=lambda *a, **k: navigation.rep_bounds(*a, **k),
-        settle_isolate=slicers.settle_isolate)
-    # the Property slicer: the card's rows as the view's threshold chain on
-    # the same isolate; the vertical exaggeration of the views (units/property_slicer)
+    units.geometry_slicer = GeometrySlicer(
+        core, card=units.slicer_card, blocks_for_rep=units.blocks.of_rep,
+        ensure_isolate=units.slicers.ensure_isolate, push_slicer_state=units.slicers.push_slicer_state,
+        rep_bounds=lambda *a, **k: units.navigation.rep_bounds(*a, **k), settle_isolate=units.slicers.settle_isolate)
     from fesviz.units.property_slicer import PropertySlicer
-    property_slicer = PropertySlicer(
-        core,
-        card=slicer_card,
-        axes_grid_scale=lambda *a, **k: navigation.axes_grid_scale(*a, **k),
-        display_title=_display_title,
-        ensure_isolate=slicers.ensure_isolate,
-        nav_blocked=lambda *a, **k: navigation.nav_blocked(*a, **k),
-        occupancy=occupancy,
-        push_grid_targets=_push_grid_targets,
-        pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
-        rep_card_arrays=_rep_card_arrays,
-        rep_path_of=_rep_path_of,
-        settle_isolate=slicers.settle_isolate,
-        threshold_isolate=slicers.threshold_isolate,
-        threshold_target=slicers.threshold_target)
-    # the Time & Realizations card: the same card on the view's time step,
-    # its realizations and its vector components (the PO, 29/10), and the
-    # time and the realizations each view shows (units/time_realization)
+    units.property_slicer = PropertySlicer(
+        core, card=units.slicer_card, axes_grid_scale=lambda *a, **k: units.navigation.axes_grid_scale(*a, **k),
+        display_title=units.node_words.display_title, ensure_isolate=units.slicers.ensure_isolate,
+        nav_blocked=lambda *a, **k: units.navigation.nav_blocked(*a, **k), occupancy=units.session_rows.occupancy,
+        push_grid_targets=units.node_words.push_grid_targets,
+        pv_view_of=lambda *a, **k: units.navigation.pv_view_of(*a, **k), rep_card_arrays=units.blocks.card_arrays,
+        rep_path_of=units.blocks.rep_path_of, settle_isolate=units.slicers.settle_isolate,
+        threshold_isolate=units.slicers.threshold_isolate, threshold_target=units.slicers.threshold_target)
     from fesviz.units.time_realization import TimeRealization
-    time_realization = TimeRealization(
-        core,
-        card=slicer_card,
-        drop_player=slicer_player.drop,
-        refresh_player=slicer_player.refresh,
-        eye_driven_colors=_eye_driven_colors,
-        on_eye_changed=on_eye_changed,
-        push_colormap_state=colormap.push_colormap_state)
-    # depth or time, per 3D view (28/10)
-    # what a property is: the kinds the reader sets (units/property_types)
+    units.time_realization = TimeRealization(
+        core, card=units.slicer_card, drop_player=units.slicer_player.drop,
+        refresh_player=units.slicer_player.refresh, eye_driven_colors=units.values.eye_driven_colors,
+        on_eye_changed=units.eye_pass.on_eye_changed, push_colormap_state=units.colormap.push_colormap_state)
     from fesviz.units.property_types import PropertyTypes
-    PropertyTypes(core)
+    units.property_types = PropertyTypes(core)
     from fesviz.units.view_domain import ViewDomain
-    ViewDomain(core, detect_crs=globe.detect_crs, publish_lazy_read=_publish_lazy_read, occupancy=occupancy, ask=_ask)
+    units.view_domain = ViewDomain(core, detect_crs=units.globe.detect_crs,
+                                   publish_lazy_read=units.assembly.publish_lazy_read,
+                                   occupancy=units.session_rows.occupancy, ask=units.tick_question.ask)
 
-    # the doors of the views, their camera links, the tree's layout (units/view_doors)
+
+def analysis_units(core, units):
+    """The doors of the views and the views they open: the Log ↔ Grid view,
+    the data health, the well log and its curves from a grid, the
+    volumetrics and the Statistics view's cross-plot; the cards that follow
+    the ticks; a representation lit whole from a right-click."""
     from fesviz.units.view_doors import ViewDoors
-    ViewDoors(
-        core,
-        panel_tick_read=_panel_tick_read,
-        refresh_welllog=lambda *a, **k: welllog.refresh_welllog(*a, **k),
-        xml_open_from_path=xml_explorer.open_from_path)
-
-    # well ↔ model reconciliation by kind (engine/reconcile_dispatch): the
-    # Log ↔ Grid view and its OWN tree (units/reconcile)
+    units.view_doors = ViewDoors(core, panel_tick_read=units.stepped_read.panel_tick_read,
+                                 refresh_welllog=lambda *a, **k: units.welllog.refresh_welllog(*a, **k),
+                                 xml_open_from_path=units.xml_explorer.open_from_path)
     from fesviz.units.reconcile import Reconcile
-    Reconcile(
-        core,
-        defer=heavy.defer,
-        display_title=_display_title,
-        is_property_path=_is_property_path,
-        panel_tick_read=_panel_tick_read,
-        say=_say,
-        wellbore_of=lambda *a, **k: welllog.wellbore_of(*a, **k))
-
-    # data health (engine/health_dispatch) (units/data_health)
+    units.reconcile = Reconcile(core, defer=units.heavy.defer, display_title=units.node_words.display_title,
+                                is_property_path=units.stepped_read.is_property_path,
+                                panel_tick_read=units.stepped_read.panel_tick_read, say=units.node_words.say,
+                                wellbore_of=lambda *a, **k: units.welllog.wellbore_of(*a, **k))
     from fesviz.units.data_health import DataHealth
-    DataHealth(
-        core,
-        any_usable_crs=globe.any_usable_crs,
-        defer=heavy.defer,
-        display_title=_display_title,
-        node_title=_node_title)
-
-    # the cards that list a view's arrays follow the ticks (units/ticked_cards)
+    units.data_health = DataHealth(core, any_usable_crs=units.globe.any_usable_crs, defer=units.heavy.defer,
+                                   display_title=units.node_words.display_title,
+                                   node_title=units.node_words.node_title)
     from fesviz.units.ticked_cards import TickedCards
-    TickedCards(core, push_card_arrays=_push_card_arrays, refresh_values=_refresh_values)
-
-    # the well log view (units/welllog)
+    units.ticked_cards = TickedCards(core, push_card_arrays=units.node_words.push_card_arrays,
+                                     refresh_values=units.selection_state.refresh_values)
     from fesviz.units.welllog import WellLog
-    welllog = WellLog(
-        core,
-        defer=_defer,
-        display_title=_display_title,
-        panel_tick_read=_panel_tick_read,
-        say=_say)
-
-    # its "From grid" curves (units/log_sample)
+    units.welllog = WellLog(core, defer=units.heavy.defer, display_title=units.node_words.display_title,
+                            panel_tick_read=units.stepped_read.panel_tick_read, say=units.node_words.say)
     from fesviz.units.log_sample import LogSample
-    LogSample(core, refresh_welllog=welllog.refresh_welllog)
-
-    # volumetrics with fluid contacts (engine/volumetrics_dispatch) (units/volumetrics)
+    units.log_sample = LogSample(core, refresh_welllog=units.welllog.refresh_welllog)
     from fesviz.units.volumetrics import Volumetrics
-    volumetrics = Volumetrics(
-        core,
-        display_title=_display_title,
-        globe_scene=globe.scene_of,
-        pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
-        set_tool_target=_set_tool_target,
-        volumetrics_rep=view_wiring.volumetrics_rep)
-    _push_volumetrics = volumetrics.push_volumetrics
-    _volumetrics = volumetrics.by_view
-
-    # a representation lit whole from a right-click, "Select <name>" (units/rep_highlight)
+    units.volumetrics = Volumetrics(core, display_title=units.node_words.display_title,
+                                    globe_scene=units.globe.scene_of,
+                                    pv_view_of=lambda *a, **k: units.navigation.pv_view_of(*a, **k),
+                                    set_tool_target=units.node_words.set_tool_target,
+                                    volumetrics_rep=units.view_wiring.volumetrics_rep)
     from fesviz.units.rep_highlight import RepHighlight
-    rep_highlight = RepHighlight(
-        core,
-        clear_selection_of=_clear_selection_of,
-        nav_note=lambda *a, **k: navigation.nav_note(*a, **k),
-        own_selection=_own_selection,
-        path_for_flat_index=_path_for_flat_index,
-        publish_cell_counts=_publish_sel_counts,
-        refresh_values=_refresh_values,
-        rep_path_of=_rep_path_of,
-        row_of_rep=_row_of_rep,
-        unhighlight_extracts=_clear_extract_highlights)
-
-    # the cross-plot of the Statistics view: its charts, its toolbar, its
-    # selection sent to the 3D view (units/crossplot)
+    units.rep_highlight = RepHighlight(
+        core, clear_selection_of=units.selection_state.clear_selection_of,
+        nav_note=lambda *a, **k: units.navigation.nav_note(*a, **k),
+        own_selection=units.selection_state.own_selection,
+        path_for_flat_index=units.selection_state.path_for_flat_index,
+        publish_cell_counts=units.session_rows.publish_cell_counts,
+        refresh_values=units.selection_state.refresh_values, rep_path_of=units.blocks.rep_path_of,
+        row_of_rep=units.session_rows.row_of_rep, unhighlight_extracts=units.selection_state.unhighlight_extracts)
     from fesviz.units.crossplot import Crossplot
-    crossplot = Crossplot(
-        core,
-        blocks_for_rep=_blocks_for_rep,
-        busy_flags=_heavy,
-        defer=_defer,
-        record_selection=_record_selection,
-        select_ids=_select_ids)
+    units.crossplot = Crossplot(core, blocks_for_rep=units.blocks.of_rep, busy_flags=units.heavy.busy_flags,
+                                defer=units.heavy.defer, record_selection=units.values_highlights.record_selection,
+                                select_ids=units.values_highlights.select_ids)
 
-    # the time-depth law (units/time_depth): edited in the
-    # Stratigraphy view, kept with the session
+
+def time_depth_units(core, units):
+    """The time-depth law, edited in the Stratigraphy view and kept with the
+    session, and the velocity model (its tree, its columns drawn in the
+    views); the wells in a 3D view; the stratigraphic column; the facts that
+    gate the top bar's panels."""
     from fesviz.units.time_depth import TimeDepthLaw
-
-    def _loaded_bounds():
-        """The bounds of the objects ticked, both domains, or None (the
-        cube's automatic zone) — the velocity model's own grid left out, its
-        extent being the zone's; `navigation` (units/navigation) is made below."""
-        import math
-        b, got = [math.inf, -math.inf] * 3, False
-        model_rows = tuple(ctx.time_depth_tree_rows()) if getattr(ctx, "time_depth_tree_rows", None) else ()
-        for rep in list(state.ui_loaded_rep_paths or []):
-            if node_facts.is_under(rep, model_rows):
-                continue
-            rb = navigation.rep_bounds(rep)
-            if not rb:
-                continue
-            got = True
-            for n in range(3):
-                b[2 * n] = min(b[2 * n], rb[2 * n])
-                b[2 * n + 1] = max(b[2 * n + 1], rb[2 * n + 1])
-        return b if got else None
-    from fesviz.engine import geo as _geo
-    TimeDepthLaw(
-        core, data_bounds=_loaded_bounds, ask=_ask, defer=_defer,
-        axes=lambda: _geo.axes_grid_titles(globe.detect_crs("depth", codeless=True)))
-    # the velocity model as a grid of the tree (units/time_depth_tree)
+    from fesviz.engine import geo
+    units.time_depth_law = TimeDepthLaw(
+        core, data_bounds=lambda *a, **k: units.navigation.ticked_bounds(*a, **k), ask=units.tick_question.ask,
+        defer=units.heavy.defer, axes=lambda: geo.axes_grid_titles(units.globe.detect_crs("depth", codeless=True)))
     from fesviz.units.time_depth_tree import TimeDepthTree
-    TimeDepthTree(core)
-    # its columns drawn in the views where its card is open
-    # (units/time_depth_pins)
+    units.time_depth_tree = TimeDepthTree(core)
     from fesviz.units.time_depth_pins import TimeDepthPins
-    TimeDepthPins(core)
-    # the wells in a 3D view: logs as graphs, curves or tubes on their hole,
-    # markers, wellhead pictograms (units/log_tracks)
+    units.time_depth_pins = TimeDepthPins(core)
     from fesviz.units.log_tracks import LogTracks
-    LogTracks(core)
-
-    # the stratigraphic column (units/stratigraphy)
+    units.log_tracks = LogTracks(core)
     from fesviz.units.stratigraphy import Stratigraphy
-    Stratigraphy(core, defer=heavy.defer, etp_on=globe.etp_on)
-    # the facts that gate the top bar's panels (units/data_facts)
+    units.stratigraphy = Stratigraphy(core, defer=units.heavy.defer, etp_on=units.globe.etp_on)
     from fesviz.units.data_facts import DataFacts
-    DataFacts(core)
+    units.data_facts = DataFacts(core)
 
-    # 3D navigation: the Navigation card and the camera moves (units/navigation)
+
+def navigation_units(core, units):
+    """3D navigation: the Navigation card and the camera moves; the 3D
+    view's right-click menu, the same actions as the tree's."""
     from fesviz.units.navigation import Navigation
-    navigation = Navigation(
-        core,
-        blocks=blocks,
-        leaf_dataset=_leaf_dataset)
-
-    # Right-click menu on the 3D view: the SAME actions as the tree's (units/view_menu)
+    units.navigation = Navigation(core, blocks=units.blocks, leaf_dataset=units.selection_state.leaf_dataset)
     from fesviz.units.view_menu import ViewMenu
-    ViewMenu(
-        core,
-        colormap_array_path=colormap.array_path,
-        display_title=_display_title,
-        globe_scene=globe.scene_of,
-        ids_to_source=picking.ids_to_source,
-        is_property_path=_is_property_path,
-        nav_note=navigation.nav_note,
-        nothing_under=picking.nothing_under,
-        path_for_flat_index=_path_for_flat_index,
-        pick_region=_pick_region,
-        pv_view_of=navigation.pv_view_of,
-        rep_path_of=_rep_path_of,
-        selection_ids=_selection_ids,
-        surface_fallback=picking.surface_fallback,
-        xml_open_from_path=xml_explorer.open_from_path)
+    units.view_menu = ViewMenu(
+        core, colormap_array_path=units.colormap.array_path, display_title=units.node_words.display_title,
+        globe_scene=units.globe.scene_of, ids_to_source=units.picking.ids_to_source,
+        is_property_path=units.stepped_read.is_property_path, nav_note=units.navigation.nav_note,
+        nothing_under=units.picking.nothing_under, path_for_flat_index=units.selection_state.path_for_flat_index,
+        pick_region=units.selection_state.pick_region, pv_view_of=units.navigation.pv_view_of,
+        rep_path_of=units.blocks.rep_path_of, selection_ids=units.selection_state.selection_ids,
+        surface_fallback=units.picking.surface_fallback, xml_open_from_path=units.xml_explorer.open_from_path)
 
-    # the derived-property calculator (engine/derived_props): its panel and
-    # its recipes (units/calculator)
+
+def statistics_units(core, units):
+    """The derived-property calculator, its panel and its recipes; the
+    Statistics view (its selection, kind tabs, matrix and charts) and its
+    docked tree card, the eyes of the panels' trees."""
     from fesviz.units.calculator import Calculator
-    calculator = Calculator(
-        core,
-        defer=_defer,
-        node_title=_node_title,
-        property_or_note=_property_or_note,
-        rebuild_compare_tree=lambda *a, **k: statistics.rebuild_compare_tree(*a, **k),
-        refresh_crossplots=crossplot.refresh_all,
-        say=_say)
-
-    # the Statistics view: its selection, its kind tabs, its matrix and charts,
-    # what its docked tree lists and what its rows follow (units/statistics)
+    units.calculator = Calculator(
+        core, defer=units.heavy.defer, node_title=units.node_words.node_title,
+        property_or_note=units.node_words.property_or_note,
+        rebuild_compare_tree=lambda *a, **k: units.statistics.rebuild_compare_tree(*a, **k),
+        refresh_crossplots=units.crossplot.refresh_all, say=units.node_words.say)
     from fesviz.units.statistics import Statistics
-    statistics = Statistics(
-        core,
-        apply_selection=_apply_selection,
-        compare_add=lambda *a, **k: statistics_tree.compare_add(*a, **k),
-        defer=_defer,
-        drop_crossplot=crossplot.drop_crossplot,
-        drop_xplot_figures=crossplot.drop_figures,
-        drop_tick_question=_drop_tick_question,
-        property_label=_property_label,
-        property_or_note=_property_or_note,
-        refresh_crossplot=crossplot.refresh_crossplot,
-        register_crossplot=crossplot.register_crossplot,
-        sync_compare_eyes=lambda *a, **k: statistics_tree.sync_compare_eyes(*a, **k))
-
-    # the Statistics view's tree card, its one `set` channel and the session
-    # door (app/session_host); the eyes of the panels' trees (units/statistics_tree)
+    units.statistics = Statistics(
+        core, apply_selection=units.tick_question.apply_selection,
+        compare_add=lambda *a, **k: units.statistics_tree.compare_add(*a, **k), defer=units.heavy.defer,
+        drop_crossplot=units.crossplot.drop_crossplot, drop_xplot_figures=units.crossplot.drop_figures,
+        drop_tick_question=units.tick_question.drop_tick_question, property_label=units.node_words.property_label,
+        property_or_note=units.node_words.property_or_note, refresh_crossplot=units.crossplot.refresh_crossplot,
+        register_crossplot=units.crossplot.register_crossplot,
+        sync_compare_eyes=lambda *a, **k: units.statistics_tree.sync_compare_eyes(*a, **k))
     from fesviz.units.statistics_tree import StatisticsTree
-    statistics_tree = StatisticsTree(
-        core,
-        statistics=statistics,
-        ask_tick=_ask_tick,
-        tree_tick=_tree_tick)
+    units.statistics_tree = StatisticsTree(core, statistics=units.statistics, ask_tick=units.tick_question.ask_tick,
+                                           tree_tick=units.tick_question.tree_tick)
 
-    # a panel closes; the trees' right-click menu (units/panels)
+
+def reaction_units(core, units):
+    """What a closing panel and a load set off, view by view; the trees'
+    right-click menu."""
     from fesviz.units.panels import Panels
-    Panels(
-        core,
-        calc_keys=calculator.panel_keys,
-        clear_selection_of=_clear_selection_of,
-        close_compare_view=statistics.close_compare_view,
-        crossplot_watched=crossplot.watched_keys,
-        derived_gc=formulas.derived_gc,
-        drop_block_highlight=rep_highlight.drop_block_highlight,
-        forget_wiring=view_wiring.forget_wiring,
-        slicer_armed=_slicer_armed,
-        volumetrics_by_view=_volumetrics,
-        xml_open_from_path=xml_explorer.open_from_path)
-
-    # what a load sets off, view by view (units/load_reactions)
+    units.panels = Panels(
+        core, calc_keys=units.calculator.panel_keys, clear_selection_of=units.selection_state.clear_selection_of,
+        close_compare_view=units.statistics.close_compare_view, crossplot_watched=units.crossplot.watched_keys,
+        derived_gc=units.formulas.derived_gc, drop_block_highlight=units.rep_highlight.drop_block_highlight,
+        forget_wiring=units.view_wiring.forget_wiring, slicer_armed=units.slicers.slicer_armed,
+        volumetrics_by_view=units.volumetrics.by_view, xml_open_from_path=units.xml_explorer.open_from_path)
     from fesviz.units.load_reactions import LoadReactions
-    LoadReactions(
-        core,
-        globe=globe,
-        panel_reads=_panel_reads,
-        progressive=_progressive,
-        push_slicer_state=slicers.push_slicer_state,
-        push_threshold_state=property_slicer.push_threshold_state,
-        rep_path_of=_rep_path_of,
-        view=view)
-
-    _scenario_path = os.environ.get("FESPP_SCENARIO")
-    if _scenario_path:
-        # the headless harness's driver lives with the tests
-        # (tests/visual/runner/scenario.py, overhaul Q9): test-visual.ps1
-        # injects it and names it in FESPP_SCENARIO_RUNNER — the product
-        # does not ship it
-        import importlib.util as _ilu
-        _runner = os.environ.get("FESPP_SCENARIO_RUNNER") or ""
-        if not os.path.isfile(_runner):
-            print(f"[fespp] FESPP_SCENARIO is set but FESPP_SCENARIO_RUNNER"
-                  f" ({_runner!r}) names no scenario driver: nothing runs",
-                  flush=True)
-            return view
-        _spec = _ilu.spec_from_file_location("fespp_scenario", _runner)
-        _scenario = _ilu.module_from_spec(_spec)
-        sys.modules["fespp_scenario"] = _scenario
-        _spec.loader.exec_module(_scenario)
-
-        @controller.add("on_server_ready")
-        def _launch_scenario(**kwargs):
-            _scenario.schedule(
-                server, state, controller, tree, view, _scenario_path,
-            )
-
-    return view
+    units.load_reactions = LoadReactions(
+        core, globe=units.globe, panel_reads=units.tick_question.panel_reads,
+        progressive=units.stepped_read.progressive, push_slicer_state=units.slicers.push_slicer_state,
+        push_threshold_state=units.property_slicer.push_threshold_state, rep_path_of=units.blocks.rep_path_of,
+        view=core.ctx.render_view)

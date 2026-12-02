@@ -3,7 +3,7 @@ Apache's `<prefix>/api/<session id>/<path>` rule reaches, and what the
 pool's REST front proxies:
 
     POST /apply   a partial session document (JSON) applied on this
-                  session (app/features/session_api); the answer is the
+                  session (units/session_api); the answer is the
                   door's status — its report, or the error that refused
                   the document (400). An `Authorization: Bearer <token>`
                   header connects the document's ETP store first: the
@@ -11,7 +11,7 @@ pool's REST front proxies:
     GET  /state   the session as one document.
 
 and the native routes, objects and sources said by uuid, no document
-(app/features/session_api's gestures, engine/session_objects' rules):
+(units/session_api's gestures, engine/session_objects' rules):
 
     GET    /objects        the objects read, each shown or not in the 3D view,
                            loaded or not

@@ -265,3 +265,47 @@ def with_trajectories(tree, paths):
             seen.add(trajectory)
             pulled[trajectory] = tree.find_title(node_id) or "a blocked wellbore"
     return out, pulled
+
+
+#: what a grid's cell properties paint besides the grid: a blocked wellbore
+#: and a sub-representation are the same thing seen twice, a SUBSET of the
+#: grid's cells. The plugin mirrors the grid's cell arrays onto both
+#: (declareSupportingCells / syncCellDataFromSupportingGrid). `Sub` is what a
+#: SubRepresentation arrives as: the plugin strips the "Representation"
+#: suffix from the xml tag.
+DERIVED_KINDS = ("BlockedWellbore", "Sub", "SubRepresentation")
+
+
+def derived_rep_paths(tree, rep_path, loaded):
+    """The reps among `loaded` DERIVED from the grid `rep_path` (the blocked
+    wellbores and the sub-representations under the same grid container):
+    they carry the grid's cell properties, so a property eye paints them
+    too — even with the grid itself hidden."""
+    head = rep_path.rsplit("/", 1)[0]
+    container = head.rsplit("/", 1)[0] if "/" in head else ""
+    if "_gridfolder_" not in container.rsplit("/", 1)[-1]:
+        return []
+    out = []
+    for loaded_path in (loaded or []):
+        if loaded_path == rep_path or not loaded_path.startswith(container + "/"):
+            continue
+        node_id = tree.find_node_id(loaded_path)
+        if node_id is not None and tree.find_type(node_id) in DERIVED_KINDS:
+            out.append(loaded_path)
+    return out
+
+
+def card_qualifies(tree, tool, rep_path):
+    """Whether the card `tool` can act on `rep_path`: the Slicers and the
+    Thresholds isolate any isolatable representation (a grid, a
+    sub-representation, a surface, a polyline or point set — the Geometry
+    slicer in I/J/K on an IJK grid, in X/Y/Z on the others), the
+    Volumetrics cube cells with a volume."""
+    node_id = tree.find_node_id(rep_path) if rep_path else None
+    kind = (tree.find_type(node_id) or "") if node_id is not None else ""
+    if tool in ("slicers", "thresholds"):
+        return kind in node_kinds.ISOLATABLE_KINDS
+    if tool == "volumetrics":
+        from fesviz.engine import volumetrics_dispatch
+        return volumetrics_dispatch.is_volume_rep(tree, rep_path)
+    return False

@@ -5,7 +5,7 @@ to pan. MOUSE: show position — the scene is FIXED (the view panel stops every
 press and every wheel notch before vtk.js sees them) and the pointer reads
 what is under it: position, block, wellbore, cell, property value with its
 unit, on the readout's line under the view (each sample read by the
-per-view wiring, app/features/view_wiring and cursor). Back to the hand to
+per-view wiring, units/view_wiring and cursor). Back to the hand to
 move the scene again."""
 from fesviz.units.base import Unit
 
@@ -17,13 +17,13 @@ class TitleBar(Unit):
     `core` (app/core/context.Core) gives the shared services: the state,
     the controller and the cards of the views. The rest is named:
 
-    - `selection_off(view_id)`: the view's selection let go when no selection tool is left on (app/features/selection_state).
+    - `selection_off(view_id)`: the view's selection let go when no selection tool is left on (units/selection_state).
     """
 
     controllers = ("view_cursor_mode",)
     # per view: the mouse on (the title bar's switch, the crosshair over the
     # view), and the readout's line it fills (each sample written by the
-    # per-view wiring, app/features/view_wiring)
+    # per-view wiring, units/view_wiring)
     owned_keys = {"ui_cursor_mode__": None, "ui_cursor_pos__": None}
 
     def __init__(self, core, *, selection_off):

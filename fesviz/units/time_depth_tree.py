@@ -23,7 +23,7 @@ unticked then, not before — left for the inputs of a new one ("New velocity
 model"), a model goes on converting, ticked, its eyes closed in the view in
 use, until the new one is generated or another is chosen. A tree's untick of
 its grid or of its velocity is refused and says why (`ctx.untick_vetoes`,
-app/features/tick_question): unticked, it would convert all the same, the
+units/tick_question): unticked, it would convert all the same, the
 tree saying it is not read.
 
 A model is written as soon as it is generated, in a session that reads a
@@ -526,7 +526,7 @@ class TimeDepthTree(Unit):
 
     def _reload_maps(self):
         """The Values card's maps read again once the new grid is drawn
-        (app/features/values_map): an edited cell shows its new value."""
+        (units/values_map): an edited cell shows its new value."""
         maps = {view_id: shown for view_id, shown in (getattr(self.state, "ui_node_map_by_view", None) or {}).items()
                 if isinstance(shown, dict) and "k" in shown}
         reader = getattr(self.controller, "node_values_map", None)

@@ -6,7 +6,7 @@ in a view, the app swaps the grid's block out of the composite and draws it
 through a GridIsolate: the grid's cells extracted from the view's clone
 (engine/view_resources), its I/J/K cuts or kept volumes, its threshold
 chain, its own displays in that view only. `app/scene/occupancy` decides
-whether it draws; `app/features/slicers` and `thresholds` edit it.
+whether it draws; `units/slicers` and `thresholds` edit it.
 
 It is the per-view mode of `engine/sources/ijkgrid.IjkGrid`. The other mode,
 one shared instance per grid drawn in the active view, serves the legacy

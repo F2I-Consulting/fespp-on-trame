@@ -157,14 +157,14 @@ class LogTracks(Unit):
         # the log view's cursor, the Values view's row under the pointer (units/values)
         ctx.welllog_cursor_lit = self._cursor_lit
         ctx.welllog_listeners = list(getattr(ctx, "welllog_listeners", None) or []) + [self._logs_coloured]
-        # the trees' and the 3D view's menus (app/features/panels, view_context_menu)
+        # the trees' and the 3D view's menus (units/panels, view_context_menu)
         ctx.context_actions_extra = {**(getattr(ctx, "context_actions_extra", None) or {}), **self._menu_actions()}
         ctx.view_menu_extras = list(getattr(ctx, "view_menu_extras", None) or []) + [self._view_entries]
         # the Colormap card's "Hide NaN cells" on a log drawn as a graph (units/colormap)
         ctx.log_nan = (self._nan_drawn, self._nan_hidden, self._nan_hide)
         # the blocks of the graphs the view's filter made, for the benches
         ctx.log_graph_parts = self._graph_parts
-        # a pick and the cursor on what is drawn here (app/features/picking, cursor)
+        # a pick and the cursor on what is drawn here (units/picking, cursor)
         ctx.pick_twins = list(getattr(ctx, "pick_twins", None) or []) + [self._as_source]
         ctx.block_stand_ins = list(getattr(ctx, "block_stand_ins", None) or []) + [self._stand_in]
         ctx.cursor_probes = list(getattr(ctx, "cursor_probes", None) or []) + [(self._probe_targets, self._probe_line)]

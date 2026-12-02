@@ -51,7 +51,7 @@ class SteppedRead(Unit):
     - `frame_first(view_id)`: a view framed on its data, True when it was (units/globe, made after this unit);
     - `osdu_etp`: the OSDU tab's connection: its credentials, its token's end, its session lost (units/osdu_etp);
     - `progressive`: the stepped read's state (a dict of app/boot; the dataspace explorer reads it too);
-    - `say(text)`: the session-wide snackbar (app/features/node_helpers);
+    - `say(text)`: the session-wide snackbar (units/node_words);
     - `set_selection(paths)`: the selection made what is loaded, its rules not run (units/tick_question).
 
     In `progressive`, `gen` numbers the selections: a newer one supersedes a

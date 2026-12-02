@@ -32,7 +32,7 @@ class Toolbar:
     `core` (app/core/context.Core) gives the state, `ctx`, the tree and the
     open cards. The rest is named:
 
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
     - `slicer_grid(view_id)`: (path, selector, scene) of the grid the slicers act on (units/slicers);
     - `volumetrics_rep(view_id)`: the representation the view's Volumetrics card cubes (units/view_wiring).
     """

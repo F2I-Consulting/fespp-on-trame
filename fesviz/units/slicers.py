@@ -26,7 +26,7 @@ AXES = ("i", "j", "k")
 class Slicers(Unit):
     """The server side of the Slicers card of a 3D view — the slicing of
     its grid, `ui_slicers__<vid>` (the card's widget `fesviz_slicers`,
-    mounted by app/views/tools_config, draws app/features/geometry_slicer's
+    mounted by app/views/tools_config, draws units/geometry_slicer's
     rows on the same isolate) — and of the grid isolates the Thresholds card
     and "Hide NaN cells" act on too.
 
@@ -36,10 +36,10 @@ class Slicers(Unit):
     the multi-view. The rest is named:
 
     - `isolatable`: the representation kinds an isolate can host (engine/node_kinds.ISOLATABLE_KINDS, app/boot);
-    - `globe_scene(view_id)`: the scene of a Globe view, None for any other view (app/features/globe);
-    - `push_grid_targets(view_id)`: the grid-scoped cards told what they act on (app/features/node_helpers);
+    - `globe_scene(view_id)`: the scene of a Globe view, None for any other view (units/globe);
+    - `push_grid_targets(view_id)`: the grid-scoped cards told what they act on (units/node_words);
     - `slicer_armed`: {(view, grid)} whose card shows Volume mode with no isolate built yet (a set of app/boot);
-    - `occupancy`: who draws a grid in a view, composite or isolate (app/scene/occupancy, app/features/session_rows).
+    - `occupancy`: who draws a grid in a view, composite or isolate (app/scene/occupancy, units/session_rows).
     """
 
     # what the card, the session and the assistant call
@@ -107,7 +107,7 @@ class Slicers(Unit):
         self.state[f"ui_slicers__{view_id}"] = slicing
         self.push_grid_targets(view_id)
         # the Geometry slicer's card shows what the isolate draws
-        # (app/features/geometry_slicer, 28/10)
+        # (units/geometry_slicer, 28/10)
         publish = getattr(self.ctx, "geometry_card_publish", None)
         if publish is not None:
             publish(view_id)
@@ -207,7 +207,7 @@ class Slicers(Unit):
         isolate.rep_style = getattr(self.state, f"ui_rep_style__{view_id}", None) or "Surface"
         self.ctx.grid_isolates[(view_id, rep_path)] = isolate
         # a scene already cut cuts the new isolate too
-        # (app/features/geometry_slicer)
+        # (units/geometry_slicer)
         hook = getattr(self.ctx, "scene_cut_for_isolate", None)
         if hook is not None:
             try:

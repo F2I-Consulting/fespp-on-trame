@@ -146,13 +146,13 @@ class FesppSessionHost:
                         # made again, not read)
                         "derived": self._collect_derived(),
                         # the kinds the reader set on properties
-                        # (app/features/property_types), by uuid
+                        # (units/property_types), by uuid
                         "property_kinds": dict(getattr(self.state, "property_kinds", None) or {}),
                         "property_positions": dict(getattr(self.state, "property_positions", None) or {}),
-                        # the time-depth law (app/features/time_depth_law)
+                        # the time-depth law (units/time_depth)
                         "time_depth_law": self._law_doc(),
                         # the objects whose colour the reader changed
-                        # (app/features/object_look), loaded ones only
+                        # (units/object_look), loaded ones only
                         "object_colors": {p: c for p, c in (getattr(self.state, "ui_object_colors", None)
                                                             or {}).items() if p in set(selected)},
                         # how the wells are drawn in the 3D views (units/log_tracks)
@@ -220,7 +220,7 @@ class FesppSessionHost:
         hidden = getattr(getattr(ctx, "multi_view", None), "hidden", None)
         if not globe and callable(hidden) and vid in hidden():
             out["hidden"] = True
-        # the objects made see-through in this view (app/features/object_look)
+        # the objects made see-through in this view (units/object_look)
         opac = getattr(ctx, "object_opacities", None)
         if opac is not None and (opac(vid) or opac(vid, True)):
             out["opacities"] = opac(vid)
@@ -495,7 +495,7 @@ class FesppSessionHost:
             self.state.property_positions = {str(k): str(v) for k, v in session["property_positions"].items()}
         # the velocity models before what is read: a session ticked and showed
         # them, and they are in the tree under the uuids it saved once written
-        # (app/features/time_depth_tree); session-wide, before the views: they
+        # (units/time_depth_tree); session-wide, before the views: they
         # rescale the unpinned tables
         if session.get("time_depth_law"):
             ctx = self.server.context
@@ -526,7 +526,7 @@ class FesppSessionHost:
             self.ctrl.session_select(kept)
             say("ok", f"{len(kept)} object(s) read.")
         # a velocity model of the data: read again now that its velocity is
-        # (app/features/time_depth_law)
+        # (units/time_depth)
         again = getattr(self.server.context, "time_depth_law_restore_data", None)
         if again is not None:
             again()

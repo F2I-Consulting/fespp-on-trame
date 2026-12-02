@@ -236,6 +236,22 @@ def test_what_the_card_and_the_doors_call_keep_their_names(monkeypatch):
 
 # ---- framing an object ---------------------------------------------------------------
 
+def test_the_bounds_of_what_is_ticked_leave_the_velocity_model_out(monkeypatch):
+    """What the time-depth law's zone starts from: the blocks of the objects
+    ticked, together; an object not read, or failing, adds nothing; the
+    velocity model's own grid (the rows of its tree) never counts."""
+    session = _session(monkeypatch)
+    session.unit.blocks.reps["/H"] = [(_Block((0.0, 5.0, 0.0, 5.0, -300.0, -200.0)), 7)]
+    session.state.ui_loaded_rep_paths = ["/G", "/S", "/B"]
+    assert session.unit.ticked_bounds() == [10.0, 30.0, 40.0, 60.0, -110.0, -90.0]
+    session.state.ui_loaded_rep_paths = ["/G", "/H"]
+    assert session.unit.ticked_bounds() == [0.0, 30.0, 0.0, 60.0, -300.0, -90.0]
+    session.core.ctx.time_depth_tree_rows = lambda: ["/H"]
+    assert session.unit.ticked_bounds() == [10.0, 30.0, 40.0, 60.0, -110.0, -90.0]
+    session.state.ui_loaded_rep_paths = ["/H", "/S"]
+    assert session.unit.ticked_bounds() is None
+
+
 def test_framing_the_active_object_zooms_on_its_blocks_at_the_height_drawn(monkeypatch):
     session = _session(monkeypatch)
     session.state.active_path__view_1 = "/G/PORO"

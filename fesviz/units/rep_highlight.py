@@ -22,13 +22,13 @@ class RepHighlight(Unit):
     wellheads), the render scheduler and the selection of the 3D views. The
     rest is named:
 
-    - `clear_selection_of(view_id, source)`: a view's selected cells let go (app/features/selection_state);
+    - `clear_selection_of(view_id, source)`: a view's selected cells let go (units/selection_state);
     - `nav_note(view_id, text)`: a line said under a 3D view (units/navigation, made after this unit);
     - `own_selection(view_id)`: the source's one selection becomes the view's, drawn there only (selection_state);
     - `path_for_flat_index(flat)`: the tree path of a block of the composite (selection_state);
-    - `publish_cell_counts(view_id)`: the cells a view holds, counted on its tree (app/features/session_rows);
+    - `publish_cell_counts(view_id)`: the cells a view holds, counted on its tree (units/session_rows);
     - `refresh_values(view_id)`: the Values card of a view read again (selection_state);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
     - `row_of_rep(rep_path)`: the tree row that shows a representation (session_rows);
     - `unhighlight_extracts(view_id)`: the selection extracts of a view put out (selection_state).
     """

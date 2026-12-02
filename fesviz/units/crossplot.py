@@ -31,10 +31,10 @@ class Crossplot(Unit):
     tree, the sources, the render scheduler and the selection of the 3D
     views. The rest is named:
 
-    - `blocks_for_rep(rep_path)`: [(dataset, flat index)] of a representation's blocks (app/features/node_helpers);
-    - `busy_flags`: {work: whether it runs}, what the controller `heavy_pending` reads (a dict of app/features/heavy);
-    - `defer(name, fn, views)`: `fn` one turn later, the views' bar running until it is done (app/features/heavy);
-    - `record_selection(view_id, blocks, association, ids)`: the cells a view selected, kept for its cards (app/features/values_highlights);
+    - `blocks_for_rep(rep_path)`: [(dataset, flat index)] of a representation's blocks (units/node_words);
+    - `busy_flags`: {work: whether it runs}, what the controller `heavy_pending` reads (a dict of units/heavy);
+    - `defer(name, fn, views)`: `fn` one turn later, the views' bar running until it is done (units/heavy);
+    - `record_selection(view_id, blocks, association, ids)`: the cells a view selected, kept for its cards (units/values_highlights);
     - `select_ids(blocks, association, ids, view_id)`: those cells given to the source's selection (values_highlights).
     """
 

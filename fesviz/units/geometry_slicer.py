@@ -51,7 +51,7 @@ class GeometrySlicer(Unit):
     active nodes, the notifier and the app's events. The rest is named:
 
     - `card`: the shared slicer card, which hosts this card (units/slicer_card);
-    - `blocks_for_rep(rep_path)`: [(dataset, flat index)] an object is drawn from (app/features/node_helpers);
+    - `blocks_for_rep(rep_path)`: [(dataset, flat index)] an object is drawn from (units/node_words);
     - `ensure_isolate(view_id)`: (isolate, selector, scene) of the view's grid, made when it has none (units/slicers);
     - `push_slicer_state(view_id, isolate)`: the Slicers card's state published (units/slicers);
     - `rep_bounds(rep_path)`: an object's bounds before any isolate, or None (units/navigation);

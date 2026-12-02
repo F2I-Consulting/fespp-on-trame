@@ -92,7 +92,7 @@ class PdcScene:
         # releasing the isolate restores the block seamlessly.
         self.isolated = set()
         # the vertical domain this view draws ("depth" or "time", the PO,
-        # 28/10) and how a block's domain is read (app/features/view_domain):
+        # 28/10) and how a block's domain is read (units/view_domain):
         # a block of the other domain keeps its eye but is not drawn; one
         # whose domain is unknown is drawn in both
         self.vdomain = None
@@ -629,7 +629,7 @@ class PdcScene:
                         # StringVectorProperty: 4 string elements per command.
                         quads.extend([selector, str(r), str(g), str(b)])
                 rep.BlockColors = quads
-            # the opacity of what paints an object (app/features/object_look),
+            # the opacity of what paints an object (units/object_look),
             # as native per-block BlockOpacities (selector, value)
             if rep.GetProperty("BlockOpacities") is not None:
                 pairs = []

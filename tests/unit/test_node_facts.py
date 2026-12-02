@@ -190,3 +190,49 @@ def test_a_blocked_wellbore_with_no_title_is_named_by_what_it_is():
     tree, p = _blocked_world()
     tree._data_assembly.SetAttribute(tree.find_node_id(p["orphan"]), "trajectoryUuid", "tr1")
     assert nf.with_trajectories(tree, [p["orphan"]])[1] == {p["trajectory"]: "a blocked wellbore"}
+
+
+def _parts_world():
+    """A grid folder holding its grid, a sub-representation and a blocked
+    wellbore; another grid's sub-representation; a surface; a well."""
+    asm = FakeDataAssembly()
+    folder = asm.add_node_with_attrs("_gridfolder_g1", 0, title="Geogrid", type="GridContainer")
+    props = asm.add_node_with_attrs("_propsfolder_g1", folder, title="properties", type="PropertiesFolder")
+    grid = asm.add_node_with_attrs("_g1", props, title="SolidColor", type="IjkGrid")
+    subs = asm.add_node_with_attrs("_subfolder_g1", folder, title="parts", type="SubRepresentationFolder")
+    sub = asm.add_node_with_attrs("_sub1", subs, title="Zone A", type="Sub")
+    blocked = asm.add_node_with_attrs("_bw1", folder, title="A-4 blocked", type="BlockedWellbore")
+    other = asm.add_node_with_attrs("_gridfolder_g2", 0, title="Other grid", type="GridContainer")
+    other_sub = asm.add_node_with_attrs("_sub2", other, title="Zone B", type="Sub")
+    surface = asm.add_node_with_attrs("_surface", 0, title="Top", type="TriangulatedSet")
+    well = asm.add_node_with_attrs("_wb", 0, title="A-4", type="Wellbore")
+    tree = Tree(None)
+    tree.set_tree(asm)
+    return tree, {k: tree.find_path(v) for k, v in (
+        ("grid", grid), ("sub", sub), ("blocked", blocked), ("other_sub", other_sub), ("surface", surface),
+        ("well", well), ("props", props))}
+
+
+def test_a_grid_s_properties_paint_its_parts_read_and_nothing_else():
+    tree, p = _parts_world()
+    loaded = [p["grid"], p["sub"], p["blocked"], p["other_sub"], p["surface"]]
+    assert nf.derived_rep_paths(tree, p["grid"], loaded) == [p["sub"], p["blocked"]]
+    # a part not read paints nothing; another grid's parts are its grid's
+    assert nf.derived_rep_paths(tree, p["grid"], [p["grid"], p["other_sub"]]) == []
+    assert nf.derived_rep_paths(tree, p["grid"], None) == []
+    # a representation in no grid folder has no parts
+    assert nf.derived_rep_paths(tree, p["surface"], loaded) == []
+
+
+def test_a_card_acts_on_what_it_can_isolate_or_weigh():
+    tree, p = _parts_world()
+    for tool in ("slicers", "thresholds"):
+        assert nf.card_qualifies(tree, tool, p["grid"]) and nf.card_qualifies(tree, tool, p["sub"])
+        assert nf.card_qualifies(tree, tool, p["surface"])
+        assert not nf.card_qualifies(tree, tool, p["well"]) and not nf.card_qualifies(tree, tool, p["blocked"])
+        assert not nf.card_qualifies(tree, tool, "") and not nf.card_qualifies(tree, tool, "/_nowhere")
+    # the volumetrics weigh cells with a volume: a grid, a part, a blocked wellbore, never a surface
+    assert nf.card_qualifies(tree, "volumetrics", p["grid"]) and nf.card_qualifies(tree, "volumetrics", p["blocked"])
+    assert not nf.card_qualifies(tree, "volumetrics", p["surface"])
+    # no other card asks
+    assert not nf.card_qualifies(tree, "colormap", p["grid"])

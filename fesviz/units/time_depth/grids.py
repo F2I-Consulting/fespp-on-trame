@@ -296,7 +296,7 @@ def _corners(axes):
 def _velocity_kind(tree, ctx, leaf):
     """(kind, reading, position) of the property `leaf` read as a velocity:
     its kind — set in the session, else the file's; the name never decides
-    (app/features/property_types) —, how a velocity of that kind is read,
+    (units/property_types) —, how a velocity of that kind is read,
     and where its values stand in their cells."""
     kind_of = getattr(ctx, "property_kind_of", None)
     kind = (kind_of(leaf) if kind_of is not None else tree.find_attribute_value(leaf, "propertyKind")) or ""

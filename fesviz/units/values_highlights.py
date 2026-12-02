@@ -2,7 +2,7 @@
 "highlight where" and the well cells, and the selection they leave. The
 Values view itself is units/values; the pure numpy helpers of the matching
 (`highlight_plan`, `composite_id_triplets`, `well_path_samples`) are
-app/boot's, imported when first needed: boot makes the units."""
+engine/cell_highlight's."""
 import time
 
 import numpy as np
@@ -10,6 +10,7 @@ from paraview import servermanager
 from paraview import simple as pvsimple
 
 from fesviz.app.scene import selection_sources
+from fesviz.engine import cell_highlight
 from fesviz.engine import log_track
 from fesviz.engine import node_facts
 from fesviz.engine import property_values
@@ -36,7 +37,7 @@ class ValuesHighlights(Unit):
     - `clear_selection_of(view_id, source)`: the source's selection cleared when the view holds it (units/selection_state);
     - `derived_array_name(path)`: a formula's name on screen, "ƒ name" (units/formulas);
     - `drop_block_highlight()`: the tree's block highlight dropped, a highlight taking the one selection channel (units/rep_highlight, made after this unit);
-    - `is_property_path(path)`: whether a node carries values (app/features/stepped_read);
+    - `is_property_path(path)`: whether a node carries values (units/stepped_read);
     - `own_selection(view_id)`: the source's selection made the view's, drawn there only (units/selection_state);
     - `publish_cell_counts(view_id)`: the highlighted cells counted per tree row, published (units/session_rows);
     - `real_idx_for(view_id, path)`: the realization a view shows of a property (app/boot);
@@ -239,7 +240,6 @@ class ValuesHighlights(Unit):
         array, assoc} — `valid` the cells that carry a value — or {error};
         past HIGHLIGHT_MAX_IDS matches nothing is selected (an earlier
         highlight is put out) and `too_many` carries the limit."""
-        from fesviz.app.boot import highlight_plan
         try:
             bounds = _bounds(payload)
         except (TypeError, ValueError):
@@ -254,7 +254,7 @@ class ValuesHighlights(Unit):
             if isinstance(read, str):
                 return {"error": read}
             blocks, association, values, ghost, array = read
-            plan = highlight_plan(values, ghost, *bounds)
+            plan = cell_highlight.highlight_plan(values, ghost, *bounds)
             if plan["too_many"]:
                 print(f"[fespp] highlight where ({view_id}): {plan['count']} matches,"
                       f" over {plan['too_many']} — nothing selected", flush=True)
@@ -337,7 +337,6 @@ class ValuesHighlights(Unit):
     def _zone(self, view_id, payload, grid_path, blocks, total):
         """[cell is in the zone] of the grid: its property `payload["array"]`
         within `lo` / `hi`; the error said when the array is not read."""
-        from fesviz.app.boot import highlight_plan
         array_path = payload.get("array")
         _array, name, _source = source_resolver.resolve_array_for_path(
             self.source_registry, self.tree, grid_path, array_path,
@@ -348,7 +347,7 @@ class ValuesHighlights(Unit):
         ghost = block_column(blocks, "CELLS", "vtkGhostType", ghosts=False)
         low = float(payload["lo"]) if payload.get("lo") is not None else None
         high = float(payload["hi"]) if payload.get("hi") is not None else None
-        plan = highlight_plan(values, ghost, low, high, limit=total + 1)
+        plan = cell_highlight.highlight_plan(values, ghost, low, high, limit=total + 1)
         zone = np.zeros(total, dtype=bool)
         zone[plan["idx"]] = True
         return zone
@@ -356,7 +355,6 @@ class ValuesHighlights(Unit):
     def _crossed(self, trajectories, locators, starts, zone):
         """({trajectory: {"crossed", "in"}}, the cells lit) of the wells
         walked through the grid's cell locators."""
-        from fesviz.app.boot import well_path_samples
         crossed, lit = {}, set()
         for trajectory in trajectories:
             points = self._trajectory_points(trajectory)
@@ -364,7 +362,7 @@ class ValuesHighlights(Unit):
                 crossed[trajectory] = {"crossed": 0, "in": 0, "loaded": False}
                 continue
             hit = set()
-            for sample in well_path_samples(points):
+            for sample in cell_highlight.well_path_samples(points):
                 sample = (float(sample[0]), float(sample[1]), float(sample[2]))
                 for index, locator in enumerate(locators):
                     cell_id = locator.FindCell(sample)
@@ -379,9 +377,8 @@ class ValuesHighlights(Unit):
     def _light_crossed(self, view_id, blocks, lit, out):
         """The crossed cells `lit` selected in the view; past
         HIGHLIGHT_MAX_IDS none, and `out` says the limit."""
-        from fesviz.app.boot import HIGHLIGHT_MAX_IDS
-        if len(lit) > HIGHLIGHT_MAX_IDS:
-            out["too_many"] = HIGHLIGHT_MAX_IDS
+        if len(lit) > cell_highlight.HIGHLIGHT_MAX_IDS:
+            out["too_many"] = cell_highlight.HIGHLIGHT_MAX_IDS
             lit_ids = []
         else:
             lit_ids = np.fromiter(sorted(lit), dtype=np.int64, count=len(lit))
@@ -434,11 +431,10 @@ class ValuesHighlights(Unit):
         """highlight_where's selection: ONE composite ID selection, its
         triplets built in numpy (composite_id_triplets), view `view_id`'s; no
         match clears it."""
-        from fesviz.app.boot import composite_id_triplets
         source = self._selection_source()
         sizes = [dataset.GetNumberOfPoints() if association == "POINTS" else dataset.GetNumberOfCells()
                  for dataset, _flat in blocks]
-        triplets = composite_id_triplets(sizes, [flat for _dataset, flat in blocks], indices)
+        triplets = cell_highlight.composite_id_triplets(sizes, [flat for _dataset, flat in blocks], indices)
         self._select(triplets.tolist(), association, source, view_id)
 
     def select_ids(self, blocks, association, indices, view_id):

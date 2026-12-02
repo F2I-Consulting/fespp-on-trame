@@ -9,14 +9,14 @@ class TimeDepthModel(HtmlElement):
     zone, the time range, the cells and the K layers, the TDLaws' tracks
     side by side on one depth scale.
 
-    Pure display, like the column: `app/features/time_depth_law` publishes
+    Pure display, like the column: `units/time_depth` publishes
     the model and applies the gestures.
 
     Props:
-        law   the model (app/features/time_depth_law's ``ui_time_depth_law``)
+        law   the model (units/time_depth's ``ui_time_depth_law``)
         tab   true: always open, no fold (the card is its whole host)
         colors the view's colours of the velocity ({lo, hi, stops, log},
-              app/features/time_depth_pins), the tracks' too
+              units/time_depth_pins), the tracks' too
     Events:
         edit  a gesture on the model (its dict)
     """

@@ -642,7 +642,7 @@ class Tree():
         return kind
 
     #: the rows of the IJK grids whose geometry is a lattice, their container's
-    #: path each (app/features/time_depth_models reads them off the grids'
+    #: path each (units/time_depth/models reads them off the grids'
     #: XML): the Seismic family (engine/tree_families.name_of)
     lattice_rows = frozenset()
 

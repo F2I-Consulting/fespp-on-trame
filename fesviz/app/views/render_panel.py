@@ -192,7 +192,7 @@ class RenderPanel:
                     flat=(f"!!ui_flat_colors__{vid}",),
                     set_flat=(ctrl.set_flat_colors, f"['{vid}', $event]"),
                     # depth or time: the vertical domain the view draws
-                    # (app/features/view_domain)
+                    # (units/view_domain)
                     vdomain=(f"ui_vdomain__{vid} || 'depth'",),
                     domains=("ui_vdomains", []),
                     set_domain=(ctrl.view_domain, f"['{vid}', $event]"),

@@ -4,7 +4,7 @@ and what a 3D view shows, said by uuid, without a session document.
 
 Pure: the paths, the views' eyes and the tree's answers come in as
 arguments, so the rules are tested without ParaView. The gestures that
-apply them are app/features/session_api's controllers."""
+apply them are units/session_api's controllers."""
 
 UUID_PREFIX = "uuid:"
 

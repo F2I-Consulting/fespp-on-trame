@@ -19,10 +19,10 @@ class WellLog(Unit):
     the controller, `ctx`, the tree, the sources, the panel trees and the
     multi-view. The rest is named:
 
-    - `defer(name, fn)`: `fn` one turn later, the views of kind `name` busy until it is done (app/features/heavy);
-    - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
-    - `panel_tick_read(paths, on_cancel, on_go)`: a panel's tick, read into no 3D view (app/features/stepped_read);
-    - `say(text)`: a word in the session's snackbar (app/features/node_helpers).
+    - `defer(name, fn)`: `fn` one turn later, the views of kind `name` busy until it is done (units/heavy);
+    - `display_title(path, fallback)`: the name a node is shown by (units/node_words);
+    - `panel_tick_read(paths, on_cancel, on_go)`: a panel's tick, read into no 3D view (units/stepped_read);
+    - `say(text)`: a word in the session's snackbar (units/node_words).
     """
 
     # what the log's tree, its panel and the doors to the log call; the

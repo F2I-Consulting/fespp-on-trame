@@ -51,7 +51,7 @@ class StatisticsTree(Unit):
 
     - `statistics`: the Statistics view: its selection, parts, kind tabs, note and tree's xml (units/statistics);
 
-    then the session's tick (app/features/tick_question):
+    then the session's tick (units/tick_question):
 
     - `ask_tick(count, on_yes, on_no, shown)`: the one box a tick that would read a lot asks through;
     - `tree_tick(view_id, kind, paths)`: a checkbox of a panel's tree, the session's load.

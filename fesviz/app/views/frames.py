@@ -68,11 +68,12 @@ def web_application():
 MAX_FPS = 60
 
 
-def push_rate():
+def push_rate(**_state):
     """Let trame push up to MAX_FPS images a second while a view moves (its
     image delivery climbs one image a second at a time toward that ceiling
     and falls back on its own when the frames take longer). Called once the
-    protocols exist; returns the rate set, None when there was no protocol."""
+    protocols exist (an `on_server_ready` handler: the state trame hands it
+    is not read); returns the rate set, None when there was no protocol."""
     fps = _forced("FESPP_MAX_FPS", 1, 120, float) or MAX_FPS
     done = None
     try:

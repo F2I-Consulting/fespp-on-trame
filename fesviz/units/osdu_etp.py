@@ -70,13 +70,13 @@ class OsduEtp(Unit):
     `fesviz_upload`, its ETP / OSDU form bound by `widget_bindings` in
     fesviz/__main__): the connection, its token, the ETP session watched,
     and why a store closed reads nothing more (`ctx.store_closed`, which
-    app/features/tick_question asks before a tick reads from the store).
+    units/tick_question asks before a tick reads from the store).
 
     `core` (app/core/context.Core) gives the shared services: the state,
     the controller, `ctx` and the ETP connector. The rest is named:
 
     - `list_dataspaces()`: the dataspace explorer's rows read once connected, a coroutine (units/osdu_explorer);
-    - `say(text)`: the session-wide snackbar (app/features/node_helpers).
+    - `say(text)`: the session-wide snackbar (units/node_words).
     """
 
     # what the OSDU tab's Connect button calls

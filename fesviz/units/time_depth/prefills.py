@@ -18,11 +18,11 @@ class Prefills:
 
     - `held`: the card's memory of the model it shows (units/time_depth);
     - `changed()`: the model changed; `publish()`: the card written again (units/time_depth);
-    - `ask(question, on_yes, on_no)`: the shared question box (app/features/tick_question), None without one;
+    - `ask(question, on_yes, on_no)`: the shared question box (units/tick_question), None without one;
     - `query()`: the reader's query channel (engine/repo_query);
     - `channels()`, `markers()`, `grids()`: the tree's log channels, marker frames and 2D grids by domain;
     - `trajectories()`: its wells' trajectories [(well, uuid)];
-    - `defer(name, fn, views)`: one turn later behind the bar of `views` (app/features/heavy), None without one;
+    - `defer(name, fn, views)`: one turn later behind the bar of `views` (units/heavy), None without one;
     - `card_views()`: the views with the model's card open.
     """
 

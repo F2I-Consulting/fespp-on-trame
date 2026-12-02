@@ -43,19 +43,19 @@ class ViewMenu(Unit):
     is named:
 
     - `colormap_array_path(view_id, path)`: the array the view colours a node by (units/colormap);
-    - `display_title(path)`: the name a node is shown by (app/features/node_helpers);
-    - `globe_scene(view_id)`: the view's Globe scene, None for a 3D view (app/features/globe);
+    - `display_title(path)`: the name a node is shown by (units/node_words);
+    - `globe_scene(view_id)`: the view's Globe scene, None for a 3D view (units/globe);
     - `ids_to_source(view_id, rep_proxy, ids)`: (ids picked, on the source's cells; the extract they were picked on or None) (units/picking);
-    - `is_property_path(path)`: whether a node carries values (app/features/stepped_read);
+    - `is_property_path(path)`: whether a node carries values (units/stepped_read);
     - `nav_note(view_id, text)`: a note said under the view (units/navigation);
     - `nothing_under(view_id, pv_view, region)`: whether a pick region covers nothing the view draws (units/picking);
-    - `path_for_flat_index(flat_index)`: the node of a block (app/features/selection_state);
-    - `pick_region(event, pv_view)`: the display pixels of a pointer's region (app/features/selection_state);
+    - `path_for_flat_index(flat_index)`: the node of a block (units/selection_state);
+    - `pick_region(event, pv_view)`: the display pixels of a pointer's region (units/selection_state);
     - `pv_view_of(view_id)`: the ParaView view of a view, or None (units/navigation);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
-    - `selection_ids(source)`: the ids a selection source holds (app/features/selection_state);
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
+    - `selection_ids(source)`: the ids a selection source holds (units/selection_state);
     - `surface_fallback(pv_view, region, view_id)`: (representation, source, ids) picked through what an isolate draws (units/picking);
-    - `xml_open_from_path(path)`: the XML explorer opened on a node (app/features/xml_explorer).
+    - `xml_open_from_path(path)`: the XML explorer opened on a node (units/xml_explorer).
     """
 
     controllers = ("view_center_here", "view_context_menu", "view_context_action", "view_context_close",

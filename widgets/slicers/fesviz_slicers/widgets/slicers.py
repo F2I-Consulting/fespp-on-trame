@@ -20,7 +20,7 @@ class SlicersPanel(HtmlElement):
     properties. Range: boxes shown together, in a box each axis's ranges
     joined by ∪ or ∩, a range dragged whole; Slice: cuts of one index each;
     a player bar under every slider. The widget knows nothing about the
-    engine; the host (app/features/geometry_slicer) applies the gestures.
+    engine; the host (units/geometry_slicer) applies the gestures.
 
     Props::
 
@@ -33,7 +33,7 @@ class SlicersPanel(HtmlElement):
 
     Events::
 
-        edit({op, ...})     one gesture (app/features/slicer_card_host)
+        edit({op, ...})     one gesture (units/slicer_card)
         copy_from(view_id)  copy that view's slicing onto this one
     """
 

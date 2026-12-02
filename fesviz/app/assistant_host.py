@@ -36,7 +36,7 @@ _OBJECT_RANK = {"IjkGrid": 0, "UnstructuredGrid": 0, "Grid2d": 1, "TriangulatedS
                 "PolylineSet": 3, "Wellbore": 4, "PointSet": 5, "Sub": 6}
 # a category code as a string lookup writes it ("1", "2.0")
 _NUMBER = nlu_engine._NUMBER
-# what a threshold can cut (boot's ISOLATABLE)
+# what a threshold can cut (engine/node_kinds.ISOLATABLE_KINDS)
 _ISOLATABLE = ("IjkGrid", "UnstructuredGrid", "Sub")
 # the commands that act on what is drawn in 3D: a derived property never
 # enters the VTK pipeline (engine/derived_props creates no proxy), so an
@@ -3777,7 +3777,7 @@ class FesppAssistantHost:
         cond = self._cond(o["title"], lo, hi, lang) if shown is None else shown
         if res.get("too_many"):
             # nothing was lit: past the cap, the id selection alone would
-            # hold the server for seconds (boot.HIGHLIGHT_MAX_IDS)
+            # hold the server for seconds (engine/cell_highlight.HIGHLIGHT_MAX_IDS)
             self._restore_view(vid, pre)
             cap = int(res["too_many"])
             return _reply(False, _t(

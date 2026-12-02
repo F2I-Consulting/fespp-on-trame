@@ -15,8 +15,8 @@ panel trees (Statistics, the well-log, Log <-> Grid):
   holds and never reads anything.
 
 What lives here is the pure half — which paths a ticked set stands for, and
-what each panel keeps of them. The routing is in ``app/features/
-tick_question`` (`tree_tick`) and ``app/scene/panel_trees``.
+what each panel keeps of them. The routing is in ``units/tick_question``
+(`tree_tick`) and ``app/scene/panel_trees``.
 """
 
 

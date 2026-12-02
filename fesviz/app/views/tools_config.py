@@ -144,7 +144,7 @@ def _build_camlink(server, view_id):
 
 
 def _build_slicers(server, view_id):
-    # the Geometry slicer (app/features/geometry_slicer; the PO's manager,
+    # the Geometry slicer (units/geometry_slicer; the PO's manager,
     # 28/10): the shared slicer card on the I, J, K of the view's grid
     from fesviz_slicers.widgets import SlicersPanel
     ctrl = server.controller
@@ -162,7 +162,7 @@ def _build_slicers(server, view_id):
 
 
 def _build_thresholds(server, view_id):
-    # the Property slicer (app/features/property_slicer; 28/10): the same
+    # the Property slicer (units/property_slicer; 28/10): the same
     # card on the properties added to it
     from fesviz_thresholds.widgets import ThresholdsPanel
     ctrl = server.controller
@@ -252,7 +252,7 @@ def _build_colormap(server, view_id):
         set_hide_nan=(ctrl.cmap_hide_nan, f"[$event, '{view_id}']"),
         set_bar=(ctrl.cmap_bar, f"[$event, '{view_id}']"),
         rescale=(ctrl.cmap_rescale, f"[$event, '{view_id}']"),
-        # the active object's own colour and opacity (app/features/object_look)
+        # the active object's own colour and opacity (units/object_look)
         look=(f"ui_object_look__{view_id} || {{}}",),
         set_object_color=(ctrl.object_color, f"[$event, '{view_id}']"),
         set_object_opacity=(ctrl.object_opacity, f"[$event, '{view_id}']"),
@@ -279,7 +279,7 @@ def _build_colormap(server, view_id):
 
 
 def _build_timereal(server, view_id):
-    # the Time & Realizations card (app/features/timereal_slicer; the PO,
+    # the Time & Realizations card (units/time_realization; the PO,
     # 29/10): the shared slicer card on the view's time step, the
     # realizations and the vector components it shows
     from fesviz_timereal.widgets import TimeRealPanel
@@ -379,7 +379,7 @@ TOOLS = [
     # the session's time-depth model, under the Globe: a card docked at the
     # bottom of the 3D view — the columns' tracks, the zone, the cells and
     # the K layers; the velocity model it makes goes into the tree as a grid
-    # (app/features/time_depth_law, time_depth_tree), its columns drawn in
+    # (units/time_depth, time_depth_tree), its columns drawn in
     # the view while the card is open (time_depth_pins)
     {"key": "colormap", "icon": "fespp-colormap", "title": "Colormap", "retitled": True, "needs": "loaded",
      "build": _build_colormap, "default_open": False, "width": 340,

@@ -1,7 +1,7 @@
 # fesviz-embed
 
 The page that embeds FESVIZ (an iframe) talks to it by `postMessage`, with
-the session documents of the API (`app/features/session_api`):
+the session documents of the API (`units/session_api`):
 
     { fesviz: "apply", document: {...} }   applies the document
     { fesviz: "state" }                     asks for the session as one

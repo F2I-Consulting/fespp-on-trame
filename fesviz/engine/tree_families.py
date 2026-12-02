@@ -8,7 +8,7 @@ greys the card of a family the data does not hold.
 The Seismic family is filed by ROW: an IJK grid whose geometry is a lattice
 (a velocity model, a seismic cube) has the node type of a reservoir grid, so
 its row says where it goes — `lattice`, the rows of those grids
-(app/features/time_depth_models, ``ui_cube_grid_rows``). The Seismic tab
+(units/time_depth/models, ``ui_cube_grid_rows``). The Seismic tab
 takes them with what they hold, the Reservoir tab leaves them out.
 """
 import re

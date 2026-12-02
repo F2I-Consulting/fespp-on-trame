@@ -4,7 +4,7 @@ its graph, and the card's edits applied back on that table — the vector
 component, the range and its scale, the presets, the codes' colours and
 opacities, the below / above / NaN colours, the hidden NaN cells, the colour
 and opacity nodes; the data / custom / all time steps / all realizations
-rescales go through `apply_range` (app/features/exact_colours).
+rescales go through `apply_range` (units/exact_colours).
 
 The tables are the view's own (engine/view_resources: one colour table and
 one opacity function per array and view), the global ones before the view
@@ -53,15 +53,15 @@ class Colormap(Unit):
     - `eye_driven_colors`: {view: {selector: eyed property path}}, what the eyes coloured (a dict of app/boot);
     - `hide_nan_grids(view_id, array)`: [(rep_path, selector, entry)] of the visible grids a cell array paints (units/slicers);
     - `hide_nan_set(view_id, rep_path, on, auto=False)`: one grid's NaN cells hidden or shown (units/slicers);
-    - `is_property_path(path)`: whether a node carries values (app/features/stepped_read);
-    - `property_label(array_path)`: the name a property is shown by, its component said (app/features/node_helpers);
-    - `push_array_label(view_id)`: the view's "Colored by" said again (app/features/node_helpers);
+    - `is_property_path(path)`: whether a node carries values (units/stepped_read);
+    - `property_label(array_path)`: the name a property is shown by, its component said (units/node_words);
+    - `push_array_label(view_id)`: the view's "Colored by" said again (units/node_words);
     - `real_idx_for(view_id, path)`: the realization a view shows of a property (app/boot);
-    - `refresh_compare()`: the Statistics view read again (app/features/compare);
+    - `refresh_compare()`: the Statistics view read again (units/statistics);
     - `refresh_crossplot(panel_id)`: a cross-plot drawn again (units/crossplot);
     - `refresh_welllog()`: the log views' payloads built again (units/welllog);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
-    - `set_tool_target(view_id, tool, text)`: what a card of the view says it acts on (app/features/node_helpers).
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
+    - `set_tool_target(view_id, tool, text)`: what a card of the view says it acts on (units/node_words).
     """
 
     # what the card, the session, the assistant and the Time & Realizations card call
@@ -114,7 +114,7 @@ class Colormap(Unit):
         # to moved (`push_if_moved`)
         self.pushed = {}
         super().__init__(core)
-        # what other features read and write of the tables (app/features/time_depth_pins, units/log_tracks)
+        # what other features read and write of the tables (units/time_depth_pins, units/log_tracks)
         self.ctx.colormap_presets = self.presets
         self.ctx.colormap_restored = self.restored
         self.ctx.colormap_push = self.push_colormap_state
@@ -377,7 +377,7 @@ class Colormap(Unit):
 
     def _publish_look(self, view_id):
         """The active object's own colour and opacity, at the top of the
-        card (app/features/object_look): an eye opened changes what paints
+        card (units/object_look): an eye opened changes what paints
         it. On a geometry node the card shows the object's colour and is
         titled so: returns that geometry's label, "" on any other node."""
         look = getattr(self.ctx, "object_look_publish", None)

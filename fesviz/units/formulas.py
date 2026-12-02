@@ -17,13 +17,13 @@ from fesviz.units.base import Unit
 
 class Formulas(Unit):
     """The server side of a formula's eye in the 3D views: its values on its
-    grid and the array the eye pass (app/features/eye_pass) colours the
+    grid and the array the eye pass (units/eye_pass) colours the
     grid's block by.
 
     `core` (app/core/context.Core) gives the shared services: `ctx`, the
     tree, the sources, the eyes and the app's events. The rest is named:
 
-    - `blocks_for_rep(rep_path)`: [(dataset, flat index)] of a representation's blocks (app/features/node_helpers);
+    - `blocks_for_rep(rep_path)`: [(dataset, flat index)] of a representation's blocks (units/node_words);
     - `nav_note(view_id, text)`: a line said under a 3D view (units/navigation, made after this unit).
     """
 

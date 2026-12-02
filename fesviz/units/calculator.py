@@ -26,8 +26,8 @@ class Calculator(Unit):
     the controller, the tree, the sources, the state batcher, the derived
     store and the multi-view. The rest is named:
 
-    - `defer(name, fn, views)`: `fn` one turn later, the views' bar running until it is done (app/features/heavy);
-    - `node_title(path)`: the name a node is shown by (app/features/node_helpers);
+    - `defer(name, fn, views)`: `fn` one turn later, the views' bar running until it is done (units/heavy);
+    - `node_title(path)`: the name a node is shown by (units/node_words);
     - `property_or_note(path, what)`: whether a node carries values, the snackbar saying why not (node_helpers);
     - `rebuild_compare_tree()`: the Statistics view's docked tree built again (units/statistics, made after this unit);
     - `refresh_crossplots(scrub_paths)`: every cross-plot computed again, `scrub_paths` out of its axes (units/crossplot);

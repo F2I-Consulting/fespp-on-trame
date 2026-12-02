@@ -51,9 +51,10 @@ def _stack(thread_id, limit=18):
     return "".join(traceback.format_stack(frame, limit=limit))
 
 
-def start():
+def start(**_state):
     """Start the watch from the loop's own thread (an `on_server_ready`
-    handler); returns False when it is switched off or already running."""
+    handler: the state trame hands it is not read); returns False when it
+    is switched off or already running."""
     if os.environ.get("FESPP_LOOP_WATCH", "1") == "0" or getattr(start, "_on", False):
         return False
     raw = os.environ.get("FESPP_LOOP_WATCH_SECONDS", "1.5")

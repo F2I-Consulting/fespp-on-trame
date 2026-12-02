@@ -452,6 +452,16 @@ def clear_reads():
     TRACES.clear()
 
 
+def forget_reads():
+    """What the last file's cells gave, forgotten when new data arrives (the
+    app event `new_data`): the cell geometry the statistics and the
+    volumetrics weigh with, the Statistics rows, the parts' cell maps."""
+    from fesviz.engine import cell_weights, stats_supports
+    cell_weights.clear_geometry()
+    clear_reads()
+    stats_supports.clear_caches()
+
+
 def _cache_signature(state, tree, source_registry, it, rep):
     """What a cached row's values depend on besides its key: the weights
     behind its Mean (V) / Mean (PV), the component read, the cells of the part

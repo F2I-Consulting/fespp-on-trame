@@ -26,10 +26,10 @@ class Cursor(Unit):
 
     - `cell_ijk(dataset, cell)`: the I J K of a cell of an IJK grid, None for another dataset (units/picking);
     - `cell_value_text(view_id, selector, dataset, cells, path, near)`: the colouring property's value there (units/picking);
-    - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
-    - `display_xy(sample, pv_view)`: the display pixel of a pointer's sample (app/features/selection_state);
+    - `display_title(path, fallback)`: the name a node is shown by (units/node_words);
+    - `display_xy(sample, pv_view)`: the display pixel of a pointer's sample (units/selection_state);
     - `globe_scene(view_id)`: the Globe scene of a view, None for a plain 3D view (units/globe, made after this unit);
-    - `rep_path_of(path)`: the representation a node draws in (app/features/node_helpers);
+    - `rep_path_of(path)`: the representation a node draws in (units/node_words);
     - `wellbore_title(path)`: the name of the wellbore a node belongs to, "" for none (units/picking).
     """
 

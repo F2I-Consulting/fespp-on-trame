@@ -114,6 +114,16 @@ class ActiveSource:
             self.sync()
         return self.merged._proxy or self._collector.get_source()
 
+    def output_collection(self):
+        """The collection as read, in this process (the reader's output, or
+        the store's once connected): what the assembly index reads; None
+        before there is one."""
+        try:
+            return self.get_source().GetClientSideObject().GetOutputDataObject(0)
+        except Exception as exc:
+            print(f"[fespp] assembly index: no active collection ({exc})", flush=True)
+            return None
+
     def reader_of(self, path):
         """The reader that holds the tree row `path` — what an extractor of
         one object anchors on, with that reader's own means: the one whose

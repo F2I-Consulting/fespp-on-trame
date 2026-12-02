@@ -58,14 +58,14 @@ class PropertySlicer(Unit):
 
     - `card`: the shared slicer card, which hosts this card (units/slicer_card);
     - `axes_grid_scale(pv_view, view_id)`: the axes grid made to read true depths again (units/navigation);
-    - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
+    - `display_title(path, fallback)`: the name a node is shown by (units/node_words);
     - `ensure_isolate(view_id, target)`: (isolate, selector, scene) of `target`, made if none (units/slicers);
     - `nav_blocked(view_id)`: whether the view's camera is not this card's to move, a Globe's (units/navigation);
-    - `occupancy`: who draws a grid in a view, composite or isolate (app/scene/occupancy, app/features/session_rows);
-    - `push_grid_targets(view_id)`: the grid-scoped cards told what they act on (app/features/node_helpers);
+    - `occupancy`: who draws a grid in a view, composite or isolate (app/scene/occupancy, units/session_rows);
+    - `push_grid_targets(view_id)`: the grid-scoped cards told what they act on (units/node_words);
     - `pv_view_of(view_id)`: the ParaView view of a view, or None (units/navigation);
-    - `rep_card_arrays(rep_path)`: [{name, assoc, path}] of an object's ticked properties (app/features/node_helpers);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
+    - `rep_card_arrays(rep_path)`: [{name, assoc, path}] of an object's ticked properties (units/node_words);
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
     - `settle_isolate(view_id, rep_path, selector, scene)`: who draws the grid, isolate or composite (units/slicers);
     - `threshold_isolate(view_id)`: (isolate, selector, scene) the chain is on, never made (units/slicers);
     - `threshold_target(view_id)`: (rep_path, selector, scene) the chain acts on (units/slicers).
@@ -111,7 +111,7 @@ class PropertySlicer(Unit):
         publish = partial(card.publish, self.tool)
         # a property ticked or unticked, another object active or picked,
         # the chain changed elsewhere: the card reads them again
-        # (app/features/node_helpers calls the listeners)
+        # (units/node_words calls the listeners)
         self.ctx.slicer_listeners = list(getattr(self.ctx, "slicer_listeners", None) or []) + [publish]
         self.ctx.property_card_publish = publish
         # a realization picked in the Time & Realizations card (units/time_realization)

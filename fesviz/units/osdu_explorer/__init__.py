@@ -47,9 +47,9 @@ class OsduExplorer(Unit):
     rest is named:
 
     - `osdu_etp`: the OSDU tab's connection, its credentials, a session reopened and watched (units/osdu_etp);
-    - `progress(**fields)`: the stepped read's progress bar written (app/features/stepped_read);
+    - `progress(**fields)`: the stepped read's progress bar written (units/stepped_read);
     - `progressive`: the stepped read's state, {gen, stop, stepping, disconnected, ...} (a dict of app/boot);
-    - `publish_lazy_read(xml=True)`: the trees told what a lazy read brought (app/boot).
+    - `publish_lazy_read(xml=True)`: the trees told what a lazy read brought (units/assembly).
     """
 
     # what the explorer, the Import dialog, the tree widget and the

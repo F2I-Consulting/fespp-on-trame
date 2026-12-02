@@ -34,7 +34,7 @@ class ExactColours(Unit):
     nodes, the cards, the app's events and the multi-view. The rest is named:
 
     - `colormap`: the Colormap card, whose table the legends open and the rescales act on (units/colormap);
-    - `say(text)`: a word in the session's snackbar (app/features/node_helpers).
+    - `say(text)`: a word in the session's snackbar (units/node_words).
     """
 
     # what the title bar, the Legends card, the colour bar and the Colormap card call

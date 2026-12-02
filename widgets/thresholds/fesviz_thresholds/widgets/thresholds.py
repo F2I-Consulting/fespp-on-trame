@@ -20,7 +20,7 @@ class ThresholdsPanel(HtmlElement):
     """The Property slicer of one view (the Thresholds card; the PO's
     manager, 28/10): the shared slicer card (widgets/_shared/components/
     FpSlicer) on the properties added to it — the Geometry slicer is the
-    same card on I, J, K. The host (app/features/property_slicer) applies
+    same card on I, J, K. The host (units/property_slicer) applies
     the gestures to the view's threshold chain.
 
     Props::
@@ -31,7 +31,7 @@ class ThresholdsPanel(HtmlElement):
 
     Events::
 
-        edit({op, ...})   one gesture (app/features/slicer_card_host)
+        edit({op, ...})   one gesture (units/slicer_card)
     """
 
     def __init__(self, **kwargs):

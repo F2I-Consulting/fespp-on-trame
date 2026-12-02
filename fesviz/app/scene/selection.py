@@ -21,8 +21,8 @@ keeps:
 - `inputs` — the proxies a pick gave a selection to besides the source (an
   isolate's crop or threshold tip, an extract), cleared with the selection
   (D9);
-- `extracts` — the selection extracts made in the view (app/features/
-  extracts writes them; they go with the view).
+- `extracts` — the selection extracts made in the view (units/extracts
+  writes them; they go with the view).
 
 The methods are the only writers of the first four.
 """

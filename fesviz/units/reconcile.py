@@ -25,10 +25,10 @@ class Reconcile(Unit):
     multi-view. The rest is named:
 
     - `defer(name, fn)`: `fn` one turn later, the views of kind `name` busy until it is done (units/heavy);
-    - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
-    - `is_property_path(path)`: whether a node is a property (app/features/stepped_read);
-    - `panel_tick_read(paths, on_cancel, on_go)`: a panel's tick, read into no 3D view (app/features/stepped_read);
-    - `say(text)`: a word in the session's snackbar (app/features/node_helpers);
+    - `display_title(path, fallback)`: the name a node is shown by (units/node_words);
+    - `is_property_path(path)`: whether a node is a property (units/stepped_read);
+    - `panel_tick_read(paths, on_cancel, on_go)`: a panel's tick, read into no 3D view (units/stepped_read);
+    - `say(text)`: a word in the session's snackbar (units/node_words);
     - `wellbore_of(path)`: the wellbore a node belongs to (units/welllog, made after this unit).
     """
 

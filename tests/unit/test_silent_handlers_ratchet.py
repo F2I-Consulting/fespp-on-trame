@@ -31,7 +31,7 @@ _SPEAKS = re.compile(
 # here allows none
 CEILINGS = {
     "__main__.py": 1,
-    "app/boot.py": 3,
+    "app/boot.py": 1,
     "app/ui/selection_deps.py": 1,
     "app/views/camera.py": 4,
     "app/views/tools_config.py": 1,
@@ -93,6 +93,8 @@ CEILINGS = {
     "units/data_health.py": 2,
     "units/exact_colours.py": 2,
     "units/eye_pass.py": 6,
+    # a view whose frame cannot be pushed is skipped, the next frame comes (the two pushes)
+    "units/frame_push.py": 2,
     "units/globe.py": 5,
     "units/load_reactions.py": 7,
     "units/navigation.py": 6,

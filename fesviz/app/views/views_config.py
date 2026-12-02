@@ -153,7 +153,7 @@ VIEW_KINDS = {
         # ONE panel (the PO, 02/11): a reference followed from an
         # Attributes card or a row opens as a new TAB of it, and the
         # button brings it to the front — the tabs are the branches of the
-        # exploration (app/features/xml_explorer).
+        # exploration (units/xml_explorer).
         "singleton": True,
         "build": _build_xml,
     },

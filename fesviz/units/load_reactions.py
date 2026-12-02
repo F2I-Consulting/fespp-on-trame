@@ -38,7 +38,7 @@ class LoadReactions(Unit):
     - `progressive`: the stepped read's state, whose `stepping` keeps the veil off (a dict of app/boot);
     - `push_slicer_state(view_id)`: the Geometry slicer card's state (units/slicers);
     - `push_threshold_state(view_id, isolate)`: the Property slicer card's chain (units/property_slicer);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
     - `view`: the render view boot makes first, what a load draws in while no view is active (app/boot).
     """
 

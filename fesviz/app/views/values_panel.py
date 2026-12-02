@@ -5,7 +5,7 @@ the number of 3D views: it reads the one last worked in
 (``fespp_last_render_panel_id``), and follows it.
 
 Mount point only: the widget is ``fesviz_attributes``, its figures come from
-units/values and app/features/values_map, named per 3D view.
+units/values and units/values_map, named per 3D view.
 """
 from trame.widgets import html
 from fesviz_attributes.widgets.attributes import AttributesPanel
@@ -34,7 +34,7 @@ class ValuesPanel:
                 clear=(ctrl.selection_clear, f"[{_IN_USE}]"),
                 extract=(ctrl.values_extract, f"[$event, {_IN_USE}]"),
                 read_node=(ctrl.values_read, f"[$event, {_IN_USE}]"),
-                # the Map: a K layer of an IJK grid, coloured (app/features/values_map)
+                # the Map: a K layer of an IJK grid, coloured (units/values_map)
                 layer_map=(f"(ui_node_map_by_view && ui_node_map_by_view[{_IN_USE}]) || {{}}",),
                 load_map=(ctrl.node_values_map, f"[$event, {_IN_USE}]"),
                 map_cell=(ctrl.node_map_cell, f"[$event, {_IN_USE}]"),

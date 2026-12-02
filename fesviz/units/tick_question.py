@@ -37,7 +37,7 @@ class TickQuestion(Unit):
     - `is_object_path(path)`: an object a server read downloads, not a folder (units/stepped_read, made next);
     - `panel_reads`: the paths a panel's tree read, born with a closed eye in the 3D views (a set of app/boot);
     - `prev_selected`: the effective selection the last one left, {"paths": [...]} (a dict of app/boot);
-    - `say(text)`: the session-wide snackbar (app/features/node_helpers);
+    - `say(text)`: the session-wide snackbar (units/node_words);
     - `set_selectors(paths, stepped, veil)`: the selection read, at once or step by step (units/stepped_read).
     """
 

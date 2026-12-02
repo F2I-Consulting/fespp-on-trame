@@ -51,7 +51,7 @@ class TimeRealization(Unit):
     - `drop_player(tool, view_id, why)`: a card's player forgotten in a view (units/slicer_player);
     - `refresh_player(tool, view_id)`: a card's player stepping through its row as it now is (units/slicer_player);
     - `eye_driven_colors`: {view: {selector: eyed property path}}, what the eyes coloured (a dict of app/boot);
-    - `on_eye_changed(view_id, paths)`: the eye pass of a view run again (app/features/eye_pass);
+    - `on_eye_changed(view_id, paths)`: the eye pass of a view run again (units/eye_pass);
     - `push_colormap_state(view_id)`: the Colormap card projected from its table (units/colormap).
     """
 
@@ -310,7 +310,7 @@ class TimeRealization(Unit):
             return
         realization_dispatch.set_active_realization_for_view(self.state, view_id, path, index)
         # Re-run the eye reconcile: it resolves '<name>_real_<idx>' through
-        # _real_idx_for and recolours the rep (+ derived BW) in this view.
+        # real_idx_for and recolours the rep (+ derived BW) in this view.
         self.on_eye_changed(view_id, list(
             getattr(self.state, f"visible_paths__{view_id}", None) or []))
 

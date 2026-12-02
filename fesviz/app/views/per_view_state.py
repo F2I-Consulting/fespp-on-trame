@@ -32,7 +32,7 @@ SUFFIXED_VARS = (
     # what each tool card acts on, by tool key — named in its title bar
     ("ui_tool_target__", dict),
     ("ui_tool_title__", dict),
-    # the active object's own colour and opacity (app/features/object_look)
+    # the active object's own colour and opacity (units/object_look)
     ("ui_object_look__", dict),
     # what each tool card's panel is made with (app/views/view_panel)
     ("ui_card_specs__", None),
@@ -66,7 +66,7 @@ SUFFIXED_VARS = (
     ("ui_zoom_note__", str),
     ("ui_globe__", dict),                  # Globe card: crs / epsg / mode / opacity
     # the view's colours of the velocity model, for the time-depth card's
-    # tracks (app/features/time_depth_pins)
+    # tracks (units/time_depth_pins)
     ("ui_time_depth_colors__", dict),
     ("ui_globe_mode__", lambda: False),    # this view is the Globe
     # the Globe's scene, built one turn after its view: its card says so
@@ -75,11 +75,11 @@ SUFFIXED_VARS = (
     # Per view: one global value would let one view's button drive another.
     ("ui_interaction_mode__", lambda: "3D"),
     # the vertical domain the view draws, "depth" or "time" (the PO, 28/10;
-    # app/features/view_domain)
+    # units/view_domain)
     ("ui_vdomain__", lambda: "depth"),
     ("ui_scale_z__", lambda: 1.0),
     # the objects of the other domain drawn converted with the time-depth
-    # law (the PO, 30/10; app/features/view_domain)
+    # law (the PO, 30/10; units/view_domain)
     ("converted_paths__", list),
     # the ticked objects of the other domain not drawn: no eye on their rows
     ("undrawn_paths__", list),
@@ -112,7 +112,7 @@ SUFFIXED_VARS = (
     # closed view takes them along instead of leaving them for the session
     ("ui_slicers__", None),
     ("ui_thresholds__", None),
-    # the two slicer cards and their players (app/features/geometry_slicer,
+    # the two slicer cards and their players (units/geometry_slicer,
     # property_slicer; 28/10)
     ("ui_geometry_card__", None),
     ("ui_geometry_player__", None),

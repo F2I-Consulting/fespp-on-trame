@@ -128,9 +128,9 @@ class TimeDepthLaw(Unit):
     named, each None by default:
 
     - `data_bounds()`: [x0, x1, y0, y1, z0, z1] of the objects ticked, or None: the zone the files cannot
-      give (app/boot);
-    - `ask(question, on_yes, on_no)`: the shared question box a Pre-fill asks through (app/features/tick_question);
-    - `defer(name, fn, views)`: one turn later behind the bar of `views` (app/features/heavy);
+      give (units/navigation.ticked_bounds);
+    - `ask(question, on_yes, on_no)`: the shared question box a Pre-fill asks through (units/tick_question);
+    - `defer(name, fn, views)`: one turn later behind the bar of `views` (units/heavy);
     - `axes()`: the horizontal axes as the CRS names them, with their unit, "Easting (m)"... (app/boot, engine/geo);
     - `query()`: {index(), fields(uuid), xml(uuids), surface(uuid), store()}, the reader's query channel
       (engine/repo_query);
@@ -656,7 +656,7 @@ class TimeDepthLaw(Unit):
     def _edit_data_model(self, operation, edit):
         """A gesture on a grid of the data read as it is: its velocity's kind
         and where its values stand, set on the property
-        (app/features/property_types), or another of its properties as its
+        (units/property_types), or another of its properties as its
         velocity; anything else refused."""
         velocity = self.held.get("velocity") or {}
         if operation in ("velocity_kind", "velocity_at") and velocity.get("path"):

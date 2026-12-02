@@ -1333,6 +1333,23 @@ def test_a_locator_goes_with_its_grid():
     assert not stats_supports._LOCATORS
 
 
+def test_the_locators_follow_what_is_read_and_new_data_forgets_every_read():
+    """The watcher of `ui_loaded_rep_paths` lets the locators of the grids no
+    longer read go; new data forgets the rows, the charts, the parts' cell
+    maps and the cell geometry of the last file."""
+    stats_supports._LOCATORS.clear()
+    stats_supports._LOCATORS.update({"kept": (0, None), "gone": (0, None)})
+    stats_supports.keep_read_locators(ui_loaded_rep_paths=["kept"], selected_paths=["any other key"])
+    assert list(stats_supports._LOCATORS) == ["kept"]
+    stats_supports.keep_read_locators(ui_loaded_rep_paths=None)
+    assert not stats_supports._LOCATORS
+    stats_supports._CACHE["part"], stats_supports._LOCATORS["grid"] = 1, 2
+    cd.READS["row"], cd.TRACES["chart"], cell_weights._GEOMETRY["grid"] = 3, 4, 5
+    cd.forget_reads()
+    assert not (stats_supports._CACHE or stats_supports._LOCATORS or cd.READS or cd.TRACES
+                or cell_weights._GEOMETRY)
+
+
 def test_a_part_row_is_read_once_until_its_cells_move(monkeypatch):
     tree, p = _tree()
     part = _cells([1.0], xs=[1])

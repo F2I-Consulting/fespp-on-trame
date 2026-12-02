@@ -334,9 +334,10 @@ def _install_patches():
         print(f"[fespp] routes: AppRunner not patched ({exc!r})", flush=True)
 
 
-def resolve_upload_session_id(server) -> None:
+def resolve_upload_session_id(server, **_state) -> None:
     """Fill `state.upload_session_id` once the trame server is bound to
-    its port.
+    its port (an `on_server_ready` handler: the state trame hands it is
+    not read).
 
     In the trame container each session process finds its own port in
     `/opt/trame/proxy-mapping.txt`; the session id on that line builds the

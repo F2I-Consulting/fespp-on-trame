@@ -42,20 +42,20 @@ class ViewWiring(Unit):
     - `apply_cmap_nodes(view_id, kind, nodes)`: the Colormap card's graph, edited in the browser, back on its table (units/colormap);
     - `axes_grid_titles(view_id, pv_view)`: the axes grid titled after the view's CRS (units/navigation);
     - `cursor_mode_off(view_id)`: the title bar's mouse back to the hand (units/title_bar);
-    - `cursor_pos(view_id, sample)`: the readout's line of one sample of the pointer (app/features/cursor);
-    - `defer(name, function, view_ids)`: a heavy work run one turn later, behind the views' wait bar (app/features/heavy);
-    - `detect_crs()`: the projected CRS of the data, or None (app/features/globe);
-    - `push_array_label(view_id)`: the name of what the view colours by (app/features/node_helpers);
-    - `push_card_arrays(view_id, path)`: the arrays the cards list for the active node (app/features/node_helpers);
+    - `cursor_pos(view_id, sample)`: the readout's line of one sample of the pointer (units/cursor);
+    - `defer(name, function, view_ids)`: a heavy work run one turn later, behind the views' wait bar (units/heavy);
+    - `detect_crs()`: the projected CRS of the data, or None (units/globe);
+    - `push_array_label(view_id)`: the name of what the view colours by (units/node_words);
+    - `push_card_arrays(view_id, path)`: the arrays the cards list for the active node (units/node_words);
     - `push_colormap_state(view_id)`: the Colormap card projected from its table (units/colormap);
-    - `push_globe_state(view_id)`: the Globe card's state (app/features/globe);
+    - `push_globe_state(view_id)`: the Globe card's state (units/globe);
     - `push_slicer_state(view_id, isolate)`: the Geometry slicer card's state (units/slicers);
-    - `push_threshold_note(view_id, path=None, rep_path=None)`: what the Property slicer card says (app/features/thresholds);
-    - `push_threshold_state(view_id, isolate)`: the Property slicer card's chain (app/features/thresholds);
-    - `push_volumetrics(view_id)`: the view's Volumetrics card (app/features/volumetrics);
+    - `push_threshold_note(view_id, path=None, rep_path=None)`: what the Property slicer card says (units/property_slicer);
+    - `push_threshold_state(view_id, isolate)`: the Property slicer card's chain (units/property_slicer);
+    - `push_volumetrics(view_id)`: the view's Volumetrics card (units/volumetrics);
     - `pv_view_of(view_id)`: the ParaView view of a view, or None (units/navigation);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
-    - `selection_off(view_id)`: the view's selected cells let go (app/features/selection_state);
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
+    - `selection_off(view_id)`: the view's selected cells let go (units/selection_state);
     - `slicer_grid(view_id)`: (path, selector, scene) of the grid the slicers act on (units/slicers);
     - `threshold_isolate(view_id)`: (isolate, selector, scene) the Property slicer edits (units/slicers).
     """
@@ -116,7 +116,7 @@ class ViewWiring(Unit):
         # view -> the node its Values view read last
         self._values_read = {}
         super().__init__(core)
-        # a view switched to depth or time letters its axes again (app/features/view_domain)
+        # a view switched to depth or time letters its axes again (units/view_domain)
         self.ctx.apply_axes_labels = self.apply_axes_labels
 
     # ---- the node the Values view and the log view follow ------------------------
@@ -219,7 +219,7 @@ class ViewWiring(Unit):
 
     def _keep_scene(self, view_id, scene):
         """`scene` is the view's (`ctx.blockscope_scenes`), drawing the view's
-        vertical domain — depth or time (app/features/view_domain) — before
+        vertical domain — depth or time (units/view_domain) — before
         its first projection."""
         self.ctx.blockscope_scenes[view_id] = scene
         attach = getattr(self.ctx, "attach_view_domain", None)

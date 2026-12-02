@@ -5,7 +5,7 @@ assistant — they used to carry their own copies:
 
 - `real_for(state, tree, view_id, array_path)`: the realization a view
   shows for a multi-realization property — its Time & Realizations choice,
-  else the first available (boot's `_real_idx_for`, the assistant's
+  else the first available (the blocks' `real_idx_for`, the assistant's
   `_realization`);
 - `session_time()`: the session's current time, the TimeKeeper's — what a
   read naming no time step gets (`compare_dispatch`, `derived_props`);

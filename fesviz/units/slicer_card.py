@@ -84,8 +84,8 @@ class SlicerCard(Unit):
     and the app's events. The rest is named:
 
     - `player`: the player of the cards' rows (units/slicer_player);
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
-    - `rep_card_arrays(rep_path)`: [{name, path}] of an object's ticked properties (app/features/node_helpers).
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words);
+    - `rep_card_arrays(rep_path)`: [{name, path}] of an object's ticked properties (units/node_words).
     """
 
     # what the trees' and the 3D view's right-click menus call
@@ -141,7 +141,7 @@ class SlicerCard(Unit):
         }
 
     def _targets(self, tool, view_id):
-        """The objects of the card's list (app/features/node_helpers), after
+        """The objects of the card's list (units/node_words), after
         the entries its tool puts before them."""
         targets = (getattr(self.state, f"ui_tool_targets__{view_id}", None) or {}).get(tool) or []
         unit = self.tools[tool]

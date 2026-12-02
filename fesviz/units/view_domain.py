@@ -75,7 +75,7 @@ DEPTH, TIME = crs_reference.DOMAINS
 
 def no_model_question(count):
     """The box of an object in time shown in a view in depth with no active
-    velocity model: {title, body, ok, third, cancel} (app/features/tick_question)."""
+    velocity model: {title, body, ok, third, cancel} (units/tick_question)."""
     what = "this object in time" if count == 1 else f"these {count} objects in time"
     return {"title": "No active velocity model",
             "body": (f"A view in depth draws {what} converted with the active velocity model, and none is"
@@ -86,7 +86,7 @@ def no_model_question(count):
 
 def in_time_question(count):
     """The box of an object in depth ticked in a view in time: {title, body,
-    ok, cancel} (app/features/tick_question)."""
+    ok, cancel} (units/tick_question)."""
     what = "this object in depth stays" if count == 1 else f"these {count} objects in depth stay"
     return {"title": "View in time",
             "body": (f"A view in time draws nothing in depth: {what} undrawn until the view is in depth."
@@ -96,7 +96,7 @@ def in_time_question(count):
 
 def in_depth_question(count):
     """The box of a row of the Seismic tree ticked in a view in depth: {title,
-    body, ok, cancel} (app/features/tick_question)."""
+    body, ok, cancel} (units/tick_question)."""
     what = "this object stays" if count == 1 else f"these {count} objects stay"
     return {"title": "View in depth",
             "body": (f"Nothing of the Seismic tree is converted to depth: {what} undrawn until the view is in time."
@@ -115,10 +115,10 @@ class ViewDomain(Unit):
     the controller, `ctx`, the tree, the render scheduler, the app's events
     and the multi-view. The rest is named:
 
-    - `detect_crs(domain, codeless=True)`: the CRS of the objects of a domain (app/features/globe);
-    - `publish_lazy_read()`: the tree on screen told what a tick read from a store (app/boot);
-    - `occupancy`: who draws each grid, its `settle(view_id, rep)` deciding again (app/features/session_rows);
-    - `ask(question, on_yes, on_no, on_third)`: the shared question box, None asks nothing (app/features/tick_question).
+    - `detect_crs(domain, codeless=True)`: the CRS of the objects of a domain (units/globe);
+    - `publish_lazy_read()`: the tree on screen told what a tick read from a store (units/assembly);
+    - `occupancy`: who draws each grid, its `settle(view_id, rep)` deciding again (units/session_rows);
+    - `ask(question, on_yes, on_no, on_third)`: the shared question box, None asks nothing (units/tick_question).
     """
 
     controllers = ("view_domain_object", "view_domain")
@@ -126,7 +126,7 @@ class ViewDomain(Unit):
         # an object unticked goes back to its own domain; one ticked is converted in every view
         ("selected_paths", "_ticks_moved"),
         # the server's watchers follow the assembly's revisions, not its XML
-        # (app/boot: the XML is the tree widget's payload) — `lazy_rev` too: an
+        # (units/assembly: the XML is the tree widget's payload) — `lazy_rev` too: an
         # ETP / OSDU object is listed first and read when ticked, and only then
         # does its node carry its CRS (the PO, 28/10: no domain over OSDU)
         ("assembly_rev lazy_rev", "_domains_held"),
@@ -215,7 +215,7 @@ class ViewDomain(Unit):
     def _domains_loaded(self):
         """The domains the loaded data holds, read on the server's tree —
         not on the XML sent to the browser, which an ETP read leaves behind
-        (app/boot._publish_lazy_read sends it again only for what the tree
+        (units/assembly.publish_lazy_read sends it again only for what the tree
         draws). An object listed but not read yet may carry none."""
         out = set()
         for node_id, _children in self.tree.iter_nodes():
@@ -379,7 +379,7 @@ class ViewDomain(Unit):
                 self.occupancy.settle(view_id, rep)
         # its axes lettered after the CRS of its domain: T, its time unit; the
         # model's columns follow the domain (units/time_depth_pins), and the
-        # wells' heads (app/features/eye_pass)
+        # wells' heads (units/eye_pass)
         for hook in ("apply_axes_labels", "time_depth_pins_refresh", "wellheads_follow"):
             self._hook(hook, None, view_id)
         self.scheduler.mark_dirty(view_id)
@@ -421,7 +421,7 @@ class ViewDomain(Unit):
         self._redraw(view_id)
         if view_id not in per_view_state.FRAMED and scene is not None and scene.shown_selectors():
             # the first objects this view draws: framed on them, as a load
-            # frames a view's first data (app/features/eye_pass)
+            # frames a view's first data (units/eye_pass)
             self.controller.nav_reset(view_id)
             per_view_state.FRAMED.add(view_id)
         self.scheduler.flush()
@@ -583,7 +583,7 @@ class ViewDomain(Unit):
         self.ask(no_model_question(count), self._open_model_view, None, partial(self.set_domain, view_id, TIME))
 
     def _open_model_view(self):
-        """The T→D model's view opened (app/features/view_doors)."""
+        """The T→D model's view opened (units/view_doors)."""
         door = getattr(self.controller, "open_time_depth", None)
         if door is not None:
             door()

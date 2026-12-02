@@ -34,9 +34,9 @@ class ViewDoors(Unit):
     the controller, `ctx`, the tree, the active nodes and the multi-view.
     The rest is named:
 
-    - `panel_tick_read(paths, on_cancel, on_go)`: a panel's tick read, born hidden in the 3D views, `on_go` run once the read goes ahead (app/features/stepped_read);
+    - `panel_tick_read(paths, on_cancel, on_go)`: a panel's tick read, born hidden in the 3D views, `on_go` run once the read goes ahead (units/stepped_read);
     - `refresh_welllog()`: the log views' payloads built again (units/welllog);
-    - `xml_open_from_path(path)`: the XML explorer opened on a node (app/features/xml_explorer).
+    - `xml_open_from_path(path)`: the XML explorer opened on a node (units/xml_explorer).
     """
 
     # what the top bar, the new view dialog, the views' tab rows and title
@@ -309,7 +309,7 @@ class ViewDoors(Unit):
 
     def open_time_depth(self):
         """The model's view, along the bottom; the model comes with it in the
-        3D view in use (app/features/time_depth_tree)."""
+        3D view in use (units/time_depth_tree)."""
         multi_view = self.multi_view()
         if multi_view is None:
             return

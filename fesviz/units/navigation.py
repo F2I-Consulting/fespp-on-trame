@@ -9,14 +9,15 @@ the same controllers. A framing travels to its target instead of jumping
 (`_fly`).
 
 The rest of the application reads the views through this unit:
-`pv_view_of`, `nav_blocked`, `nav_note`, `rep_bounds`, `axes_grid_scale`,
-`axes_grid_titles`."""
+`pv_view_of`, `nav_blocked`, `nav_note`, `rep_bounds`, `ticked_bounds`,
+`axes_grid_scale`, `axes_grid_titles`."""
 import asyncio
 import math
 import os
 import time
 
 from fesviz.engine import geo
+from fesviz.engine import node_facts
 from fesviz.engine import view_routing
 from fesviz.engine.state_defaults import z_scale_of
 from fesviz.units.base import Unit
@@ -55,7 +56,7 @@ class Navigation(Unit):
     of the 3D views, the app's events and the multi-view. The rest is named:
 
     - `blocks`: a node's representation and the blocks it is read in (engine/blocks.Blocks, made in app/boot);
-    - `leaf_dataset(flat_index)`: the reader's dataset of one block, or None (app/features/selection_state).
+    - `leaf_dataset(flat_index)`: the reader's dataset of one block, or None (units/selection_state).
     """
 
     # what the card, the title bar, the menus and the assistant call
@@ -357,6 +358,23 @@ class Navigation(Unit):
                 continue
             _widen(bounds, dataset.GetBounds())
             found = True
+        return bounds if found else None
+
+    def ticked_bounds(self):
+        """The bounds of the objects ticked, both domains, or None: the
+        velocity model's own grid left out (the rows of its tree,
+        units/time_depth_tree), its extent being the zone the time-depth
+        law fills on its own (units/time_depth)."""
+        bounds, found = [math.inf, -math.inf] * 3, False
+        model_rows = tuple(self._hook("time_depth_tree_rows", ()))
+        for rep_path in list(self.state.ui_loaded_rep_paths or []):
+            if node_facts.is_under(rep_path, model_rows):
+                continue
+            rep_bounds = self.rep_bounds(rep_path)
+            if not rep_bounds:
+                continue
+            found = True
+            _widen(bounds, rep_bounds)
         return bounds if found else None
 
     def axes_grid_scale(self, pv_view, view_id):

@@ -33,7 +33,7 @@ class ObjectLook(Unit):
     the controller, `ctx`, the tree and the render scheduler. The rest is
     named:
 
-    - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers).
+    - `rep_path_of(path)`: the representation a node belongs to (units/node_words).
 
     The Colormap card, a session and the assistant call it through `ctx`:
     `object_look_publish`, `object_set_color`, `object_set_opacity`,

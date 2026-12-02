@@ -269,7 +269,7 @@ class ModelChoice:
 
     def from_grid_row(self, path):
         """The tree's "Use as velocity model" on a grid or one of its
-        properties (app/views/widgets/data_tree, app/features/panels). On the
+        properties (app/views/widgets/data_tree, units/panels). On the
         row of a model of the session, that model becomes active."""
         owner = getattr(self.ctx, "time_depth_tree_owner", None)
         model_id = owner(str(path or "")) if owner is not None else None

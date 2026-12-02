@@ -3,8 +3,8 @@ model, its laws side by side and their tracks. ONE for the session, anchored alo
 the whole bottom of the layout, whatever the number of 3D views.
 
 Mount point only: the widget is ``fesviz_stratigraphy``'s ``TimeDepthModel``,
-its figures come from app/features/time_depth_law. The colours of its tracks are
-those of the 3D view in use (app/features/time_depth_pins). What the tracks' zoom
+its figures come from units/time_depth. The colours of its tracks are
+those of the 3D view in use (units/time_depth_pins). What the tracks' zoom
 reads goes in the tab row, as a 3D view's strip does (app/views/render_panel).
 """
 from trame.widgets import html
