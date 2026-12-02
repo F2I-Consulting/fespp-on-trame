@@ -145,6 +145,8 @@ class MultiView(FpDock):
         self._camera_watch = {}
         # their wheel bursts drawn as drags (camera.install_wheel_drag), kept alive here
         self._wheel_drag = {}
+        # their colour bars kept their size on screen through drags (frames.keep_bars_sized), kept alive here
+        self._bar_frames = {}
         # (view a, view b) -> the name of ParaView's own camera link between
         # them (`_apply_camera_links`)
         self._camera_links = {}
@@ -556,6 +558,9 @@ class MultiView(FpDock):
             (self._pv_bare if bare else self._pv_internal)[panel_id] = pv_view
             backend = _say_render_backend(pv_view)
             _tune_lod(pv_view, backend)
+            bars = frames.keep_bars_sized(pv_view)
+            if bars is not None:
+                self._bar_frames[panel_id] = bars
             # a burst of wheel notches drawn as a drag, the decimated copy included: where there is a
             # threshold to pass (a graphics card never decimates, and its wheel frames are full size)
             if backend == "software" or os.environ.get("FESPP_LOD_MB", "").strip():
@@ -680,6 +685,7 @@ class MultiView(FpDock):
         self.fill.panel_closed(panel_id)
         self._wheel_walls.pop(panel_id, None)
         self._camera_watch.pop(panel_id, None)
+        self._bar_frames.pop(panel_id, None)
         if self._wheel_drag.pop(panel_id, None) is not None:
             forget_wheel_drag(panel_id)
         if self.server.state.fespp_last_render_panel_id == panel_id:

@@ -108,6 +108,36 @@ def drag_ratio(view):
                   f" size in pixels shows larger while dragging", file=sys.stderr, flush=True)
     return 1.0
 
+
+def keep_bars_sized(view):
+    """The colour bars of `view` (a view proxy) kept their size on screen in
+    the frames of a drag (engine/bar_frame): before each frame, when the view
+    is about to draw at another size, their pixel sizes follow the frame's
+    share of the resolution, and come back on release. Returns what the
+    caller keeps alive (VTK holds no reference to a Python callable), None
+    when the view's size cannot be followed."""
+    from fespp_on_trame.engine.bar_frame import BarFrames
+    keeper = BarFrames()
+
+    def bars():
+        # every bar, a hidden one too: one hidden during a drag still gets its sizes back
+        return {r.GetGlobalIDAsString(): r for r in view.Representations
+                if r.GetXMLName() == "ScalarBarWidgetRepresentation"}
+
+    def sized(*_):
+        try:
+            keeper.frame(bars(), drag_ratio(view))
+        except Exception as exc:
+            print(f"[fespp] colour bars not sized for the frame ({exc!r})", file=sys.stderr, flush=True)
+
+    try:
+        prop = view.GetProperty("ViewSize").SMProperty
+        return keeper, sized, prop, prop.AddObserver("ModifiedEvent", sized)
+    except Exception as exc:
+        print(f"[fespp] colour bars not followed through drags ({exc!r})", file=sys.stderr, flush=True)
+        return None
+
+
 def in_drag(view):
     """Whether `view` (a view proxy) draws a frame of a camera drag. trame's
     mouse handler raises the view's UseInteractiveRenderingForScreenshots
