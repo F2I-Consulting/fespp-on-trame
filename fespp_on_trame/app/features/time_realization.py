@@ -75,16 +75,30 @@ def register(core, *, _eye_driven_colors, _push_colormap_state,
         print(f"[fespp] time steps of {title!r}: {steps}", flush=True)
         return steps
 
+    def _followed(vid):
+        """The properties the card follows in `vid`: the active one, the row
+        lit in its tree, whether its eye is open or not; the ones the view
+        colours by when the active node is no property (a grid, a well)."""
+        from fespp_on_trame.engine import node_facts
+        active = core.activation.path(vid)
+        if active and (active.startswith("derived://")
+                       or node_facts.is_property_kind(tree.find_type(tree.find_node_id(active)) or "")):
+            return [active]
+        return list(dict.fromkeys(p for p in (_eye_driven_colors.get(vid) or {}).values() if p))
+
+    @lifecycle.on("active_moved")
+    def _active_moved(vid):
+        """Another row lit: the card reads the property it now follows."""
+        _push_timereal_state(vid)
+
     def _steps(vid):
         """The positions in the session's time steps at which what `vid`
-        colours by changes: the steps of the time series it colours by."""
+        follows changes (`_followed`): the steps of those time series."""
         from fespp_on_trame.engine import element_type
         from fespp_on_trame.engine import realization_dispatch as _rd
         from fespp_on_trame.engine import time_realization as _tr
         series = []
-        for p in dict.fromkeys((_eye_driven_colors.get(vid) or {}).values()):
-            if not p:
-                continue
+        for p in _followed(vid):
             if p.startswith("derived://"):
                 from fespp_on_trame.engine import derived_props
                 if derived_props.get_store().axis_caps(tree, p).get("is_ts"):
@@ -99,10 +113,10 @@ def register(core, *, _eye_driven_colors, _push_colormap_state,
 
     def _mr_specs(vid):
         """[{array_path, title, available_indices, current_idx}] of the
-        multi-realization properties the view colours by."""
+        multi-realization properties the card follows (`_followed`)."""
         from fespp_on_trame.engine import realization_dispatch as _rd
         specs, seen = [], set()
-        for _sel, p in (_eye_driven_colors.get(vid) or {}).items():
+        for p in _followed(vid):
             if (not p or p in seen
                     or not _rd.is_multirealization_property(tree, p)):
                 continue
@@ -237,5 +251,5 @@ def register(core, *, _eye_driven_colors, _push_colormap_state,
     # ------------------------------------------------------------------
     return {"push": _push_timereal_state, "apply_time": _apply_view_time,
             "time_index": lambda vid: int(_view_time_idx.get(vid, 0) or 0),
-            "time_values": _time_values, "steps": _steps, "specs": _mr_specs,
+            "time_values": _time_values, "steps": _steps, "specs": _mr_specs, "followed": _followed,
             "set_realization": set_realization, "after_push": _after_push}

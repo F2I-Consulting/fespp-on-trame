@@ -116,9 +116,9 @@ def register(core, *, timereal, _eye_driven_colors):
 
     def _vectors(vid):
         """[(array_path, title, components)] of the vector properties the
-        view colours by."""
+        card follows (time_realization's `followed`)."""
         out, seen = [], set()
-        for _sel, p in (_eye_driven_colors.get(vid) or {}).items():
+        for p in timereal["followed"](vid):
             if not p or p in seen:
                 continue
             seen.add(p)

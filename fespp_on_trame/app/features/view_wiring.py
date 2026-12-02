@@ -509,6 +509,7 @@ def register(core, *, _apply_cmap_nodes, _axes_grid_titles, _cursor_mode_off,
             # by the XML button, the tree's and the render's right-click —
             # the manager, 15/10, found a third copy in this card confusing)
             _push_active_array_label(vid)
+            core.lifecycle.emit("active_moved", vid=vid)
             try:
                 _push_colormap_state(vid)
             except Exception as exc:

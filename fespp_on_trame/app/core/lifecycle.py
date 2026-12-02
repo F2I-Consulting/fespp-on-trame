@@ -19,10 +19,12 @@ Events and their keyword arguments:
   trees that list them follow;
 - ``view_cuts(vid)`` — what a 3D view draws of its grids may have moved (a
   slicer, a threshold, a mask, an eye), a burst of them while a slider is
-  dragged: what reads it weighs whether it did.
+  dragged: what reads it weighs whether it did;
+- ``active_moved(vid)`` — the active node of a 3D view moved (a row of its
+  tree clicked): the cards that follow it read it again.
 """
 
-EVENTS = ("view_closed", "new_data", "session_rows", "view_cuts")
+EVENTS = ("view_closed", "new_data", "session_rows", "view_cuts", "active_moved")
 
 
 class Lifecycle:

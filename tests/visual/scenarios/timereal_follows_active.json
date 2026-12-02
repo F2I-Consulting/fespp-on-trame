@@ -1,0 +1,12 @@
+{
+  "steps": [
+    {"op": "load", "path": "/tmp/testdata/dynamicDiscreteProp.epc", "settle": 15},
+    {"op": "check", "title": "Pressure (PRESSURE)", "settle": 15},
+    {"op": "check", "title": "PVT region (PVTNUM)", "settle": 10},
+    {"op": "dump", "vars": ["visible_paths__view_1", "ui_active_array_by_view"]},
+    {"op": "activate", "title": "Pressure (PRESSURE)", "settle": 3},
+    {"op": "timereal_player_expect", "time_steps": 21, "settle": 1},
+    {"op": "activate", "title": "PVT region (PVTNUM)", "settle": 3},
+    {"op": "timereal_player_expect", "time_steps": 1, "settle": 1}
+  ]
+}
