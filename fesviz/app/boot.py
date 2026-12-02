@@ -695,7 +695,7 @@ def boot_engine(server, *, fespp_plugin_path):
     _derived_array_name, _derived_forget, _derived_gc, _derived_resolved, _derived_values, _live_render_vids = _feature_formulas.register(
         core,
         _blocks_for_rep=_blocks_for_rep,
-        _nav_note=lambda *a, **k: _nav_note(*a, **k))
+        _nav_note=lambda *a, **k: navigation.nav_note(*a, **k))
 
     # the session's own objects: selection extracts, derived rows (app/features/session_rows)
     from fesviz.app.features import session_rows as _feature_session_rows
@@ -705,7 +705,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _derived_values=_derived_values,
         _live_render_vids=_live_render_vids,
         _path_for_flat_index=_path_for_flat_index,
-        _pv_view_of=lambda *a, **k: _pv_view_of(*a, **k),
+        _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
         _rep_path_of=_rep_path_of)
 
     # the selection extracts and their session rows (app/features/extracts)
@@ -721,11 +721,11 @@ def boot_engine(server, *, fespp_plugin_path):
         _extract_seq=_extract_seq,
         _globe_scene=lambda *a, **k: _globe_scene(*a, **k),
         _live_render_vids=_live_render_vids,
-        _nav_note=lambda *a, **k: _nav_note(*a, **k),
+        _nav_note=lambda *a, **k: navigation.nav_note(*a, **k),
         _pdc_flats=_pdc_flats,
         _publish_session_rows=_publish_session_rows,
         _push_active_array_label=_push_active_array_label,
-        _pv_view_of=lambda *a, **k: _pv_view_of(*a, **k),
+        _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
         _refresh_calculator=lambda *a, **k: _refresh_calculator(*a, **k),
         _refresh_values=_refresh_values,
         _rep_path_of=_rep_path_of,
@@ -903,7 +903,7 @@ def boot_engine(server, *, fespp_plugin_path):
     _volumetrics_rep, _wired_vids = _feature_view_wiring.register(
         core,
         _apply_cmap_nodes=lambda *a, **k: _apply_cmap_nodes(*a, **k),
-        _axes_grid_titles=lambda *a, **k: _axes_grid_titles(*a, **k),
+        _axes_grid_titles=lambda *a, **k: navigation.axes_grid_titles(*a, **k),
         _cursor_mode_off=lambda *a, **k: _cursor_mode_off(*a, **k),
         _cursor_pos=_cursor_pos,
         _defer=_defer,
@@ -1007,12 +1007,12 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import thresholds as _feature_thresholds
     _push_threshold_note, _push_threshold_state, _say_took = _feature_thresholds.register(
         core,
-        _axes_grid_scale=lambda *a, **k: _axes_grid_scale(*a, **k),
+        _axes_grid_scale=lambda *a, **k: navigation.axes_grid_scale(*a, **k),
         _display_title=_display_title,
         _ensure_isolate=_ensure_isolate,
-        _nav_blocked=lambda *a, **k: _nav_blocked(*a, **k),
+        _nav_blocked=lambda *a, **k: navigation.nav_blocked(*a, **k),
         _push_grid_targets=_push_grid_targets,
-        _pv_view_of=lambda *a, **k: _pv_view_of(*a, **k),
+        _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
         _rep_path_of=_rep_path_of,
         _settle_isolate=_settle_isolate,
         _threshold_isolate=_threshold_isolate,
@@ -1025,8 +1025,8 @@ def boot_engine(server, *, fespp_plugin_path):
                                       _ensure_isolate=_ensure_isolate,
                                       _push_slicer_state=_push_slicer_state,
                                       # an object's bounds before any isolate
-                                      # (app/features/navigation, wired below)
-                                      _rep_bounds=lambda *a, **k: _rep_bounds(*a, **k),
+                                      # (units/navigation, made below)
+                                      _rep_bounds=lambda *a, **k: navigation.rep_bounds(*a, **k),
                                       _settle_isolate=_settle_isolate,
                                       _slicer_grid=_slicer_grid)
     from fesviz.app.features import property_slicer as _feature_property_slicer
@@ -1114,7 +1114,7 @@ def boot_engine(server, *, fespp_plugin_path):
         core,
         _display_title=_display_title,
         _globe_scene=_globe_scene,
-        _pv_view_of=lambda *a, **k: _pv_view_of(*a, **k),
+        _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
         _set_tool_target=_set_tool_target,
         _volumetrics_rep=_volumetrics_rep)
 
@@ -1127,7 +1127,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _clear_selection_of=_clear_selection_of,
         _defer=_defer,
         _heavy=_heavy,
-        _nav_note=lambda *a, **k: _nav_note(*a, **k),
+        _nav_note=lambda *a, **k: navigation.nav_note(*a, **k),
         _own_selection=_own_selection,
         _path_for_flat_index=_path_for_flat_index,
         _publish_sel_counts=_publish_sel_counts,
@@ -1156,14 +1156,14 @@ def boot_engine(server, *, fespp_plugin_path):
     def _loaded_bounds():
         """The bounds of the objects ticked, both domains, or None (the
         cube's automatic zone) — the velocity model's own grid left out, its
-        extent being the zone's; `_rep_bounds` is navigation's, made below."""
+        extent being the zone's; `navigation` (units/navigation) is made below."""
         import math
         b, got = [math.inf, -math.inf] * 3, False
         model_rows = tuple(ctx.time_depth_tree_rows()) if getattr(ctx, "time_depth_tree_rows", None) else ()
         for rep in list(state.ui_loaded_rep_paths or []):
             if node_facts.is_under(rep, model_rows):
                 continue
-            rb = _rep_bounds(rep)
+            rb = navigation.rep_bounds(rep)
             if not rb:
                 continue
             got = True
@@ -1197,28 +1197,40 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import data_facts as _feature_data_facts
     _feature_data_facts.register(core)
 
-    # 3D navigation (app/features/navigation)
-    from fesviz.app.features import navigation as _feature_navigation
-    _axes_grid_scale, _axes_grid_titles, _nav_blocked, _nav_note, _pv_view_of, _rep_bounds = _feature_navigation.register(
+    # 3D navigation: the Navigation card and the camera moves (units/navigation)
+    from fesviz.units.navigation import Navigation
+    navigation = Navigation(
         core,
-        _blocks_for_rep=_blocks_for_rep,
+        blocks=blocks,
+        leaf_dataset=_leaf_dataset)
+
+    # Right-click menu on the 3D view: the SAME actions as the tree's (app/features/view_context_menu)
+    from fesviz.app.features import view_context_menu as _feature_view_context_menu
+    _feature_view_context_menu.register(
+        core,
         _cmap_array_path=_cmap_array_path,
-        _derived_fanout=_derived_fanout,
         _display_title=_display_title,
         _globe_scene=_globe_scene,
         _hl_state=_hl_state,
         _ids_to_source=_ids_to_source,
         _is_property_path=_is_property_path,
-        _leaf_dataset=_leaf_dataset,
+        _nav_note=navigation.nav_note,
         _nothing_under=_nothing_under,
         _path_for_flat_index=_path_for_flat_index,
         _pick_region=_pick_region,
-        _refresh_calculator=_refresh_calculator,
+        _pv_view_of=navigation.pv_view_of,
         _rep_path_of=_rep_path_of,
         _row_of_rep=_row_of_rep,
         _selection_ids=_selection_ids,
         _surface_fallback=_surface_fallback,
         _xml_open_from_path=_xml_open_from_path)
+
+    # the calculator panel's controls (app/features/calculator_panel)
+    from fesviz.app.features import calculator_panel as _feature_calculator_panel
+    _feature_calculator_panel.register(
+        core,
+        _derived_fanout=_derived_fanout,
+        _refresh_calculator=_refresh_calculator)
 
     # the Statistics view (engine/compare_dispatch) (app/features/compare)
     from fesviz.app.features import compare as _feature_compare

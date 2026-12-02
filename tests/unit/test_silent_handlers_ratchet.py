@@ -42,7 +42,6 @@ CEILINGS = {
     "app/features/eye_pass.py": 6,
     "app/features/globe.py": 8,
     "app/features/load_reactions.py": 7,
-    "app/features/navigation.py": 8,
     "app/features/node_helpers.py": 2,
     "app/features/osdu_explorer.py": 1,
     "app/features/picking.py": 3,
@@ -106,6 +105,7 @@ CEILINGS = {
     "engine/welllog_dispatch.py": 10,
     "engine/wire/render_scheduler.py": 1,
     "engine/wire/state_batcher.py": 1,
+    "units/navigation.py": 6,
 }
 
 

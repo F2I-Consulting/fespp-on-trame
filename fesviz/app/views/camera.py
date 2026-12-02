@@ -554,7 +554,7 @@ ACTIVITY = CameraActivity()
 
 class CameraFlights:
     """The views whose camera travels to a target ("Centre / Zoom the 3D
-    view on", app/features/navigation): their frames are a move's, as a
+    view on", units/navigation): their frames are a move's, as a
     drag's are, and what a view lays again for a camera at rest (the log
     graphs facing the screen) waits for the landing frame."""
 
