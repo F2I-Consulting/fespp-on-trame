@@ -204,7 +204,6 @@ def boot_engine(server, *, fespp_plugin_path):
         # at load time by _publish_globe_availability; True until proven
         # otherwise, so an empty session does not hide it.
         "ui_has_data": False,   # something imported (EPC or ETP dataspace)
-        "ui_welllog_wells": [],  # wellbores sent to the correlation panel
         "ui_globe_ok": True,
         "ui_globe_why": "",
         "selected_paths": [],  # session-global (the loaded set, shared by views)
@@ -940,7 +939,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _real_idx_for=_real_idx_for,
         _refresh_compare=lambda *a, **k: _refresh_compare(*a, **k),
         _refresh_crossplot=lambda *a, **k: _refresh_crossplot(*a, **k),
-        _refresh_welllog=lambda *a, **k: _refresh_welllog(*a, **k),
+        _refresh_welllog=lambda *a, **k: welllog.refresh_welllog(*a, **k),
         _rep_path_of=_rep_path_of,
         _selection_off=_selection_off,
         _set_tool_target=_set_tool_target)
@@ -1058,7 +1057,7 @@ def boot_engine(server, *, fespp_plugin_path):
     _feature_view_doors.register(
         core,
         _panel_tick_read=_panel_tick_read,
-        _refresh_welllog=lambda *a, **k: _refresh_welllog(*a, **k),
+        _refresh_welllog=lambda *a, **k: welllog.refresh_welllog(*a, **k),
         _xml_open_from_path=_xml_open_from_path)
 
     # well ↔ model reconciliation by kind (engine/reconcile_dispatch) (app/features/reconcile)
@@ -1066,7 +1065,7 @@ def boot_engine(server, *, fespp_plugin_path):
     _reconcile_inputs, _refresh_reconcile = _feature_reconcile.register(
         core,
         _defer=_defer,
-        _wellbore_of=lambda *a, **k: _wellbore_of(*a, **k))
+        _wellbore_of=lambda *a, **k: welllog.wellbore_of(*a, **k))
 
     # the Log ↔ Grid panel's OWN tree (app/features/reconcile_tree)
     from fesviz.app.features import reconcile_tree as _feature_reconcile_tree
@@ -1078,7 +1077,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _reconcile_inputs=_reconcile_inputs,
         _refresh_reconcile=_refresh_reconcile,
         _say=_say,
-        _wellbore_of=lambda *a, **k: _wellbore_of(*a, **k))
+        _wellbore_of=lambda *a, **k: welllog.wellbore_of(*a, **k))
 
     # data health (engine/health_dispatch) (app/features/data_health)
     from fesviz.app.features import data_health as _feature_data_health
@@ -1096,18 +1095,18 @@ def boot_engine(server, *, fespp_plugin_path):
         _push_card_arrays=_push_card_arrays,
         _refresh_values=_refresh_values)
 
-    # the well log view (app/features/welllog)
-    from fesviz.app.features import welllog as _feature_welllog
-    _refresh_welllog, _wellbore_of = _feature_welllog.register(
+    # the well log view (units/welllog)
+    from fesviz.units.welllog import WellLog
+    welllog = WellLog(
         core,
-        _defer=_defer,
-        _display_title=_display_title,
-        _panel_tick_read=_panel_tick_read,
-        _say=_say)
+        defer=_defer,
+        display_title=_display_title,
+        panel_tick_read=_panel_tick_read,
+        say=_say)
 
     # its "From grid" curves (app/features/log_sample)
     from fesviz.app.features import log_sample as _feature_log_sample
-    _feature_log_sample.register(core, _refresh_welllog=_refresh_welllog)
+    _feature_log_sample.register(core, _refresh_welllog=welllog.refresh_welllog)
 
     # volumetrics with fluid contacts (engine/volumetrics_dispatch) (app/features/volumetrics)
     from fesviz.app.features import volumetrics as _feature_volumetrics

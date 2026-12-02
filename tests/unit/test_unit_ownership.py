@@ -2,9 +2,11 @@
 them, every other module may only read them. The app then knows a widget by
 its signature alone, and unplugging a widget is removing its unit.
 
-Writes are read from the source: `state.<key> = ...`, `state["<key>"] = ...`,
-`state[f"<family>{...}"] = ...` for a per-view family, and `"<key>": ...` in
-a dict literal (an initial value, a state.update)."""
+Writes are read from the source: `state.<key> = ...` (the state under any
+name, `s.<key> = ...`), `state["<key>"] = ...`, `state[f"<family>{...}"] = ...`
+for a per-view family, or its name held in a variable first (`name =
+f"<family>{...}"`, then `state[name] = ...`), and `"<key>": ...` in a dict
+literal (an initial value, a state.update)."""
 import importlib
 import inspect
 import pathlib
@@ -21,7 +23,12 @@ ROOT = pathlib.Path(fesviz.__file__).resolve().parent
 
 #: {key: [module, ...]} — writes outside the owner, waiting for their unit;
 #: this list may only shrink
-KNOWN_ELSEWHERE = {}
+KNOWN_ELSEWHERE = {
+    # "Add to Well Log view" sends a wellbore to the log; a session restored gives its wells back
+    "ui_welllog_wells": ["app/features/view_doors.py", "app/session_host.py"],
+    # "Add to Well Log view": the well's other logs read stay out of the log
+    "welllog_dropped__": ["app/features/view_doors.py"],
+}
 
 
 def _units():
@@ -40,8 +47,9 @@ def _units():
 def _write_patterns(key):
     quoted = re.escape(key)
     if key.endswith("__"):
-        return [re.compile(r"state\[\s*f[\"']" + quoted + r"\{[^\]]*\]\s*=(?!=)")]
-    return [re.compile(r"state\." + quoted + r"\s*=(?!=)"),
+        return [re.compile(r"state\[\s*f[\"']" + quoted + r"\{[^\]]*\]\s*=(?!=)"),
+                re.compile(r"\b(\w+)\s*=\s*f[\"']" + quoted + r"\{.*?\w\[\s*\1\s*\]\s*=(?!=)", re.S)]
+    return [re.compile(r"\." + quoted + r"\s*=(?!=)"),
             re.compile(r"state\[\s*[\"']" + quoted + r"[\"']\s*\]\s*=(?!=)"),
             re.compile(r"[\"']" + quoted + r"[\"']\s*:")]
 

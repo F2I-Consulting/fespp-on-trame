@@ -1460,7 +1460,7 @@ def test_a_document_does_not_read_again_what_the_session_let_go(app):
 # ---- what a feature takes, what closing writes ------------------------------------
 
 @pytest.mark.parametrize("module", ["compare", "compare_tree", "compare_parts", "volumetrics", "node_helpers",
-                                    "welllog", "log_sample", "ticked_cards"])
+                                    "log_sample", "ticked_cards"])
 def test_a_feature_takes_no_name_it_does_not_read(module):
     feature = ast.parse(_package_file("app", "features", f"{module}.py"))
     register = next(n for n in feature.body if isinstance(n, ast.FunctionDef) and n.name == "register")
