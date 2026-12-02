@@ -21,14 +21,12 @@
    "op": "expect",
    "var": "ui_tick_confirm",
    "key": "title",
-   "equals": "No active velocity model"
+   "equals": null
   },
   {
    "op": "call",
-   "method": "tick_confirm_answer",
-   "args": [
-    true
-   ],
+   "method": "open_time_depth",
+   "args": [],
    "settle": 10
   },
   {

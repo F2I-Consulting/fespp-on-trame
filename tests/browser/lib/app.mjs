@@ -134,10 +134,19 @@ export function state(page, key) {
 }
 
 /* The id of the 3D view the layout opens with. */
+/* The id of the 3D view on screen: the one whose "3D view N" tab is
+   selected (another view an earlier scenario left open, a T->D model's or a
+   second one, must not be taken for it); else the first view with a toolbar. */
 export async function viewId(page) {
   return page.evaluate(() => {
     const s = window.trame.state;
     const all = s.state || s;
+    const shown = [...document.querySelectorAll('.dv-tab')]
+      .filter((tab) => !tab.closest('.fp-cards') && tab.getAttribute('aria-selected') === 'true')
+      .map((tab) => (tab.innerText || '').trim())
+      .filter((title) => /^3D view \d+$/.test(title));
+    const panel = (all.fespp_render_panels || []).find((p) => shown.includes(p.title));
+    if (panel) return panel.id;
     const k = Object.keys(all).find((x) => /^view_tools_/.test(x));
     return k ? k.replace('view_tools_', '') : null;
   });
@@ -546,6 +555,8 @@ export async function clickTopBar(page, title, answer = 'Empty view') {
 export async function readSeries(app, row, vid, title) {
   const { page, note } = app;
   const read = async () => ((await state(page, 'ui_loaded_array_paths')) || []).some((p) => p.endsWith(title));
+  // a series in depth ticked in a view left in time asks to switch the view
+  await depthView(page);
   if (!(await read())) {
     note('tick ' + title);
     await row.locator(M.treeCheck).dispatchEvent('click');
@@ -560,7 +571,8 @@ export async function readSeries(app, row, vid, title) {
 export async function followSeries(app, row, vid, title) {
   await readSeries(app, row, vid, title);
   const { page } = app;
-  await row.locator(M.treeTitle).click();
+  // the event the hand's click sends, the tree card not necessarily in front
+  await row.locator(M.treeTitle).dispatchEvent('click');
   await expect.poll(() => state(page, 'active_path__' + vid), { message: 'the series row is the active row' })
     .toBe(await row.getAttribute('data-path'));
 }
