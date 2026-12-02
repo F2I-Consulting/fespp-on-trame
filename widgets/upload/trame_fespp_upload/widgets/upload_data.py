@@ -166,6 +166,10 @@ class UploadData(HtmlElement):
     else to do on an empty session, and every panel button is disabled
     until something is in.
 
+    `samples` (`ui_samples`) and `sample_fetch` (`ui_sample_fetch`) list the
+    public samples and the one coming; `open_sample(id)` asks for one
+    (engine/io/sample_open).
+
     `osdu_explorer` (the `osdu_explorer` state) and the `osdu_scan` /
     `osdu_find` / `osdu_search` / `osdu_kinds` events are handed verbatim to `upload-osdu`:
     the dataspace explorer, see UploadOsdu. The dialog widens while the
@@ -186,10 +190,13 @@ class UploadData(HtmlElement):
             "etp_dataspaces",
             "etp_status",
             "osdu_explorer",
+            "samples",
+            "sample_fetch",
         ]
         self._event_names += [
             "uploaded",
             "error",
+            ("open_sample", "open-sample"),
             "etp_connect",
             "etp_select",
             "etp_disconnect",

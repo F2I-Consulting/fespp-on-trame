@@ -141,6 +141,57 @@ async def _receive(reader, received, loaded_names, skipped, h5_files, epc_paths)
             epc_paths.append(str(filepath))
 
 
+async def read_files(server, epc_paths, h5_files, skipped):
+    """The EPCs written to the temp dir handed to the reader one after the
+    other, each recorded in the session's files; then what the import did
+    NOT do said (`_say`). Shared by an upload and a sample fetched from where
+    it is published (engine/io/sample_open)."""
+    state = server.state
+    controller = server.controller
+    loaded_names = _loaded_names(server)
+    nothing_new = []    # read, but every object it holds was there already
+    read_notes = []     # what the reader skipped in a file it did read
+    # The C++ EPC parse blocks the event loop for seconds on a large
+    # file: raise the loading veil with the file's name and yield
+    # once, so the flush reaches the client BEFORE the blocking call.
+    # Without the sleep(0) the veil would only ship after it.
+    try:
+        for path in epc_paths:
+            name = Path(path).name
+            state.view_loading_message = f"Reading {name}…"
+            state.ui_loading = True
+            state.flush()
+            await asyncio.sleep(0)
+            before = _assembly_node_count(state)
+            loaded_names.add(name)
+            report = controller.load_epc_file(path) or {}
+            added = max(0, _assembly_node_count(state) - before)
+            try:
+                size_mb = Path(path).stat().st_size / 1e6
+            except OSError:
+                size_mb = 0.0
+            record_file(state, name, size_mb, added,
+                         report.get("failure"))
+            if report.get("failure"):
+                continue
+            read_notes.append(report.get("note") or "")
+            if added == 0:
+                nothing_new.append(name)
+    finally:
+        state.ui_loading = False
+    # An .h5 arriving AFTER its .epc (read by an earlier import):
+    # fesapi opens it lazily from the same directory, so the next
+    # tick of a property reads it.
+    this_batch = {Path(p).name for p in epc_paths}
+    epc_beside = [
+        (h5, Path(h5).stem + ".epc") for h5 in h5_files
+        if Path(h5).stem + ".epc" in loaded_names - this_batch]
+    _say(state, skipped, nothing_new,
+         h5_only=bool(h5_files) and not epc_paths and not skipped,
+         epc_beside=epc_beside, read_notes=read_notes)
+    state.flush()
+
+
 def register_upload_route(server) -> bool:
     """Serve POST /upload and /paraview/upload for this trame server.
 
@@ -151,15 +202,12 @@ def register_upload_route(server) -> bool:
 
     async def handle_upload(request: aiohttp_web.Request) -> aiohttp_web.Response:
         state = server.state
-        controller = server.controller
         # Reset so a repeated failed import fires the snackbar again
         # (trame drops a write of the value a key already holds).
         state.load_error = ""
         epc_paths = []
         skipped = []        # already handed to the reader: not read again
-        nothing_new = []    # read, but every object it holds was there already
         h5_files = []       # side-files received: nothing to read on their own
-        read_notes = []     # what the reader skipped in a file it did read
         loaded_names = _loaded_names(server)
         # what this request has put on disk: removed if it does not arrive
         # whole, so a file cut off is never read nor kept as "already there"
@@ -177,45 +225,7 @@ def register_upload_route(server) -> bool:
                     except OSError as exc:
                         print(f"[Upload] {path.name} not removed: {exc}", flush=True)
                 raise
-            # The C++ EPC parse blocks the event loop for seconds on a large
-            # file: raise the loading veil with the file's name and yield
-            # once, so the flush reaches the client BEFORE the blocking call.
-            # Without the sleep(0) the veil would only ship after it.
-            try:
-                for path in epc_paths:
-                    name = Path(path).name
-                    state.view_loading_message = f"Reading {name}…"
-                    state.ui_loading = True
-                    state.flush()
-                    await asyncio.sleep(0)
-                    before = _assembly_node_count(state)
-                    loaded_names.add(name)
-                    report = controller.load_epc_file(path) or {}
-                    added = max(0, _assembly_node_count(state) - before)
-                    try:
-                        size_mb = Path(path).stat().st_size / 1e6
-                    except OSError:
-                        size_mb = 0.0
-                    record_file(state, name, size_mb, added,
-                                 report.get("failure"))
-                    if report.get("failure"):
-                        continue
-                    read_notes.append(report.get("note") or "")
-                    if added == 0:
-                        nothing_new.append(name)
-            finally:
-                state.ui_loading = False
-            # An .h5 arriving AFTER its .epc (read by an earlier import):
-            # fesapi opens it lazily from the same directory, so the next
-            # tick of a property reads it.
-            this_batch = {Path(p).name for p in epc_paths}
-            epc_beside = [
-                (h5, Path(h5).stem + ".epc") for h5 in h5_files
-                if Path(h5).stem + ".epc" in loaded_names - this_batch]
-            _say(state, skipped, nothing_new,
-                 h5_only=bool(h5_files) and not epc_paths and not skipped,
-                 epc_beside=epc_beside, read_notes=read_notes)
-            state.flush()
+            await read_files(server, epc_paths, h5_files, skipped)
             # Return basenames only — never leak absolute server temp paths.
             return aiohttp_web.json_response(
                 {"status": "ok", "epc_paths": [Path(p).name for p in epc_paths],

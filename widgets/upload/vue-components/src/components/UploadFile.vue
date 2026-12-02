@@ -37,6 +37,32 @@
       </div>
     </div>
 
+    <!-- The public samples, fetched from where they are published and read
+         as a drop is: one at a time, a sample already read says so. Not in
+         the one-line strip the OSDU explorer leaves this half. -->
+    <div class="uf-samples" v-if="!compact && samples.length">
+      <div class="uf-prior-h">Public samples</div>
+      <div class="uf-samples-list">
+        <div v-for="s in samples" :key="s.id" class="uf-sample">
+          <div class="uf-line">
+            <span class="uf-name" :title="s.title">{{ s.title }}</span>
+            <span class="uf-size">{{ s.size_mb }} MB{{ s.licence ? " · " + s.licence : "" }}</span>
+            <a class="uf-src" :href="s.source" target="_blank" rel="noopener"
+               :title="'Where ' + s.title + ' is published'">source</a>
+            <span v-if="readNames.has(s.epc)" class="uf-state uf-state-done"
+                  title="Already read in this session">read</span>
+            <fp-btn v-else class="uf-open" tiny label="Open" :disabled="!!sampleFetch.id"
+                    :title="sampleFetch.id ? 'Another sample is coming: one at a time'
+                                           : 'Fetch it from where it is published and read it'"
+                    @click="pendingSample = s.epc; $emit('open-sample', s.id)" />
+          </div>
+          <fp-progress v-if="sampleFetch.id === s.id" class="uf-progress"
+                       :label="'Fetching ' + sampleFetch.file"
+                       :value="sampleFetch.total ? (100 * sampleFetch.done) / sampleFetch.total : null" />
+        </div>
+      </div>
+    </div>
+
     <div class="uf-files" v-if="entries.length">
       <div v-for="(e, i) in entries" :key="e.name + e.size" class="uf-file">
         <div class="uf-line">
@@ -134,13 +160,26 @@ export default {
     // the drop zone as a single strip (while the OSDU explorer takes the
     // dialog's width)
     compact: { type: Boolean, default: false },
+    // the public samples: [{ id, title, size_mb, licence, source, epc }]
+    samples: { type: Array, default: () => [] },
+    // the sample coming: { id, file, done, total } ({} when none)
+    sampleFetch: { type: Object, default: () => ({}) },
   },
   components: { FpBtn, FpProgress },
-  emits: ["uploaded", "error", "close"],
+  emits: ["uploaded", "error", "close", "open-sample"],
   data() {
     // entry: { file, name, size, status: waiting|sending|done|failed, progress }
     return { entries: [], dragover: false, sending: false, bodySent: false, timer: null, xhr: null,
-             resend: false };
+             resend: false, pendingSample: "" };
+  },
+  watch: {
+    // a sample read closes the dialog as a batch read in full does; one that failed keeps it open
+    readNames(names) {
+      if (this.pendingSample && names.has(this.pendingSample)) {
+        this.pendingSample = "";
+        setTimeout(() => this.$emit("close"), CLOSE_BEAT);
+      }
+    },
   },
   beforeUnmount() { if (this.timer) clearTimeout(this.timer); },
   computed: {
@@ -163,6 +202,10 @@ export default {
     priorFiles() {
       const live = new Set(this.entries.map((e) => e.name));
       return (this.loaded || []).filter((f) => f && f.name && !live.has(f.name));
+    },
+    // the names the session has read: a sample whose EPC is one of them is read
+    readNames() {
+      return new Set((this.loaded || []).filter((f) => f && !f.failed).map((f) => f.name));
     },
     allDone() {
       return this.entries.length > 0
@@ -334,6 +377,11 @@ export default {
 .uf-prior-h { font: 600 11px/1.8 system-ui, sans-serif; letter-spacing: 0.03em;
   text-transform: uppercase; color: var(--fp-ink-soft); }
 .uf-prior-line { padding: 2px 0; color: #555; }
+/* the samples: a short list that scrolls, the dialog keeps its size */
+.uf-samples { padding: 0 8px 2px; }
+.uf-samples-list { max-height: 168px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.uf-sample { padding: 2px 0; }
+.uf-src { font-size: 11px; color: var(--fp-accent); }
 .uf-files { padding: 0 8px; max-height: 200px; overflow: auto; }
 .uf-file { padding: 3px 0; }
 .uf-line { display: flex; align-items: center; gap: 6px; }

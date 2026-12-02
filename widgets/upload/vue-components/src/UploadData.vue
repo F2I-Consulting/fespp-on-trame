@@ -36,7 +36,9 @@
               <h3 class="up-src-h">From this computer</h3>
               <upload-file :upload-url="uploadUrl" :session-id="sessionId" :accept="accept"
                            :loaded="loadedFiles" :compact="wide"
+                           :samples="samples" :sample-fetch="sampleFetch"
                            :class="{ 'up-file-compact': wide }"
+                           @open-sample="$emit('open-sample', $event)"
                            @uploaded="onUploaded" @error="$emit('error', $event)"
                            @close="open = false" />
             </section>
@@ -111,8 +113,12 @@ export default {
     // can do nothing until something is imported, so the dialog opens
     // itself once (see `mounted`)
     hasData: { type: Boolean, default: false },
+    // the public samples and the one coming, handed verbatim to <upload-file>
+    samples: { type: Array, default: () => [] },
+    sampleFetch: { type: Object, default: () => ({}) },
   },
-  emits: ["uploaded", "error", "etp-connect", "etp-select", "etp-disconnect", "osdu-scan", "osdu-find", "osdu-search", "osdu-kinds"],
+  emits: ["uploaded", "error", "etp-connect", "etp-select", "etp-disconnect", "osdu-scan", "osdu-find", "osdu-search", "osdu-kinds",
+          "open-sample"],
   data() {
     return { open: false };
   },

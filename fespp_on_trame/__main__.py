@@ -376,6 +376,11 @@ def main():
                 # (UploadData.mounted): there is nothing else to do until
                 # something is in, and every panel button says so.
                 has_data=("ui_has_data", False),
+                # the public samples, fetched from where they are published and read as a drop is
+                # (engine/io/sample_open)
+                samples=("ui_samples", []),
+                sample_fetch=("ui_sample_fetch", {}),
+                open_sample=(server.controller.open_sample, "[$event]"),
                 # a transfer that never reached the server (network, a 500)
                 # is the widget's to report: it lands on the red snackbar
                 error="load_error = $event",

@@ -319,6 +319,9 @@ def boot_engine(server, *, fespp_plugin_path):
         resolve_upload_session_id,
     )
     register_upload_route(server)
+    # the public samples the Import data dialog offers, fetched and read the same way (engine/io/sample_open)
+    from fespp_on_trame.engine.io import sample_open
+    sample_open.register(server)
     # the document routes beside it (/apply, /state: engine/io/session_endpoint)
     from fespp_on_trame.engine.io import session_endpoint
     session_endpoint.register(server)
