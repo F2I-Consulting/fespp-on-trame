@@ -46,7 +46,6 @@ CEILINGS = {
     "app/features/osdu_explorer.py": 1,
     "app/features/picking.py": 3,
     "app/features/rep_highlight.py": 1,
-    "app/features/slicers.py": 2,
     "app/features/thresholds.py": 4,
     "app/features/time_realization.py": 5,
     "app/features/view_wiring.py": 1,
@@ -106,6 +105,7 @@ CEILINGS = {
     "engine/wire/render_scheduler.py": 1,
     "engine/wire/state_batcher.py": 1,
     "units/navigation.py": 6,
+    "units/slicers.py": 2,
 }
 
 

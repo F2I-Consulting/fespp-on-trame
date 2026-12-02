@@ -683,7 +683,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _publish_sel_counts=lambda *a, **k: _publish_sel_counts(*a, **k))
 
     # (view, grid) whose Slicers card shows Volume mode with no isolate
-    # built yet (app/features/slicers): the per-view wiring arms it too
+    # built yet (units/slicers): the per-view wiring arms it too
     _slicer_armed = set()
 
     # the heavy recomputes run one turn later, behind a busy flag (app/features/heavy)
@@ -871,7 +871,7 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import eye_pass as _feature_eye_pass
     _eye_pass, on_eye_changed = _feature_eye_pass.register(
         core,
-        _codes_mask_sync=lambda *a, **k: _codes_mask_sync(*a, **k),
+        _codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
         _derived_array_name=_derived_array_name,
         _derived_gc=_derived_gc,
         _derived_rep_paths=_derived_rep_paths,
@@ -890,8 +890,8 @@ def boot_engine(server, *, fespp_plugin_path):
         _real_idx_for=_real_idx_for,
         _refresh_values=_refresh_values,
         _rep_path_of=_rep_path_of,
-        _settle_isolate=lambda *a, **k: _settle_isolate(*a, **k),
-        _sync_isolate_colour=lambda *a, **k: _sync_isolate_colour(*a, **k),
+        _settle_isolate=lambda *a, **k: slicers.settle_isolate(*a, **k),
+        _sync_isolate_colour=lambda *a, **k: slicers.sync_isolate_colour(*a, **k),
         _sync_panel_tree_eyes=lambda *a, **k: _sync_panel_tree_eyes(*a, **k))
 
     # Globe views (engine/blockscope/globe_scene.py): the projected CRS of (app/features/globe)
@@ -912,7 +912,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _push_card_arrays=_push_card_arrays,
         _push_colormap_state=lambda *a, **k: _push_colormap_state(*a, **k),
         _push_globe_state=_push_globe_state,
-        _push_slicer_state=lambda *a, **k: _push_slicer_state(*a, **k),
+        _push_slicer_state=lambda *a, **k: slicers.push_slicer_state(*a, **k),
         _push_threshold_note=lambda *a, **k: _push_threshold_note(*a, **k),
         _push_threshold_state=lambda *a, **k: _push_threshold_state(*a, **k),
         _push_volumetrics=lambda *a, **k: _push_volumetrics(*a, **k),
@@ -920,19 +920,19 @@ def boot_engine(server, *, fespp_plugin_path):
         _selection_off=_selection_off,
         _set_tool_target=_set_tool_target,
         _slicer_armed=_slicer_armed,
-        _slicer_grid=lambda *a, **k: _slicer_grid(*a, **k),
-        _threshold_isolate=lambda *a, **k: _threshold_isolate(*a, **k),
-        _threshold_target=lambda *a, **k: _threshold_target(*a, **k))
+        _slicer_grid=lambda *a, **k: slicers.slicer_grid(*a, **k),
+        _threshold_isolate=lambda *a, **k: slicers.threshold_isolate(*a, **k),
+        _threshold_target=lambda *a, **k: slicers.threshold_target(*a, **k))
 
     # the title bar's hand and mouse (widgets/title3dview) (app/features/title_bar)
     import re as _re
     from fesviz.app.features import title_bar as _feature_title_bar
     _apply_cmap_nodes, _cmap_apply_range, _cmap_array_path, _cmap_data_range, _cmap_done, _cmap_edges, _cmap_exp, _cmap_pushed, _cmap_target, _cmap_tfs, _cursor_mode_off, _hex, _lut_range, _presets, _push_colormap_state, _table_path, cmap_preset = _feature_title_bar.register(
         core,
-        _codes_mask_sync=lambda *a, **k: _codes_mask_sync(*a, **k),
+        _codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
         _eye_driven_colors=_eye_driven_colors,
-        _hide_nan_grids=lambda *a, **k: _hide_nan_grids(*a, **k),
-        _hide_nan_set=lambda *a, **k: _hide_nan_set(*a, **k),
+        _hide_nan_grids=lambda *a, **k: slicers.hide_nan_grids(*a, **k),
+        _hide_nan_set=lambda *a, **k: slicers.hide_nan_set(*a, **k),
         _is_property_path=_is_property_path,
         _property_label=_property_label,
         _push_active_array_label=_push_active_array_label,
@@ -949,12 +949,12 @@ def boot_engine(server, *, fespp_plugin_path):
     _feature_colormap_session.register(
         core,
         _cmap_done=_cmap_done,
-        _codes_mask_sync=lambda *a, **k: _codes_mask_sync(*a, **k),
+        _codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
         _cmap_edges=_cmap_edges,
         _cmap_exp=_cmap_exp,
         _cmap_target=_cmap_target,
         _cmap_tfs=_cmap_tfs,
-        _hide_nan_set=lambda *a, **k: _hide_nan_set(*a, **k),
+        _hide_nan_set=lambda *a, **k: slicers.hide_nan_set(*a, **k),
         _presets=_presets,
         _push_colormap_state=_push_colormap_state)
 
@@ -993,14 +993,15 @@ def boot_engine(server, *, fespp_plugin_path):
         on_eye_changed=on_eye_changed)
     _push_timereal_state = _timereal["push"]
 
-    # Per-view IJK slicers — a GridIsolate: a per-view IjkGrid (crops (app/features/slicers)
-    from fesviz.app.features import slicers as _feature_slicers
-    _codes_mask_sync, _ensure_isolate, _hide_nan_grids, _hide_nan_set, _push_slicer_state, _settle_isolate, _slicer_grid, _sync_isolate_colour, _threshold_isolate, _threshold_target = _feature_slicers.register(
+    # Per-view IJK slicers — a GridIsolate: the grid cut in one view, its
+    # block swapped out of the composite (units/slicers)
+    from fesviz.units.slicers import Slicers
+    slicers = Slicers(
         core,
-        ISOLATABLE=ISOLATABLE,
-        _globe_scene=_globe_scene,
-        _push_grid_targets=_push_grid_targets,
-        _slicer_armed=_slicer_armed,
+        isolatable=ISOLATABLE,
+        globe_scene=_globe_scene,
+        push_grid_targets=_push_grid_targets,
+        slicer_armed=_slicer_armed,
         occupancy=occupancy)
 
     # Per-view thresholds — the chain lives on the view's GridIsolate (app/features/thresholds)
@@ -1009,33 +1010,33 @@ def boot_engine(server, *, fespp_plugin_path):
         core,
         _axes_grid_scale=lambda *a, **k: navigation.axes_grid_scale(*a, **k),
         _display_title=_display_title,
-        _ensure_isolate=_ensure_isolate,
+        _ensure_isolate=slicers.ensure_isolate,
         _nav_blocked=lambda *a, **k: navigation.nav_blocked(*a, **k),
         _push_grid_targets=_push_grid_targets,
         _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
         _rep_path_of=_rep_path_of,
-        _settle_isolate=_settle_isolate,
-        _threshold_isolate=_threshold_isolate,
-        _threshold_target=_threshold_target,
+        _settle_isolate=slicers.settle_isolate,
+        _threshold_isolate=slicers.threshold_isolate,
+        _threshold_target=slicers.threshold_target,
         occupancy=occupancy)
     # the Geometry and the Property slicers: the two cards' rows on the
     # isolate above, one shared widget and player (28/10)
     from fesviz.app.features import geometry_slicer as _feature_geometry_slicer
     _feature_geometry_slicer.register(core, _blocks_for_rep=_blocks_for_rep,
-                                      _ensure_isolate=_ensure_isolate,
-                                      _push_slicer_state=_push_slicer_state,
+                                      _ensure_isolate=slicers.ensure_isolate,
+                                      _push_slicer_state=slicers.push_slicer_state,
                                       # an object's bounds before any isolate
                                       # (units/navigation, made below)
                                       _rep_bounds=lambda *a, **k: navigation.rep_bounds(*a, **k),
-                                      _settle_isolate=_settle_isolate,
-                                      _slicer_grid=_slicer_grid)
+                                      _settle_isolate=slicers.settle_isolate,
+                                      _slicer_grid=slicers.slicer_grid)
     from fesviz.app.features import property_slicer as _feature_property_slicer
-    _feature_property_slicer.register(core, _threshold_isolate=_threshold_isolate,
-                                      _threshold_target=_threshold_target,
+    _feature_property_slicer.register(core, _threshold_isolate=slicers.threshold_isolate,
+                                      _threshold_target=slicers.threshold_target,
                                       _push_threshold_state=_push_threshold_state,
                                       _push_grid_targets=_push_grid_targets,
                                       _rep_card_arrays=_rep_card_arrays,
-                                      _ensure_isolate=_ensure_isolate,
+                                      _ensure_isolate=slicers.ensure_isolate,
                                       occupancy=occupancy)
     # the Time & Realizations card: the same card on the view's time step,
     # its realizations and its vector components (the PO, 29/10)
@@ -1318,7 +1319,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _panel_reads=_panel_reads,
         _progressive=_progressive,
         _push_globe_state=_push_globe_state,
-        _push_slicer_state=_push_slicer_state,
+        _push_slicer_state=slicers.push_slicer_state,
         _push_threshold_state=_push_threshold_state,
         _rep_path_of=_rep_path_of,
         view=view)

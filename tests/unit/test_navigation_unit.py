@@ -284,9 +284,28 @@ def test_centring_on_a_big_pick_boxes_cells_across_it_not_its_head(monkeypatch):
     session.core.selection.hold("view_1", {3: list(range(10000))}, pick=True)
     session.unit.nav_center_on_pick("view_1")
     # x from the first cell to the last, z drawn twice as deep: centred, not zoomed
-    assert _camera(session.view) == ([4999.5, 0.5, -30.0], [0.0, -100.0, 0.0], 40.0)
-    assert session.datasets[3].cells_read == 5000, "every other cell"
+    assert _camera(session.view) == ([5000.0, 0.5, -30.0], [0.0, -100.0, 0.0], 40.0)
+    assert session.datasets[3].cells_read == 3334, "one cell in three, the last one with them"
     assert session.view.CenterOfRotation == [0.0, 0.0, 0.0]
+
+
+class _ShiftedBlock(_Block):
+    """A block whose cells stand 20 000 further along X."""
+
+    def GetCell(self, cell):
+        self.cells_read += 1
+        return SimpleNamespace(GetBounds=lambda: (cell + 20000.0, cell + 20001.0, 0.0, 1.0, -20.0, -10.0))
+
+
+def test_centring_on_two_big_objects_picked_boxes_both(monkeypatch):
+    session = _session(monkeypatch)
+    session.datasets[5] = _ShiftedBlock(cells=10000)
+    session.core.selection.hold("view_1", {3: list(range(10000)), 5: list(range(10000))}, pick=True)
+    session.unit.nav_center_on_pick("view_1")
+    # each object reads its share of the cap, and the box goes from the first to the second
+    assert session.datasets[3].cells_read == 2000 and session.datasets[5].cells_read == 2000
+    # (sampled: the last cell read stands a few cells before the end)
+    assert _camera(session.view)[0][0] == pytest.approx(15000.0, abs=5)
 
 
 def test_centring_on_the_point_clicked_takes_in_the_pick_s_extent_around_it(monkeypatch):

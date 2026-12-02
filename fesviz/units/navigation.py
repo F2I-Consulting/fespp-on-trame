@@ -569,19 +569,21 @@ class Navigation(Unit):
         ids of the flats in `points` are a point set's points."""
         bounds = [math.inf, -math.inf] * 3
         found = False
-        budget = BOUNDS_CELL_CAP
+        # every object picked gets its share of the cap, so that the last
+        # ones count in the box as much as the first
+        picked_objects = sum(1 for cells in (flat_cells or {}).values() if cells)
+        share = max(1, BOUNDS_CELL_CAP // max(1, picked_objects))
         for flat_index, cells in (flat_cells or {}).items():
             dataset = self.leaf_dataset(flat_index)
             if dataset is None:
                 continue
             as_points = flat_index in points
             count = dataset.GetNumberOfPoints() if as_points else dataset.GetNumberOfCells()
-            if len(cells) > budget:
+            if len(cells) > share:
                 # sample ACROSS the set, not its head: a prefix would box the
-                # first corner only
-                step = max(1, len(cells) // budget)
+                # first corner only; the step rounded up reads at most `share`
+                step = -(-len(cells) // share)
                 cells = cells[::step]
-            budget = max(0, budget - len(cells))
             for cell in cells:
                 if not (0 <= cell < count):
                     continue
