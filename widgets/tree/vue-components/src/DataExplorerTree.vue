@@ -1006,11 +1006,17 @@ export default {
     },
 
     handlers() {
-      // an extract row is not a node of the file: nothing to activate
       // the row already active: no change of node tells the host that the
-      // reader came back to it (`active-again`)
+      // reader came back to it (`active-again`). An extract row (made in the
+      // session, no node of the file) is the active node the Values view
+      // reads; the grid tools keep following their grid (`activeByTab`)
       const activate = (path) => {
-        if (String(path).startsWith("session://") || isLayoutRow(path)) return;
+        if (isLayoutRow(path)) return;
+        if (String(path).startsWith("session://")) {
+          if (path === this.activePath) this.$emit("active-again", path);
+          else this.activePath = path;
+          return;
+        }
         if (this._touched === path) { this._touched = null; return; }
         if (path === this.activePath) this.$emit("active-again", path);
         this.setActive(path);
@@ -1447,13 +1453,16 @@ export default {
       const readable = !loaded && !node.partial && !node.disabled && eyeForType(t) === "array";
       const side = { selected: ticked, unselected: !ticked, shown, hidden: !shown, loaded: loaded || readable };
       // `rows`: the entry is offered on these rows and what is under them
-      // alone (the lattice grids "Use as velocity model" reads)
+      // alone (the lattice grids "Use as velocity model" reads); `file`: on a
+      // row that is an object of the file, never on a row the session made
+      // (an extract, a computed property: no XML of their own)
       const p = node.path || "";
       const onRows = (rows) => rows.some((r) => p === r || p.startsWith(r + "/"));
       return (this.contextActions || [])
         .filter((a) => (!a.types || a.types.indexOf(t) >= 0)
           && (!a.when || side[a.when] === true)
-          && (!a.rows || onRows(a.rows)))
+          && (!a.rows || onRows(a.rows))
+          && (!a.file || !node.session))
         .map((a) => ({
           ...a,
           ...(a.label && a.label.indexOf("{title}") >= 0

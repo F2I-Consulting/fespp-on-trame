@@ -800,7 +800,8 @@ def boot_engine(server, *, fespp_plugin_path):
         _refresh_values=_refresh_values,
         _rep_path_of=_rep_path_of,
         _ticked_arrays=_ticked_arrays,
-        _panel_tick_read=_panel_tick_read)
+        _panel_tick_read=_panel_tick_read,
+        _extract_cells=_extract_cells)
     # its Map: a K layer of an IJK grid, coloured (app/features/values_map)
     from fespp_on_trame.app.features import values_map as _feature_values_map
     _feature_values_map.register(core, _rep_path_of=_rep_path_of, _node_blocks=_node_blocks)

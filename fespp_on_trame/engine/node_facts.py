@@ -225,3 +225,15 @@ def unit_of(tree, path):
         return (rec or {}).get("uom") or ""
     nid = _node(tree, path)
     return (tree.find_attribute_value(nid, "uom") or "") if nid is not None else ""
+
+
+def unit_roots(rep_path):
+    """Where the properties of the object at `rep_path` sit in the tree, to
+    walk down from: under it (a frame's logs), or its grid's properties
+    folder when it stands in one (``_gridfolder_<uuid>/_propsfolder_<uuid>/
+    _<uuid>``: a grid and its properties side by side, the grid's node with
+    no child)."""
+    parent, _, _leaf = (rep_path or "").rpartition("/")
+    if parent and parent.rsplit("/", 1)[-1].startswith("_propsfolder_"):
+        return [parent]
+    return [rep_path] if rep_path else []

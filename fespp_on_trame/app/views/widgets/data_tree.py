@@ -117,9 +117,10 @@ _CONTEXT_ACTIONS = [
     # are there, under its row)
     {"key": "add-to-stats", "label": "Stats",
      "types": list(PROPERTY_KINDS), "when": "loaded"},
-    # every row: the object behind it in the XML explorer — a row with no
-    # object of its own opens the explorer on a note saying so
-    {"key": "xml", "label": "Info"},
+    # every row of the file: the object behind it in the XML explorer — a
+    # row with no object of its own opens the explorer on a note saying so;
+    # never on a row the session made (`file`)
+    {"key": "xml", "label": "Info", "file": True},
 ]
 # each entry with the icon the 3D view's menu shows for the same action, in
 # the order of that menu

@@ -18,7 +18,7 @@ from fespp_on_trame.engine.utils import csv_export
 def register(core, *, _block_column, _blocks_for_rep, _cell_points, _derived_array_name,
              _derived_values, _eye_driven_colors, _geometry_columns, _is_property_path,
              _node_blocks, _real_idx_for, _refresh_values, _rep_path_of, _ticked_arrays,
-             _panel_tick_read=None):
+             _panel_tick_read=None, _extract_cells=None):
     """Wire the Values card's controllers."""
     # the shared services (app/core/context.Core)
     state = core.state
@@ -295,7 +295,8 @@ def register(core, *, _block_column, _blocks_for_rep, _cell_points, _derived_arr
         names its array (make_valid_vtk_name of the node's title)."""
         from fespp_on_trame.engine.utils.naming import make_valid_vtk_name
         path = core.activation.values_path(view_id) or ""
-        rep = _rep_path_of(path) if path else ""
+        extract = _extract_at(view_id, path)
+        rep = (extract.get("rep_path") or "") if extract is not None else (_rep_path_of(path) if path else "")
         units = {}
         if derived_props.is_derived(path):
             # a property made in the session: its recipe holds its name and unit
@@ -304,10 +305,10 @@ def register(core, *, _block_column, _blocks_for_rep, _cell_points, _derived_arr
             if rec and rec.get("uom"):
                 units[rec.get("vtk_name") or ""] = rec["uom"]
         asm = getattr(tree, "_data_assembly", None)
-        top = tree.find_node_id(rep or path) if (rep or path) else None
-        if asm is None or top is None:
+        if asm is None:
             return units
-        stack = [top]
+        # a frame's logs stand under it, a grid's properties beside it in its properties folder
+        stack = [n for n in (tree.find_node_id(p) for p in node_facts.unit_roots(rep or path)) if n is not None]
         while stack:
             nid = stack.pop()
             uom = node_facts.unit_of(tree, tree.find_path(nid) or "")
@@ -448,6 +449,9 @@ def register(core, *, _block_column, _blocks_for_rep, _cell_points, _derived_arr
         path = core.activation.values_path(view_id)
         if derived_props.is_derived(path):
             return _property_table(view_id, path, q)
+        extract = _extract_at(view_id, path)
+        if extract is not None:
+            return _extract_table(extract, q)
         blocks, assoc, wanted, err = _node_blocks(view_id)
         # a marker carries no per-cell array to page through; its MD is
         # what it has, and it is not in the XML (see _marker_md_page)
@@ -534,6 +538,42 @@ def register(core, *, _block_column, _blocks_for_rep, _cell_points, _derived_arr
                       assoc, True, total=total,
                       highlight=dcol[0] if dcol is not None else (eyed[0] if eyed else ""),
                       cell_blocks=blocks if assoc == "CELLS" else None, points_at=1 + len(pos))
+
+    def _extract_at(view_id, path):
+        """The selection extract a session row names (``session://<view>/<id>``),
+        None for any other row."""
+        if not str(path or "").startswith("session://"):
+            return None
+        return next((e for e in (core.selection.extracts.get(view_id) or []) if e.get("path") == path), None)
+
+    def _extract_table(extract, q):
+        """A selection extract: its grid read on the extract's cells alone, one
+        row per cell — the grid cell, its I J K and points, the grid's ticked
+        properties —, as a property is read on a part of its grid."""
+        import numpy as np
+        from fespp_on_trame.engine import property_values
+        rep = extract.get("rep_path") or ""
+        grid = _blocks_for_rep(rep) or []
+        held = _extract_cells(extract) if _extract_cells is not None else {}
+        starts, at = {}, 0
+        for ds, flat in grid:
+            starts[flat] = at
+            at += ds.GetNumberOfCells()
+        ids = sorted(int(starts[f]) + int(c) for f, cells in held.items() if f in starts for c in cells)
+        if not ids:
+            return {"page": {"error": f"{extract.get('title') or 'This extract'}: its cells could not be read"
+                                      " on its grid."}}
+        ids = np.asarray(ids, dtype=np.int64)
+        pos = _verticals(rep, _geometry_columns(grid, "CELLS"))
+        props = _ticked_arrays(grid, rep, "CELLS")
+        cols = ([c for _n, c in pos]
+                + [_block_column(grid, "CELLS", p["name"], property_values.component_choice(state, p["path"]))
+                   for p in props])
+        names = ["grid cell"] + [n for n, _c in pos] + [p["name"] for p in props]
+        cols = [ids] + [np.asarray(c)[ids] for c in cols]
+        fcol = names.index(q["filter"]) if q["filter"] in names else (1 + len(pos) if len(names) > 1 + len(pos) else 0)
+        return _table(names, cols, fcol, np.zeros(0, dtype=np.int64), "CELLS", False, total=len(ids),
+                      index="cell", cell_blocks=grid, cell_of=ids, points_at=2 + len(pos))
 
     def _property_table(view_id, path, q, blocks=None, assoc="CELLS", name=""):
         """A property node: its values over its grid, read like the grid
@@ -673,7 +713,8 @@ def register(core, *, _block_column, _blocks_for_rep, _cell_points, _derived_arr
         wait for: its page, which says so, comes at once."""
         page = {}
         try:
-            if not derived_props.is_derived(core.activation.values_path(view_id)):
+            path = core.activation.values_path(view_id)
+            if not derived_props.is_derived(path) and _extract_at(view_id, path) is None:
                 err = _node_blocks(view_id)[3]
                 if err:
                     page = _error_page(view_id, err)

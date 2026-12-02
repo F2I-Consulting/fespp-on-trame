@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {"op": "load", "path": "/tmp/testdata/drogon.epc", "settle": 8},
+    {"op": "check", "title": "Facies", "settle": 12},
+    {"op": "activate", "title": "Facies", "settle": 3},
+    {"op": "reset_camera", "settle": 3},
+    {"op": "call", "method": "toggle_tool", "args": ["frustum", "view_1"], "settle": 2},
+    {"op": "call", "method": "view_pick", "args": [[450, 150, 550, 400, 1000, 700], "view_1", "frustum"], "settle": 6},
+    {"op": "call", "method": "selection_extract",
+     "args": [{"path": "/data/_gridfolder_2c6de928-7e08-4601-b979-34048bd68c02", "mode": "keep"}, "view_1"],
+     "settle": 6},
+    {"op": "expect", "var": "ui_session_rows__{vid}", "size_ge": 1},
+    {"op": "set", "var": "active_path__view_1", "value": "session://view_1/x1", "settle": 3},
+    {"op": "call", "method": "node_values", "args": [{"offset": 0, "assoc": "CELLS"}, "view_1"], "settle": 3},
+    {"op": "dump", "vars": ["ui_node_values_by_view"]},
+    {"op": "expect", "var": "ui_node_values_by_view", "key": ["view_1"], "missing": "error"},
+    {"op": "expect", "var": "ui_node_values_by_view", "key": ["view_1", "columns"], "contains": "grid cell"},
+    {"op": "expect", "var": "ui_node_values_by_view", "key": ["view_1", "columns"], "contains": "Facies"},
+    {"op": "expect", "var": "ui_node_values_by_view", "key": ["view_1", "total"], "gt": 0},
+    {"op": "expect", "var": "ui_node_values_by_view", "key": ["view_1", "total"], "lt": 10000000}
+  ]
+}
