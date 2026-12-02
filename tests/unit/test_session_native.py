@@ -1,14 +1,15 @@
-"""The native Sources and Objects routes: app/features/session_api's
-gestures on a fake session (state, controllers, views, tree), and the
-session's own routes (engine/io/session_endpoint) answering over HTTP."""
+"""The native Sources and Objects routes: units/session_api's gestures on a
+fake session (state, controllers, views, tree), and the session's own routes
+(engine/io/session_endpoint) answering over HTTP."""
 import asyncio
 import base64
 from types import SimpleNamespace
 
 import pytest
 
-from fesviz.app.features import session_api
+from fesviz.app.core.lifecycle import Lifecycle
 from fesviz.engine.io import session_endpoint
+from fesviz.units.session_api import SessionApi
 
 U1 = "0eb751ef-219b-4e1f-8e4e-06187f16e61a"
 U2 = "5af3641f-5a55-43a9-bb31-d7f81ab0ba70"
@@ -116,11 +117,12 @@ class FakeHost:
 @pytest.fixture
 def server():
     state, ctl = FakeState(), FakeController()
-    srv = SimpleNamespace(state=state, controller=ctl, calls=[], slow=False,
+    srv = SimpleNamespace(state=state, controller=ctl, calls=[], slow=False, triggers={},
                           context=SimpleNamespace(multi_view=FakeViews(),
                                                   tree=FakeTree({GRID: ("Grid2dRepresentation", "Top"),
                                                                  A: ("Grid2dRepresentation", "SolidColor"),
                                                                  B: ("ContinuousProperty", "Depth")})))
+    srv.trigger = lambda name: lambda function: srv.triggers.setdefault(name, function)
 
     @ctl.set("session_select")
     def session_select(paths, replace=False):
@@ -148,7 +150,9 @@ def server():
         srv.calls.append(("select_dataspace", payload["dataspace"]))
         state.ui_etp_loaded_dataspaces = list(state.ui_etp_loaded_dataspaces or []) + [payload["dataspace"]]
 
-    session_api._register_native(srv, FakeHost(state))
+    core = SimpleNamespace(server=srv, state=state, controller=ctl, ctx=srv.context, tree=srv.context.tree,
+                           lifecycle=Lifecycle(), multi_view=lambda: srv.context.multi_view)
+    SessionApi(core, session_door=SimpleNamespace(status_var="ui_session_status"), session_host=FakeHost(state))
     return srv
 
 

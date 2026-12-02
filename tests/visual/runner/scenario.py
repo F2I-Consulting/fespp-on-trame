@@ -68,7 +68,7 @@ def _out_dir():
 
 def _heavy_pending(controller):
     """True while a recompute is still running behind its view's bar
-    (`app/features/heavy._defer`)."""
+    (`units/heavy.Heavy.defer`)."""
     try:
         return bool(controller.heavy_pending())
     except Exception:
@@ -588,7 +588,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
 
             elif op == "tree_tick":
                 # The tick of a 3D view's data tree as the widget sends it
-                # (`tree_tick` = {vid, kind, paths}, tick_question._tree_tick):
+                # (`tree_tick` = {vid, kind, paths}, units/tick_question):
                 # what reaches the per-view reactions, as the vertical domain
                 # question (units/view_domain).
                 # {"op":"tree_tick","title":"BCU","answer":true}; with
@@ -6508,7 +6508,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                                 f" {prefix!r} — that block left the visible set")
             elif op == "property_type":
                 # A property's kind set as the T→D view's Kind does
-                # (app/features/property_types; "" = the file's kind back).
+                # (units/property_types; "" = the file's kind back).
                 # {"op":"property_type","title":"VAvg","under":"velocity_dataset","kind":"avg seismic velocity"}
                 nid = _find_node(tree, step)
                 if nid is None:

@@ -32,11 +32,6 @@ _SPEAKS = re.compile(
 CEILINGS = {
     "__main__.py": 1,
     "app/boot.py": 3,
-    "app/features/data_health.py": 2,
-    "app/features/eye_pass.py": 6,
-    "app/features/load_reactions.py": 7,
-    "app/features/node_helpers.py": 2,
-    "app/features/volumetrics.py": 4,
     "app/ui/selection_deps.py": 1,
     "app/views/camera.py": 4,
     "app/views/tools_config.py": 1,
@@ -95,8 +90,11 @@ CEILINGS = {
     "units/colormap/card.py": 1,
     "units/colormap/tables.py": 3,
     "units/crossplot.py": 1,
+    "units/data_health.py": 2,
     "units/exact_colours.py": 2,
+    "units/eye_pass.py": 6,
     "units/globe.py": 5,
+    "units/load_reactions.py": 7,
     "units/navigation.py": 6,
     "units/osdu_explorer/__init__.py": 1,
     "units/picking.py": 3,
@@ -106,6 +104,7 @@ CEILINGS = {
     "units/statistics_tree.py": 1,
     "units/time_realization.py": 5,
     "units/view_wiring/__init__.py": 1,
+    "units/volumetrics.py": 3,
     "units/xml_explorer.py": 1,
 }
 

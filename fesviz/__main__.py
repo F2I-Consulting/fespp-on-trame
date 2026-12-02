@@ -189,7 +189,7 @@ def main():
         _lazy.append((_assistant_module, ["assistant-panel"]))
 
     # the page that embeds FESVIZ talks to it by postMessage (widgets/embed)
-    from fesviz.app.features import session_api as _session_api
+    from fesviz.units import session_api as _session_api
     _check_widget_bundles(_modules + _lazy_modules.register(server, _lazy)
                           + _session_api.enable_embed(server))
 
@@ -389,12 +389,12 @@ def main():
             from fesviz.app.session_host import FesppSessionHost
             session_host = FesppSessionHost(server)
             session_ctl = SessionController(server, session_host)
-            # the document as the application's language (app/features/
-            # session_api): a document applied, the state as one, the
-            # page's query (?epc=, ?uuid=, ?state=) opened at mount
-            from fesviz.app.features import session_api
-            session_api.register(server, session_ctl, session_host)
-            session_api.mount(server)
+            # the document as the application's language (units/session_api):
+            # a document applied, the state as one, the page's query (?epc=,
+            # ?uuid=, ?state=) opened at mount
+            from fesviz.units.session_api import SessionApi, mount
+            SessionApi(server.context.core, session_door=session_ctl, session_host=session_host)
+            mount(server)
             # the session gestures as controllers: the headless scenarios
             # (session_roundtrip) and any other door reach them by name
             server.controller.session_save = session_ctl.save

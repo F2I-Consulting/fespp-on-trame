@@ -25,7 +25,6 @@ from fesviz.engine import compare_matrix
 from fesviz.engine import compare_rows
 from fesviz.engine import crossplot_dispatch
 from fesviz.engine import derived_props
-from fesviz.engine import node_facts
 from fesviz.engine import stats_dispatch as sd
 from fesviz.engine import stats_supports
 from fesviz.engine import tick_confirm
@@ -1275,23 +1274,25 @@ def test_what_is_said_from_outside_the_tree_asks_before_reading_a_lot(app, nothi
 
 
 def _session_road(app, store=(), closed="", said=None):
-    """A tick goes the session's own road (app/features/tick_question).
+    """A tick goes the session's own road (units/tick_question).
     `store`: the rows a store holds; `closed`: why that store cannot be read
     now; `said`: the list the snackbar's sentences go to."""
-    from fesviz.app.features import tick_question
+    from fesviz.units.tick_question import TickQuestion
     noop = lambda *a, **k: None    # noqa: E731
-    apply_selection, _ask, ask_tick, _drop, tree_tick = tick_question.register(
+    selected = list(app.state.selected_paths)
+    road = TickQuestion(
         SimpleNamespace(state=app.state, controller=app.c, tree=app.tree,
                         ctx=SimpleNamespace(store_closed=lambda: closed),
                         active_data_source=SimpleNamespace(
                             store_paths=lambda paths: {q for q in paths if q in set(store)}),
-                        panel_trees=app.core.panel_trees,
+                        panel_trees=app.core.panel_trees, activation=None, lifecycle=app.core.lifecycle,
                         multi_view=app.core.multi_view),
-        _expand_blocked_well_trajectories=lambda paths: (paths, {}), _is_object_path=lambda q: True,
-        _is_property_path=lambda q: node_facts.is_property(app.tree, q), _panel_reads=set(),
-        _prev_selected={"paths": list(app.state.selected_paths)},
-        _say=noop if said is None else said.append, _set_selectors=noop)
-    app.road.apply_selection, app.road.ask_tick, app.road.tree_tick = apply_selection, ask_tick, tree_tick
+        is_object_path=lambda q: True, panel_reads=set(), prev_selected={"paths": selected},
+        say=noop if said is None else said.append, set_selectors=noop)
+    # the unit starts the session's selection empty: this one has ticks already
+    app.state.selected_paths = selected
+    app.road.apply_selection, app.road.ask_tick, app.road.tree_tick = road.apply_selection, road.ask_tick, \
+        road.tree_tick
 
 
 def test_on_the_session_s_road_a_folder_asks_once_and_a_yes_reads_it(app, nothing_read):
@@ -1451,15 +1452,7 @@ def test_a_document_does_not_read_again_what_the_session_let_go(app):
     assert app.c.session_compare_state()["parts"] == []
 
 
-# ---- what a feature takes, what closing writes ------------------------------------
-
-@pytest.mark.parametrize("module", ["volumetrics", "node_helpers", "log_sample", "ticked_cards"])
-def test_a_feature_takes_no_name_it_does_not_read(module):
-    feature = ast.parse(_package_file("app", "features", f"{module}.py"))
-    register = next(n for n in feature.body if isinstance(n, ast.FunctionDef) and n.name == "register")
-    read = {n.id for n in ast.walk(register) if isinstance(n, ast.Name)}
-    assert [a.arg for a in register.args.kwonlyargs if a.arg not in read] == []
-
+# ---- what a unit takes, what closing writes ---------------------------------------
 
 @pytest.mark.parametrize("module, name", _units())
 def test_a_unit_keeps_no_name_it_does_not_use(module, name):
@@ -1500,10 +1493,10 @@ def test_the_report_calls_a_view_with_no_title_by_what_the_reader_calls_it():
     assert ("warn", "Statistics: not restored (invalid literal).") in door.said
 
 
-def _extracts_feature(monkeypatch):
-    """The session's side of the extracts, over proxies that do nothing."""
-    from paraview import servermanager
-    from fesviz.app.features import extracts as feature
+def _extracts_unit(monkeypatch):
+    """The session's side of the extracts (units/extracts), over proxies that do nothing."""
+    from fesviz.units import extracts as unit_module
+    from fesviz.units.extracts import Extracts
 
     class Proxy:
         SMProxy = None
@@ -1518,27 +1511,28 @@ def _extracts_feature(monkeypatch):
             return SimpleNamespace(GetNumberOfCells=lambda: 3, GetNumberOfPoints=lambda: 0)
 
     noop = lambda *a, **k: None    # noqa: E731
-    monkeypatch.setattr(feature, "pvsimple", SimpleNamespace(
+    monkeypatch.setattr(unit_module, "pvsimple", SimpleNamespace(
         ExtractBlock=lambda **k: Proxy(), ExtractSelection=lambda **k: Proxy(), Show=lambda *a: Proxy(),
         Hide=noop, Delete=noop))
-    monkeypatch.setattr(servermanager, "sources",
-                        SimpleNamespace(CompositeDataIDSelectionSource=lambda **k: object()), raising=False)
+    monkeypatch.setattr(unit_module, "servermanager", SimpleNamespace(
+        _getPyProxy=lambda source: source, sources=SimpleNamespace(CompositeDataIDSelectionSource=lambda **k: object())))
     core = SimpleNamespace(
         state=FakeState(), controller=FakeController(), eyes=None, scheduler=None, derived_store=None,
         ctx=SimpleNamespace(assembly_index=SimpleNamespace(flat_indices=lambda rep, subtree=False: [7])),
+        tree=None, lifecycle=None, multi_view=lambda: None,
         active_data_source=SimpleNamespace(get_display_source=Proxy), displays=SimpleNamespace(add=noop, remove=noop),
         selection=SimpleNamespace(cells={}, origin={}, extracts={}, points_of=lambda vid: set(), clear_origin=noop))
-    feature.register(
-        core, _derived_fanout=noop, _derived_forget=noop, _display_title=lambda *a: "Geogrid", _extract_cells=noop,
-        _extract_colour=noop, _extract_layout=noop, _extract_seq=[0], _globe_scene=noop, _live_render_vids=noop,
-        _nav_note=noop, _pdc_flats=lambda output, rep: [7], _publish_session_rows=noop,
-        _push_active_array_label=noop, _pv_view_of=lambda vid: object(), _refresh_calculator=noop,
-        _refresh_values=noop, _rep_path_of=lambda row: row, _row_of_rep=lambda rep: rep)
+    session_rows = SimpleNamespace(collection_flats=lambda output, rep: [7], extract_colour=noop, extract_layout=noop,
+                                   publish_session_rows=noop, row_of_rep=lambda rep: rep)
+    Extracts(
+        core, derived_fanout=noop, derived_forget=noop, display_title=lambda *a: "Geogrid", extract_cells=noop,
+        globe_scene=noop, live_view_ids=noop, nav_note=noop, push_array_label=noop, pv_view_of=lambda vid: object(),
+        refresh_calculator=noop, refresh_values=noop, rep_path_of=lambda row: row, session_rows=session_rows)
     return core.controller
 
 
 def test_the_extracts_of_a_document_say_what_they_came_back_as(monkeypatch):
-    c = _extracts_feature(monkeypatch)
+    c = _extracts_unit(monkeypatch)
     back = c.session_restore_extracts("view_1", [
         {"path": "session://view_1/x2", "row": "/g", "cells": [[0, [[1, 3]]]]},
         {"path": "session://view_1/x3", "row": "/g", "cells": [[0, [[5, 6]]]]},

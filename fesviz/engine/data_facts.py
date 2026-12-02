@@ -5,7 +5,7 @@ The PO, 28/10: "si pas utilisable rien à faire en enabled". A panel of the
 top bar opened on data it cannot read only shows an empty state; its
 button is greyed instead, its tooltip saying why (app/views/top_gates).
 The facts are counts, published as `ui_data_facts` at every load
-(app/features/data_facts); a fact the app could not learn is left out, and
+(units/data_facts); a fact the app could not learn is left out, and
 a button is never greyed on a fact it does not have.
 """
 from fesviz.engine import node_facts
@@ -25,6 +25,16 @@ def _walk(asm, nid):
         child = asm.GetChild(nid, i)
         yield child
         yield from _walk(asm, child)
+
+
+def on_grid(tree, path):
+    """Whether the property at `path` lies on a grid: the representation
+    enclosing it is an IJK or an unstructured grid — what a trajectory can
+    be sampled in (the well log's "From grid" curves, the Log ↔ Grid
+    table)."""
+    rep_path = node_facts.rep_path_for(tree, path)
+    rep_id = tree.find_node_id(rep_path) if rep_path else None
+    return rep_id is not None and (tree.find_type(rep_id) or "") in GRID_KINDS
 
 
 def facts(tree):

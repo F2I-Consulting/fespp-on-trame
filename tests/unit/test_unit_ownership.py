@@ -29,12 +29,11 @@ KNOWN_ELSEWHERE = {
     # "Add to Well Log view": the well's other logs read stay out of the log
     "welllog_dropped__": ["units/view_doors.py"],
     # the pick line: the notifier's readout; a tree row's Unselect and a selection let go say "(no cell selected)"
-    "ui_pick_info__": ["app/core/notifier.py", "app/features/selection_state.py",
-                       "units/rep_highlight.py"],
+    "ui_pick_info__": ["app/core/notifier.py", "units/rep_highlight.py", "units/selection_state.py"],
     # "a pick to centre on": the right-click and the double-click pick too; new data, a tree row's
     # Unselect and a selection let go drop it
-    "ui_nav_has_pick__": ["app/features/load_reactions.py", "app/features/selection_state.py",
-                          "units/rep_highlight.py", "units/view_menu.py"],
+    "ui_nav_has_pick__": ["units/load_reactions.py", "units/rep_highlight.py",
+                          "units/selection_state.py", "units/view_menu.py"],
     # the Statistics view's session door gives a document's selection back under new uids
     "ui_compare_items": ["units/statistics_tree.py"],
     # "Stats", the tree's "Set as baseline", the widget's tab and a document show a kind's tab
@@ -44,7 +43,7 @@ KNOWN_ELSEWHERE = {
     # the mouse's readout: the per-view wiring reads each sample of the pointer into it
     "ui_cursor_pos__": ["units/view_wiring/__init__.py"],
     # the samples lit on a log bring every log view's graph to their depth
-    "welllog_focus__": ["app/features/values_highlights.py"],
+    "welllog_focus__": ["units/values_highlights.py"],
     # a session restored lays each view's tree out again
     "ui_tree_layout__": ["app/session_host.py"],
     # a session restored, and a view whose camera another one copies, take its projection
@@ -62,9 +61,24 @@ KNOWN_ELSEWHERE = {
     "etp_dataspaces": ["engine/etp.py", "units/osdu_explorer/__init__.py"],
     # the red snackbar's text: what a read, a load's checks, the upload and sample doors and a session's
     # document or file could not do
-    "load_error": ["app/features/load_reactions.py", "app/features/session_api.py", "app/session_host.py",
-                   "engine/io/sample_open.py", "engine/io/upload_endpoint.py", "engine/sources/collector.py",
-                   "engine/vtk_log.py"],
+    "load_error": ["app/session_host.py", "engine/io/sample_open.py", "engine/io/upload_endpoint.py",
+                   "engine/sources/collector.py", "engine/vtk_log.py", "units/load_reactions.py",
+                   "units/session_api.py"],
+    # the session's selection: a render the reader cannot draw unticks its object; a session's
+    # document names it (its payload, not the state)
+    "selected_paths": ["app/session_host.py", "engine/session_query.py", "engine/vtk_log.py"],
+    # the page's wait: a file read through the upload door and every load put it up and take it down;
+    # the velocity model's card names it as the key that moved (not a write)
+    "ui_loading": ["engine/io/upload_endpoint.py", "units/load_reactions.py", "units/time_depth/models.py"],
+    # what the wait says: a file read through the upload door, a load
+    "view_loading_message": ["engine/io/upload_endpoint.py", "units/load_reactions.py"],
+    # a session restored gives each Stratigraphy view its rank and its marked unit back; a closed view's
+    # mark goes with it
+    "ui_strati_selected_by_view": ["app/session_host.py"],
+    "ui_strati_titles": ["app/session_host.py", "units/panels.py"],
+    # a session restored gives the Log ↔ Grid table its own logs and what its tree took out back
+    "ui_reconcile_logs": ["app/session_host.py"],
+    "ui_reconcile_dropped": ["app/session_host.py"],
 }
 
 
