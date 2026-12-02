@@ -91,35 +91,23 @@ def _say_render_backend(pv_view):
     return kind
 
 
-# ParaView's interactive LOD, in SOFTWARE rendering only. trame turns the LOD
-# off for every view (RenderViewSettings.LODThreshold = 102400 MB, set by
-# trame_vtk's paraview module): on a GPU that costs nothing visible, in
-# software it makes a drag on a large grid about four times slower. Above
-# this many MB of delivered geometry a software-rendered view drags a
-# decimated copy and draws the full one on release, which is what ParaView
-# itself does from 20 MB. FESPP_LOD_MB forces a threshold on any backend
-# (0 = always, 102400 = never), which is how to compare the two.
-SOFTWARE_LOD_MB = 20.0
+# ParaView's interactive LOD (engine/lod_threshold): drawn by the processor,
+# every gesture draws a decimated copy and the release the whole; trame turns
+# it off for every view (RenderViewSettings.LODThreshold = 102400 MB), which a
+# graphics card keeps. The bar's door changes it live (app/views/render_cap).
 _LOD_SAID = []
 
 
 def _tune_lod(pv_view, kind):
     """Give `pv_view` the LOD threshold its backend deserves — and the
     settings every later view is born from — and say so, once."""
-    forced = os.environ.get("FESPP_LOD_MB", "").strip()
-    if forced:
-        try:
-            mb = float(forced)
-        except ValueError:
-            print(f"[fespp] FESPP_LOD_MB={forced!r} is not a number — ignored",
-                  file=sys.stderr, flush=True)
-            return
-        why = "FESPP_LOD_MB"
-    elif kind == "software":
-        mb = SOFTWARE_LOD_MB
-        why = "software rendering"
-    else:
+    from fespp_on_trame.app.views import render_cap
+    from fespp_on_trame.engine import lod_threshold
+    # the bar's choice once made, else the backend's (FESPP_LOD_MB first)
+    chosen = render_cap.lod_for(kind)
+    if chosen is None:
         return
+    mb, why = chosen
     try:
         pvsimple.GetSettingsProxy("RenderViewSettings").LODThreshold = mb
         pv_view.LODThreshold = mb
@@ -129,9 +117,7 @@ def _tune_lod(pv_view, kind):
         return
     if not _LOD_SAID:
         _LOD_SAID.append(True)
-        print(f"[fespp] interactive LOD: on above {mb:g} MB of geometry ({why})"
-              f" — a drag draws a decimated copy, the release the full one",
-              file=sys.stderr, flush=True)
+        print(f"[fespp] {lod_threshold.said(mb, why)}", file=sys.stderr, flush=True)
 
 
 _DOCK_REF = "fespp_dock"

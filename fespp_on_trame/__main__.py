@@ -54,6 +54,7 @@ from trame.widgets import vuetify3 as v3
 from fespp_on_trame.app.boot import boot_engine
 from fespp_on_trame.app.features import osdu_etp
 from fespp_on_trame.app.views import about
+from fespp_on_trame.app.views import render_cap
 from fespp_on_trame.app.views.view_manager import MultiView
 from trame_fespp_icon.widgets import FpIcon
 from trame_fespp_newview.widgets import NewViewDialog, ViewsDoor
@@ -462,6 +463,8 @@ def main():
                 create=(server.controller.open_render_view, "[$event]"),
                 close="ui_newview_open = false",
             )
+            # the most pixels a 3D view is drawn at, chosen live (app/views/render_cap)
+            render_cap.build(server)
             v3.VDivider(vertical=True, inset=True, classes="mx-2")
             # the About door, last of the bar (app/views/about): the
             # version, the credits and the licences (the manager, 21/10)

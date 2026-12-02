@@ -1,3 +1,3 @@
-from .new_view_dialog import NewViewDialog, ViewsDoor  # noqa: F401
+from .new_view_dialog import ImageDoor, NewViewDialog, ViewsDoor  # noqa: F401
 
-__all__ = ["NewViewDialog", "ViewsDoor"]
+__all__ = ["ImageDoor", "NewViewDialog", "ViewsDoor"]

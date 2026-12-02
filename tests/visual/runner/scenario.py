@@ -1344,6 +1344,19 @@ async def _run(server, state, controller, tree, view, scenario_path):
                     times_.append((_time.perf_counter() - t0_) * 1000)
                 _log(out, f"render load ({vid_}): {polys_total_} surface polygons in all, a still frame"
                           f" {min(times_):.0f} ms (best of 3)")
+                # the geometry the view holds against its interactive LOD threshold: above it, a drag draws
+                # a decimated copy (ParaView's rule; app/views/view_manager._tune_lod sets it in software)
+                geo_mb_ = 0.0
+                for rep_ in pvv_.Representations:
+                    if not getattr(rep_, "Visibility", 0):
+                        continue
+                    try:
+                        geo_mb_ += rep_.GetRepresentedDataInformation().GetMemorySize() / 1024.0
+                    except Exception:  # noqa: BLE001 — a representation with no data information
+                        pass
+                _log(out, f"render load ({vid_}): {geo_mb_:.1f} MB of geometry drawn, interactive LOD threshold"
+                          f" {float(pvv_.LODThreshold):g} MB: a drag draws "
+                          + ("a decimated copy" if geo_mb_ > float(pvv_.LODThreshold) else "the full geometry"))
                 # the colour tables: their opacity curve, whether VTK draws them as opaque, and with
                 # "try_opaque": true the frame again with the opacity mapping off (then put back)
                 for rep_ in pvv_.Representations:

@@ -151,10 +151,18 @@ Data is otherwise loaded at runtime via the **Import dialog** (URL / local uploa
   `vtkSMPTools` to STDThread at start and prints the backend it ended on.
 - `FESPP_LOD_MB=<MB>` — force ParaView's interactive LOD threshold on any
   backend (`0` = always, `102400` = never, trame's own setting). By itself
-  the app turns the LOD on above 20 MB of delivered geometry ONLY when the
-  render window names a software engine — a drag on a 930 000-cell grid at
-  155 ms a frame instead of 621 — and leaves it off on a GPU, where it buys
-  nothing anyone sees.
+  (`engine/lod_threshold`) the app decimates EVERY gesture when the render
+  window names a software engine — the decimated copy while the view
+  moves, the whole geometry on release — and leaves the LOD off on a GPU,
+  which draws the whole at the pace. Measured 2026-11-27 on 2 CPUs, Drogon
+  in a 4K window: a threshold the frames had to cross first (60 ms a drag
+  frame) left small grids drawn whole at 16-23 images/s and made a lower
+  resolution slower than a higher one; decimating every gesture gives
+  26-32. In software rendering a burst of wheel notches draws as a drag
+  does (`engine/wheel_burst`, `camera.install_wheel_drag`): the decimated
+  copy from the first notch to trame's end of the interaction, 200 ms after
+  the last one, then the whole geometry; trame's own wheel handler draws
+  every notch whole.
 - `FESPP_INTERACTIVE_RATIO=<0.25..1>` and `FESPP_INTERACTIVE_QUALITY=<1..100>`
   — what a drag frame is made of. By itself the app streams drags at full
   resolution and JPEG 90 on a GPU (measured 2026-09-23 on a 930 000-cell
@@ -165,6 +173,31 @@ Data is otherwise loaded at runtime via the **Import dialog** (URL / local uploa
   where a rasteriser pays per pixel. A deployment behind a thin link may
   prefer the small frames. A value that is not a number or out of range is
   said and ignored.
+- `FESPP_MAX_RESOLUTION=<width>x<height>` (or `FWQVGA`, `FWVGA`, `qHD`,
+  `HD`, `HD+`, `FHD`, `WQHD`, `native`) — the most pixels a 3D view's image
+  is drawn at, as a game's resolution: a larger view is drawn smaller with
+  its proportions kept, and the browser stretches the image back
+  (`engine/render_cap`, `app/views/render_cap`). `960x540` (qHD) by
+  default; the bar's 3D image door (`widgets/newview` ImageDoor) changes it
+  live for the session, and beside it what a view draws while it moves:
+  Simplified (the decimated copy) or Full (the whole geometry), which
+  starts as the backend deserves (`FESPP_LOD_MB` below). A ceiling, never a target: a view
+  smaller than the cap keeps its own size. What is drawn a fixed size in
+  pixels (axis labels, log graphs, pictograms) grows with the stretch. A
+  value that cannot be read is said and the default kept.
+- `FESPP_MAX_FPS=<1..120>` — the most images a second trame pushes while a
+  view moves (`app/views/frames.push_rate`, 60 by default; trame's own
+  is 30).
+
+The image patches trame-vtk's browser bundle at build time
+(`deploy/patches/trame_vtk_*.sh`, run by the Dockerfile and by
+`deploy/caddy/run.ps1`; each fails the build when trame-vtk no longer
+carries what it changes): `trame_vtk_throttle.sh` sends the server a mouse
+move every 16 ms instead of 33 (a drag can show 30 images a second and
+more), `trame_vtk_first_image.sh` lets a view take a first image of its
+own proportions but smaller than itself (a view drawn under
+`FESPP_MAX_RESOLUTION` would otherwise ask for images forever and stay
+blank).
 
 - `FESPP_TIMING=1` — the FESPP reader clocks every request on the output
   window: `[fespp] timing: request: collection x ms, copy and close y ms`

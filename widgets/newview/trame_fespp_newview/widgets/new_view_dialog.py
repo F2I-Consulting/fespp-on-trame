@@ -57,3 +57,24 @@ class ViewsDoor(HtmlElement):
         super().__init__("views-door", **kwargs)
         self._attr_names += ["views", "active", "title"]
         self._event_names += ["activate", "toggle", "add"]
+
+
+class ImageDoor(HtmlElement):
+    """The top bar's door to how the 3D views draw their image: a pop-over
+    with the most pixels a view is drawn at (one list) and what a view draws
+    while it moves (a decimated copy or the whole geometry).
+
+    Props:
+        resolutions  [{value, label, title}] the choices of the list
+        resolution   the value chosen
+        moving       "simplified" | "full"
+        title        the button's tooltip
+    Events:
+        pick_resolution(value)  another resolution chosen
+        pick_moving(value)      another way of drawing a moving view
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__("image-door", **kwargs)
+        self._attr_names += ["resolutions", "resolution", "moving", "title"]
+        self._event_names += [("pick_resolution", "pick-resolution"), ("pick_moving", "pick-moving")]
