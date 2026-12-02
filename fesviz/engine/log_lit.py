@@ -1,8 +1,8 @@
 """The samples highlighted of the logs a 3D view draws, as ONE geometry
-(app/features/log_tracks): on a graph a line from the hole to the curve and a
+(units/log_tracks): on a graph a line from the hole to the curve and a
 dot on the curve, on a tube the sample's ring a little wider. The rows of the
 Values view held and the log view's cursor are drawn apart, each in its
-colour (app/features/log_tracks)."""
+colour (units/log_tracks)."""
 import numpy as np
 from vtkmodules.util.numpy_support import vtk_to_numpy
 from vtkmodules.vtkCommonCore import vtkPoints

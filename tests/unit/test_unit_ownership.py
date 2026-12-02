@@ -28,6 +28,13 @@ KNOWN_ELSEWHERE = {
     "ui_welllog_wells": ["app/features/view_doors.py", "app/session_host.py"],
     # "Add to Well Log view": the well's other logs read stay out of the log
     "welllog_dropped__": ["app/features/view_doors.py"],
+    # the pick line: the notifier's readout; a tree row's Unselect and a selection let go say "(no cell selected)"
+    "ui_pick_info__": ["app/core/notifier.py", "app/features/rep_highlight.py",
+                       "app/features/selection_state.py"],
+    # "a pick to centre on": the right-click and the double-click pick too; new data, a tree row's
+    # Unselect and a selection let go drop it
+    "ui_nav_has_pick__": ["app/features/load_reactions.py", "app/features/rep_highlight.py",
+                          "app/features/selection_state.py", "app/features/view_context_menu.py"],
 }
 
 

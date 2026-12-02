@@ -1732,7 +1732,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                               f" in {rvid}={len(in_view)}"
                               f" under the Statistics panel's id={len(strayed)}")
                     # the Statistics view's eyes and the 3D view's follow each
-                    # other, on the same objects (app/features/compare_tree)
+                    # other, on the same objects (units/statistics_tree)
                     _expect(prop in in_view, "the 3D view in use shows the property"
                                              " the Statistics tree holds")
                     _expect(not strayed, "nothing of the Statistics tick's read"
@@ -3408,7 +3408,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                     w, h = [int(x) for x in pvv.ViewSize]
                 except Exception:
                     w, h = _SHOT_RESOLUTION
-                # {"at": "log_track"}: on the graph of a log (app/features/log_tracks), where it stands
+                # {"at": "log_track"}: on the graph of a log (units/log_tracks), where it stands
                 # farthest off its hole, rather than the middle of the view
                 cx_, cy_ = w / 2, h / 2
                 if step.get("at") == "log_track":
@@ -5253,7 +5253,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                         f"cursor_sweep: the ray hits {hits_ray} pixels where the"
                         f" selection hits {hits_sel} — the ray is cast wrong")
             elif op == "log_track_probe":
-                # The trial of how the wells are drawn (app/features/log_tracks,
+                # The trial of how the wells are drawn (units/log_tracks,
                 # FESPP_LOG_TRACK=1). A log is a GRAPH on its hole by default:
                 # "count": how many graphs the view draws; "on_hole": true says
                 # each one's first line IS its hole — the reader's ring centres,
@@ -5732,7 +5732,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
 
             elif op == "log_as":
                 # A log drawn as a tube or as a graph through the trial's
-                # right-click menus (app/features/log_tracks): the trees' menu
+                # right-click menus (units/log_tracks): the trees' menu
                 # must offer the entry on its row and the 3D view's on the log,
                 # then the entry runs.
                 # {"op":"log_as","title":"Total Porosity","under":"55/33-A-4","tube":true}
@@ -6880,7 +6880,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # {"op":"render_timing","label":"cut","frames":5,"drag":0.5}
                 import time as _time
                 import statistics as _stats
-                from fesviz.app.features import log_tracks as _log_tracks
+                from fesviz.units import log_tracks as _log_tracks
                 vid_ = _render_vid(server, state)
                 pvv_ = mv.get_pv_view(vid_)
                 cam_ = pvv_.GetActiveCamera()
@@ -8992,7 +8992,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                     v.CenterOfRotation = centre_
                     _log(out, f"camera: on the log tubes, {size_:.0f} across as drawn")
                 if step.get("frame") == "log_track":
-                    # on the trial's tracks (app/features/log_tracks), as drawn,
+                    # on the trial's tracks (units/log_tracks), as drawn,
                     # where they stand off their hole: a log is a short stretch
                     # of its well, lost in a view of the whole — "margin": that
                     # many times their size around
@@ -9037,7 +9037,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                     v.CenterOfRotation = centre_
                     _log(out, f"camera: on the log tracks, {size_:.0f} across as drawn")
                 if step.get("frame") == "log_lit":
-                    # on the highlighted samples of the logs (app/features/log_tracks), each line said
+                    # on the highlighted samples of the logs (units/log_tracks), each line said
                     import math
                     vid_ = _render_vid(server, state)
                     src_ = pvsimple.FindSource(f"fesppLogLit_{vid_}")

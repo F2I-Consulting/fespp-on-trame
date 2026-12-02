@@ -29,7 +29,7 @@ def register(core, *, _block_column, _blocks_for_rep, _clear_selection_of,
     ctx = core.ctx
     # view -> {log path: [its samples highlighted]}: a log drawn as a graph is
     # no block of the source's representations, its graph draws them
-    # (app/features/log_tracks)
+    # (units/log_tracks)
     ctx.log_samples_lit = {}
     state.ui_log_lit = {}
     # view -> (the node the Values view reads, its rows highlighted): a row

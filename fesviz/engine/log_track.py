@@ -1,4 +1,4 @@
-"""A well log as the plugin's block holds it (a trial: app/features/log_tracks).
+"""A well log as the plugin's block holds it (a trial: units/log_tracks).
 
 FESPP's reader makes a log channel a TUBE: one ring of points per node of
 the frame, each wearing the node's value, a node without one written as a

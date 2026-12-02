@@ -1,7 +1,8 @@
 """The Statistics view's wiring: the docked tree, the rows that follow an item
-and what makes them follow (app/features/compare, compare_tree, compare_parts).
+and what makes them follow (app/features/compare, units/statistics_tree,
+app/features/compare_parts).
 
-The three modules are registered as boot does, over a fake assembly and a state
+The three modules are wired as boot does, over a fake assembly and a state
 that runs its watchers on a flush; the panels' grammar and the application's
 events are the real ones. The value reads are monkeypatched, what is pinned
 here is who calls what.
@@ -19,7 +20,6 @@ import fesviz
 from fesviz.app.core.lifecycle import Lifecycle
 from fesviz.app.features import compare as compare_feature
 from fesviz.app.features import compare_parts as parts_feature
-from fesviz.app.features import compare_tree as tree_feature
 from fesviz.app.scene.panel_trees import PanelTrees
 from fesviz.engine import cell_weights
 from fesviz.engine import compare_dispatch as cd
@@ -33,6 +33,7 @@ from fesviz.engine import stats_dispatch as sd
 from fesviz.engine import stats_supports
 from fesviz.engine import tick_confirm
 from fesviz.engine import view_resources
+from fesviz.units.statistics_tree import StatisticsTree
 from tests.unit.test_compare_rows import _tree
 
 
@@ -237,18 +238,19 @@ def app(monkeypatch):
     (_close, _compare, current_kind, index, item_key, items, loaded_paths, names, note, parts,
      published, request_load, resort, set_axis, tick_note, uid, kind_state, project, rebuild,
      refresh, refresh_now, refresh_rows, set_items, set_parts, sync_selection, open_compare) = returned
-    add, _eyes, _panel_eyes = tree_feature.register(
-        core, _ask_tick=lambda *a, **k: road.ask_tick(*a, **k),
-        _compare=_compare, _tree_tick=lambda *a: road.tree_tick(*a),
-        _compare_current_kind=current_kind, _compare_index=index, _compare_item_key=item_key,
-        _compare_items=items, _compare_loaded_paths=loaded_paths, _compare_names=names,
-        _compare_note=note, _compare_parts=parts, _compare_published=published,
-        _compare_request_load=request_load, _compare_resort=resort, _compare_set_axis=set_axis,
-        _compare_tick_note=tick_note, _compare_uid=uid, _kind_state=kind_state,
-        _project_kind_state=project, _rebuild_compare_tree=rebuild,
-        _refresh_compare=refresh, _refresh_compare_now=refresh_now,
-        _set_compare_items=set_items, _set_compare_parts=set_parts,
-        _sync_compare_tree_selection=sync_selection, open_compare=open_compare)
+    statistics_tree = StatisticsTree(
+        core, ask_tick=lambda *a, **k: road.ask_tick(*a, **k),
+        compare=_compare, tree_tick=lambda *a: road.tree_tick(*a),
+        compare_current_kind=current_kind, compare_index=index, compare_item_key=item_key,
+        compare_items=items, compare_loaded_paths=loaded_paths, compare_names=names,
+        compare_note=note, compare_parts=parts, compare_published=published,
+        compare_request_load=request_load, compare_resort=resort, compare_set_axis=set_axis,
+        compare_tick_note=tick_note, compare_uid=uid, kind_state=kind_state,
+        project_kind_state=project, rebuild_compare_tree=rebuild,
+        refresh_compare=refresh, refresh_compare_now=refresh_now,
+        set_compare_items=set_items, set_compare_parts=set_parts,
+        sync_tree_selection=sync_selection, open_compare=open_compare)
+    add = statistics_tree.compare_add
     parts_feature.register(
         core, _compare=_compare, _compare_add=add, _compare_parts=parts,
         _property_or_note=lambda path, what: path in p.values(), _rebuild_compare_tree=rebuild,
@@ -294,21 +296,30 @@ def _row_id(app, path, support):
 
 # ---- what boot passes ----------------------------------------------------------
 
-def _units():
-    """(module, class name) of every unit, a class of fesviz/units."""
+def _unit_file(module):
+    """fesviz/units/<module>.py, or the __init__ of the package fesviz/units/<module>/."""
     folder = Path(fesviz.__file__).parent / "units"
-    return [(p.stem, n.name) for p in sorted(folder.glob("*.py")) if p.stem != "__init__"
-            for n in ast.parse(p.read_text(encoding="utf-8")).body if isinstance(n, ast.ClassDef)]
+    path = folder / f"{module}.py"
+    return path if path.exists() else folder / module / "__init__.py"
+
+
+def _units():
+    """(module, class name) of every unit, a class of fesviz/units (a module, or a package's __init__)."""
+    folder = Path(fesviz.__file__).parent / "units"
+    modules = [p.stem for p in sorted(folder.glob("*.py")) if p.stem != "__init__"]
+    modules += [p.parent.name for p in sorted(folder.glob("*/__init__.py"))]
+    return [(module, n.name) for module in modules
+            for n in ast.parse(_unit_file(module).read_text(encoding="utf-8")).body if isinstance(n, ast.ClassDef)]
 
 
 def _unit_class(module, name):
-    """The class `name` of fesviz/units/<module>.py, parsed."""
-    unit = ast.parse(_package_file("units", f"{module}.py"))
+    """The class `name` of fesviz/units/<module>, parsed."""
+    unit = ast.parse(_unit_file(module).read_text(encoding="utf-8"))
     return next(n for n in unit.body if isinstance(n, ast.ClassDef) and n.name == name)
 
 
 def _unit_init(module, name):
-    """The `__init__` of the class `name` of fesviz/units/<module>.py."""
+    """The `__init__` of the class `name` of fesviz/units/<module>."""
     return next(n for n in _unit_class(module, name).body
                 if isinstance(n, ast.FunctionDef) and n.name == "__init__")
 
@@ -1459,7 +1470,7 @@ def test_a_document_does_not_read_again_what_the_session_let_go(app):
 
 # ---- what a feature takes, what closing writes ------------------------------------
 
-@pytest.mark.parametrize("module", ["compare", "compare_tree", "compare_parts", "volumetrics", "node_helpers",
+@pytest.mark.parametrize("module", ["compare", "compare_parts", "volumetrics", "node_helpers",
                                     "log_sample", "ticked_cards"])
 def test_a_feature_takes_no_name_it_does_not_read(module):
     feature = ast.parse(_package_file("app", "features", f"{module}.py"))

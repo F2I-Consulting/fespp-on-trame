@@ -187,7 +187,7 @@ def register(core, *, _expand_blocked_well_trajectories, _is_object_path,
         3D view's data tree): the checkbox is the session's load, the same in
         every tree. What a 3D view's tick reads is born visible there; what
         a panel's tick reads goes in THAT panel — the 3D view in use follows
-        the Statistics view's eyes (app/features/compare_tree), no other
+        the Statistics view's eyes (units/statistics_tree), no other
         panel's."""
         before = set(_prev_selected["paths"])
         added = [p for p in paths if p not in before]

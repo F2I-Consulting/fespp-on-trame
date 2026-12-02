@@ -35,7 +35,6 @@ CEILINGS = {
     "app/features/calculator.py": 4,
     "app/features/colormap_card.py": 11,
     "app/features/colormap_edits.py": 5,
-    "app/features/compare_tree.py": 1,
     "app/features/crossplot_panel.py": 2,
     "app/features/data_health.py": 2,
     "app/features/exact_colours.py": 2,
@@ -44,7 +43,6 @@ CEILINGS = {
     "app/features/load_reactions.py": 7,
     "app/features/node_helpers.py": 2,
     "app/features/osdu_explorer.py": 1,
-    "app/features/picking.py": 3,
     "app/features/rep_highlight.py": 1,
     "app/features/thresholds.py": 4,
     "app/features/time_realization.py": 5,
@@ -105,7 +103,9 @@ CEILINGS = {
     "engine/wire/render_scheduler.py": 1,
     "engine/wire/state_batcher.py": 1,
     "units/navigation.py": 6,
+    "units/picking.py": 3,
     "units/slicers.py": 2,
+    "units/statistics_tree.py": 1,
 }
 
 

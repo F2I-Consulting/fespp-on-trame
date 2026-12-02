@@ -240,7 +240,6 @@ def boot_engine(server, *, fespp_plugin_path):
         "ui_compare_note_severity": "warn",   # "warn" | "error"
         "ui_compare_note_next": "",  # an error's next step, said apart (UI rule R10)
         "ui_compare_tree_xml": "",
-        "ui_compare_tree_layout": "kind",
         # the tree's Reservoir / Surface / Well tabs (+ Other while needed)
         "ui_compare_tree_tabs": compare_tree.tree_tabs(""),
         "ui_compare_tree_families": [],
@@ -715,7 +714,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _derived_fanout=lambda *a, **k: _derived_fanout(*a, **k),
         _derived_forget=_derived_forget,
         _display_title=_display_title,
-        _extract_cells=lambda *a, **k: _extract_cells(*a, **k),
+        _extract_cells=lambda *a, **k: picking.extract_cells(*a, **k),
         _extract_colour=_extract_colour,
         _extract_layout=_extract_layout,
         _extract_seq=_extract_seq,
@@ -731,38 +730,38 @@ def boot_engine(server, *, fespp_plugin_path):
         _rep_path_of=_rep_path_of,
         _row_of_rep=_row_of_rep)
 
-    # picking in a 3D view and the picked cell's readout (app/features/picking)
-    from fesviz.app.features import picking as _feature_picking
-    _cell_ijk, _cell_value_text, _extract_cells, _ids_to_source, _nothing_under, _surface_fallback, _wellbore_title = _feature_picking.register(
+    # picking in a 3D view and the picked cell's readout (units/picking)
+    from fesviz.units.picking import Picking
+    picking = Picking(
         core,
-        _clear_extract_highlights=_clear_extract_highlights,
-        _clear_selection_of=_clear_selection_of,
-        _cmap_array_path=lambda *a, **k: _cmap_array_path(*a, **k),
-        _display_title=_display_title,
-        _drop_block_highlight=lambda *a, **k: _drop_block_highlight(*a, **k),
-        _globe_scene=lambda *a, **k: _globe_scene(*a, **k),
-        _leaf_dataset=_leaf_dataset,
-        _locator_for=lambda *a, **k: _locator_for(*a, **k),
-        _own_selection=_own_selection,
-        _path_for_flat_index=_path_for_flat_index,
-        _pdc_flats=_pdc_flats,
-        _pick_region=_pick_region,
-        _publish_sel_counts=_publish_sel_counts,
-        _refresh_values=_refresh_values,
-        _rep_path_of=_rep_path_of,
-        _selection_ids=_selection_ids)
+        unhighlight_extracts=_clear_extract_highlights,
+        clear_selection_of=_clear_selection_of,
+        colormap_array_path=lambda *a, **k: _cmap_array_path(*a, **k),
+        display_title=_display_title,
+        drop_block_highlight=lambda *a, **k: _drop_block_highlight(*a, **k),
+        globe_scene=lambda *a, **k: _globe_scene(*a, **k),
+        leaf_dataset=_leaf_dataset,
+        locator_for=lambda *a, **k: _locator_for(*a, **k),
+        own_selection=_own_selection,
+        path_for_flat_index=_path_for_flat_index,
+        collection_flats=_pdc_flats,
+        pick_region=_pick_region,
+        publish_cell_counts=_publish_sel_counts,
+        refresh_values=_refresh_values,
+        rep_path_of=_rep_path_of,
+        selection_ids=_selection_ids)
 
     # One cell locator per dataset the crosshair may hit, keyed by the (app/features/cursor)
     from fesviz.app.features import cursor as _feature_cursor
     _cursor_pos, _locator_for = _feature_cursor.register(
         core,
-        _cell_ijk=_cell_ijk,
-        _cell_value_text=_cell_value_text,
+        _cell_ijk=picking.cell_ijk,
+        _cell_value_text=picking.cell_value_text,
         _display_title=_display_title,
         _display_xy=_display_xy,
         _globe_scene=lambda *a, **k: _globe_scene(*a, **k),
         _rep_path_of=_rep_path_of,
-        _wellbore_title=_wellbore_title)
+        _wellbore_title=picking.wellbore_title)
 
     # ---- The XML explorer (overhaul slice 10: the first feature out of app/boot) (app/features/xml_explorer) ----
     from fesviz.app.features import xml_explorer as _feature_xml_explorer
@@ -800,7 +799,7 @@ def boot_engine(server, *, fespp_plugin_path):
         real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
         refresh_values=_refresh_values,
         panel_tick_read=_panel_tick_read,
-        extract_cells=_extract_cells)
+        extract_cells=picking.extract_cells)
     # its Map: a K layer of an IJK grid, coloured (app/features/values_map)
     from fesviz.app.features import values_map as _feature_values_map
     _feature_values_map.register(core, _rep_path_of=_rep_path_of, _node_blocks=_node_blocks)
@@ -892,7 +891,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _rep_path_of=_rep_path_of,
         _settle_isolate=lambda *a, **k: slicers.settle_isolate(*a, **k),
         _sync_isolate_colour=lambda *a, **k: slicers.sync_isolate_colour(*a, **k),
-        _sync_panel_tree_eyes=lambda *a, **k: _sync_panel_tree_eyes(*a, **k))
+        _sync_panel_tree_eyes=lambda *a, **k: statistics_tree.sync_panel_tree_eyes(*a, **k))
 
     # Globe views (engine/blockscope/globe_scene.py): the projected CRS of (app/features/globe)
     from fesviz.app.features import globe as _feature_globe
@@ -1184,9 +1183,9 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import time_depth_pins as _feature_time_depth_pins
     _feature_time_depth_pins.register(core)
     # the wells in a 3D view: logs as graphs, curves or tubes on their hole,
-    # markers, wellhead pictograms (app/features/log_tracks)
-    from fesviz.app.features import log_tracks as _feature_log_tracks
-    _feature_log_tracks.register(core)
+    # markers, wellhead pictograms (units/log_tracks)
+    from fesviz.units.log_tracks import LogTracks
+    LogTracks(core)
 
     # stratigraphy (app/features/stratigraphy)
     from fesviz.app.features import stratigraphy as _feature_stratigraphy
@@ -1213,17 +1212,17 @@ def boot_engine(server, *, fespp_plugin_path):
         _display_title=_display_title,
         _globe_scene=_globe_scene,
         _hl_state=_hl_state,
-        _ids_to_source=_ids_to_source,
+        _ids_to_source=picking.ids_to_source,
         _is_property_path=_is_property_path,
         _nav_note=navigation.nav_note,
-        _nothing_under=_nothing_under,
+        _nothing_under=picking.nothing_under,
         _path_for_flat_index=_path_for_flat_index,
         _pick_region=_pick_region,
         _pv_view_of=navigation.pv_view_of,
         _rep_path_of=_rep_path_of,
         _row_of_rep=_row_of_rep,
         _selection_ids=_selection_ids,
-        _surface_fallback=_surface_fallback,
+        _surface_fallback=picking.surface_fallback,
         _xml_open_from_path=_xml_open_from_path)
 
     # the calculator panel's controls (app/features/calculator_panel)
@@ -1245,37 +1244,38 @@ def boot_engine(server, *, fespp_plugin_path):
         _property_label=_property_label,
         _refresh_crossplot=_refresh_crossplot,
         _register_crossplot=_register_crossplot,
-        _sync_compare_tree_eyes=lambda *a, **k: _sync_compare_tree_eyes(*a, **k))
+        _sync_compare_tree_eyes=lambda *a, **k: statistics_tree.sync_compare_eyes(*a, **k))
 
-    # the session door (app/session_host): Compare keeps a state per kind (app/features/compare_tree)
-    from fesviz.app.features import compare_tree as _feature_compare_tree
-    _compare_add, _sync_compare_tree_eyes, _sync_panel_tree_eyes = _feature_compare_tree.register(
+    # the Statistics view's tree card, its one `set` channel and the session
+    # door (app/session_host); the eyes of the panels' trees (units/statistics_tree)
+    from fesviz.units.statistics_tree import StatisticsTree
+    statistics_tree = StatisticsTree(
         core,
-        _tree_tick=_tree_tick,
-        _ask_tick=_ask_tick,
-        _compare=_compare,
-        _compare_current_kind=_compare_current_kind,
-        _compare_index=_compare_index,
-        _compare_item_key=_compare_item_key,
-        _compare_items=_compare_items,
-        _compare_loaded_paths=_compare_loaded_paths,
-        _compare_names=_compare_names,
-        _compare_note=_compare_note,
-        _compare_parts=_compare_parts,
-        _compare_published=_compare_published,
-        _compare_request_load=_compare_request_load,
-        _compare_resort=_compare_resort,
-        _compare_set_axis=_compare_set_axis,
-        _compare_tick_note=_compare_tick_note,
-        _compare_uid=_compare_uid,
-        _kind_state=_kind_state,
-        _project_kind_state=_project_kind_state,
-        _rebuild_compare_tree=_rebuild_compare_tree,
-        _refresh_compare=_refresh_compare,
-        _refresh_compare_now=_refresh_compare_now,
-        _set_compare_items=_set_compare_items,
-        _set_compare_parts=_set_compare_parts,
-        _sync_compare_tree_selection=_sync_compare_tree_selection,
+        ask_tick=_ask_tick,
+        tree_tick=_tree_tick,
+        compare=_compare,
+        compare_current_kind=_compare_current_kind,
+        compare_index=_compare_index,
+        compare_item_key=_compare_item_key,
+        compare_items=_compare_items,
+        compare_loaded_paths=_compare_loaded_paths,
+        compare_names=_compare_names,
+        compare_note=_compare_note,
+        compare_parts=_compare_parts,
+        compare_published=_compare_published,
+        compare_request_load=_compare_request_load,
+        compare_resort=_compare_resort,
+        compare_set_axis=_compare_set_axis,
+        compare_tick_note=_compare_tick_note,
+        compare_uid=_compare_uid,
+        kind_state=_kind_state,
+        project_kind_state=_project_kind_state,
+        rebuild_compare_tree=_rebuild_compare_tree,
+        refresh_compare=_refresh_compare,
+        refresh_compare_now=_refresh_compare_now,
+        set_compare_items=_set_compare_items,
+        set_compare_parts=_set_compare_parts,
+        sync_tree_selection=_sync_compare_tree_selection,
         open_compare=open_compare)
 
     # what the rows of the Statistics view follow beside its selection
@@ -1284,7 +1284,7 @@ def boot_engine(server, *, fespp_plugin_path):
     _feature_compare_parts.register(
         core,
         _compare=_compare,
-        _compare_add=_compare_add,
+        _compare_add=statistics_tree.compare_add,
         _compare_parts=_compare_parts,
         _property_or_note=_property_or_note,
         _rebuild_compare_tree=_rebuild_compare_tree,

@@ -155,7 +155,7 @@ class FesppSessionHost:
                         # (app/features/object_look), loaded ones only
                         "object_colors": {p: c for p, c in (getattr(self.state, "ui_object_colors", None)
                                                             or {}).items() if p in set(selected)},
-                        # how the wells are drawn in the 3D views (app/features/log_tracks)
+                        # how the wells are drawn in the 3D views (units/log_tracks)
                         "wells": self._collect_wells(selected)},
             "objects": self.current_objects(self._file_objects(selected), citations=citations),
             "layout": mv.fill.layout() if hasattr(mv, "fill") else getattr(mv, "_layout", None),

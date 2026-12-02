@@ -50,7 +50,7 @@ class Values(Unit):
     - `real_idx_for(view_id, path)`: the realization a view shows of a property (app/boot);
     - `refresh_values(view_id)`: the view's page asked again as it stands (app/features/selection_state);
     - `panel_tick_read(paths, on_cancel)`: nodes read into no 3D view, a panel's tick (app/features/stepped_read);
-    - `extract_cells(extract)`: {source flat: cell ids} a selection extract holds (app/features/picking).
+    - `extract_cells(extract)`: {source flat: cell ids} a selection extract holds (units/picking).
 
     Without `panel_tick_read` no node is offered to be read; without
     `extract_cells` the cells of an extract are not read.
@@ -180,7 +180,7 @@ class Values(Unit):
         the Values view reads, that view turns to the nearest row and marks
         it; anywhere else (another column, off the tracks: `hit` {}) it marks
         none. The sample is lit in the 3D views drawing the logs under the
-        pointer, the Values view open or not (app/features/log_tracks)."""
+        pointer, the Values view open or not (units/log_tracks)."""
         hit = hit if isinstance(hit, dict) else {}
         measured_depth = _hit_md(hit)
         light_cursor = getattr(self.ctx, "welllog_cursor_lit", None)
@@ -758,7 +758,7 @@ class Values(Unit):
                        names.index(query["filter"]) if query["filter"] in names else len(position_columns),
                        np.zeros(0, dtype=np.int64), "POINTS", False, total=len(values),
                        supports=supports, index="sample")
-        # a sample highlighted is lit on its graph or tube (app/features/log_tracks) and in the log view;
+        # a sample highlighted is lit on its graph or tube (units/log_tracks) and in the log view;
         # one at a time
         table["single"] = True
         return table
