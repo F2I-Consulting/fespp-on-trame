@@ -1,15 +1,15 @@
 """Time-depth model — the session's columns, laws side by side, and the
 velocity model they make (engine/time_depth `Model`, engine/velocity_model),
 edited in a view of its own (app/views/time_depth_panel), kept in the session
-document, read by the domain conversion (app/features/view_domain) through
+document, read by the domain conversion (units/view_domain) through
 the velocity model it registers (engine/blockscope/domain_convert.CUBES), put
-into the tree as a grid by app/features/time_depth_tree.
+into the tree as a grid by units/time_depth_tree.
 
 No model to start with, and nothing converts: the view holds the inputs of
 one to generate (its zone, its layers, its TDLaws — one to start with, on
 the starting line at the zone's centre, as soon as there is a zone), and the
 3D view in use shows what they would make, no row in the tree
-(app/features/time_depth_pins).
+(units/time_depth_pins).
 `generate` makes "Velocity model N" of them once a TDLaw converts; from then
 on every edit updates it (units/time_depth/models).
 
@@ -96,7 +96,6 @@ import types
 
 import numpy as np
 
-from fesviz.app.features.time_depth_tree import VIEW
 from fesviz.engine import crs_reference, welllog_dispatch
 from fesviz.engine import time_depth_prefill as prefill
 from fesviz.engine.blockscope import domain_convert
@@ -105,6 +104,7 @@ from fesviz.engine.utils import numfmt
 from fesviz.units.base import Unit
 from fesviz.units.time_depth.models import BY_HAND, NEW, PROPERTY, ModelChoice, Models, blank
 from fesviz.units.time_depth.prefills import Prefills
+from fesviz.units.time_depth_tree import VIEW
 
 STATE = "ui_time_depth_law"
 PAD = 0.02      # the Auto extent, a little wider than the data
@@ -321,7 +321,7 @@ class TimeDepthLaw(Unit):
         cube = model.cube()
         if self.models.current is None:
             # the inputs of a model not generated yet convert nothing: what
-            # they would make is shown, no more (app/features/time_depth_pins)
+            # they would make is shown, no more (units/time_depth_pins)
             if cube is not None:
                 held["preview"], held["preview_key"] = cube, "preview:" + cube.signature()
             cube = None

@@ -1,13 +1,14 @@
 """The velocity model the conversions read stays ticked
-(app/features/time_depth_tree, one of `ctx.untick_vetoes`): a tree's untick of
+(units/time_depth_tree, one of `ctx.untick_vetoes`): a tree's untick of
 its grid or of its velocity is put back and says why; what else its row holds
 is unticked freely. Here a grid of the data read as it is, the model the
 session generated being in the browser suite (40-second-model-shown)."""
 import types
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fesviz.app.features import time_depth_tree
+from fesviz.app.core.lifecycle import Lifecycle
 from fesviz.engine.tree import Tree
+from fesviz.units.time_depth_tree import TimeDepthTree
 
 
 class _Controller:
@@ -18,6 +19,9 @@ class _Controller:
 class _State(dict):
     def __getattr__(self, key):
         return self.get(key)
+
+    def change(self, *_keys):
+        return lambda fn: fn
 
 
 def _session():
@@ -35,8 +39,9 @@ def _session():
     paths = {name: tree.find_path(nid) for name, nid in
              (("box", box), ("grid", grid), ("other", other), *props.items())}
     core = types.SimpleNamespace(controller=_Controller(), ctx=types.SimpleNamespace(), state=_State(),
-                                 tree=tree, multi_view=lambda: None)
-    time_depth_tree.register(core)
+                                 tree=tree, multi_view=lambda: None, lifecycle=Lifecycle(), eyes=None,
+                                 activation=None, cards=None, panel_trees=None)
+    TimeDepthTree(core)
     core.ctx.time_depth_cube_key = lambda: "tdl:1"
     core.ctx.time_depth_converting_id = lambda: 1
     core.ctx.time_depth_data_grid = lambda: paths["grid"]

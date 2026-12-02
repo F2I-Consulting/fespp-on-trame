@@ -1,12 +1,13 @@
-"""app/features/view_doors: "Add to Well Log view" lights the node it sent in
+"""units/view_doors: "Add to Well Log view" lights the node it sent in
 the log view's own tree (`welllog_tree_active__<panel>`), unfolded to there
 by the tree — a log, a frame or a wellbore, whether the log view was open or
 opened by the gesture."""
 import types
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fesviz.app.features import view_doors
+from fesviz.app.core.lifecycle import Lifecycle
 from fesviz.engine.tree import Tree
+from fesviz.units.view_doors import ViewDoors
 
 
 class _Controller:
@@ -63,9 +64,9 @@ def _session():
         state["selected_paths"] = sorted(set(state.get("selected_paths") or []) | set(want))
         on_go()
 
-    core = types.SimpleNamespace(state=state, controller=ctrl, tree=tree, activation=None, multi_view=lambda: views)
-    view_doors.register(core, _panel_tick_read=tick_read, _refresh_welllog=lambda: None,
-                        _xml_open_from_path=lambda *a: None)
+    core = types.SimpleNamespace(state=state, controller=ctrl, ctx=types.SimpleNamespace(), tree=tree,
+                                 lifecycle=Lifecycle(), activation=None, multi_view=lambda: views)
+    ViewDoors(core, panel_tick_read=tick_read, refresh_welllog=lambda: None, xml_open_from_path=lambda *a: None)
     paths = {name: tree.find_path(nid) for name, nid in (("well", well), ("frame", frame), ("log", log))}
     return state, ctrl.fns["add_to_welllog"], paths
 

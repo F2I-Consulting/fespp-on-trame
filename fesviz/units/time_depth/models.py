@@ -335,7 +335,7 @@ class ModelChoice:
         self._tell_tree(left)
 
     def _tell_tree(self, left):
-        """The tree told the model `left` is no longer the active one (app/features/time_depth_tree)."""
+        """The tree told the model `left` is no longer the active one (units/time_depth_tree)."""
         hook = getattr(self.ctx, "time_depth_tree_left", None)
         if left is not None and hook is not None:
             hook(left)

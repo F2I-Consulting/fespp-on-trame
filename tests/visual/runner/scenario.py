@@ -590,7 +590,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # The tick of a 3D view's data tree as the widget sends it
                 # (`tree_tick` = {vid, kind, paths}, tick_question._tree_tick):
                 # what reaches the per-view reactions, as the vertical domain
-                # question (app/features/view_domain).
+                # question (units/view_domain).
                 # {"op":"tree_tick","title":"BCU","answer":true}; with
                 # "untick": true the row and what hangs under it are unticked;
                 # with "geometry": true the row is the geometry of the object
@@ -4120,7 +4120,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                             f"colorbar_probe: the Legends card marks {marked!r},"
                             f" the view shows {titles!r}")
                 # the title bar names what the card edits: the object whose own
-                # colour it shows on a geometry node (app/features/object_look),
+                # colour it shows on a geometry node (units/object_look),
                 # the property whose table it shows otherwise
                 look = snap.get(f"ui_object_look__{vid}") or {}
                 on_object = bool(look.get("path")) and look.get("node") == "geometry"
@@ -8371,7 +8371,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
 
             elif op == "time_depth_pins_probe":
                 # WHAT THE TIME-DEPTH MODEL DRAWS ON ITS OWN in the 3D view
-                # (app/features/time_depth_pins): the box of a model not
+                # (units/time_depth_pins): the box of a model not
                 # generated yet, its columns' lines, points and halo.
                 # {"op":"time_depth_pins_probe","shown":["box","lines","points","halo"]}
                 vid_ = _render_vid(server, state)
@@ -8397,7 +8397,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
             elif op == "model_shown_probe":
                 # THE ACTIVE MODEL OF THE SESSION AS ITS ROWS SAY IT: its grid
                 # and its velocity ticked, their eyes open in the 3D view
-                # (app/features/time_depth_tree: Generate shows the model).
+                # (units/time_depth_tree: Generate shows the model).
                 # {"op":"model_shown_probe"}
                 vid_ = _render_vid(server, state)
                 cube_ = getattr(state, "ui_cube_tree", None) or {}

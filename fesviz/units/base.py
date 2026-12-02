@@ -50,3 +50,9 @@ class Unit:
             self.state.change(*keys.split())(getattr(self, method))
         for event, method in self.events:
             self.lifecycle.on(event, getattr(self, method))
+
+    def _hook(self, name, default, *args):
+        """What `ctx.<name>(*args)` gives — a hook another part of the
+        application hands over through `ctx` —, `default` while none is."""
+        hook = getattr(self.ctx, name, None)
+        return hook(*args) if hook else default
