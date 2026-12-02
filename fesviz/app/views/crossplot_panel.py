@@ -4,7 +4,7 @@ another, coloured by a third property: pinned snapshots, one focused chart.
 Mount point only: the control surface is the decoupled
 ``fesviz_crossplot`` widget (``widgets/crossplot``); every value it
 shows is computed by ``engine/crossplot_dispatch`` and pushed by the watcher
-``app/features/crossplot_panel`` wires.
+``units/crossplot`` wires.
 
 The scatters are the widget's own ``trame-plotly`` figures, one per chart;
 the lasso / box selection round-trip (geometry out with the chart's key,

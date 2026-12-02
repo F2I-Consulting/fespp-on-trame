@@ -156,3 +156,37 @@ def test_the_log_view_brings_the_active_node_s_graph_to_its_middle():
     assert nf.log_view_focus(tree, tree.find_path(tree.find_parent_node_id_with_type(
         tree.find_node_id(frame), "Wellbore"))) == {"well": "55/33-A-4", "curve": ""}
     assert nf.log_view_focus(tree, "") is None and nf.log_view_focus(tree, "/nowhere") is None
+
+
+def _blocked_world():
+    """A grid with two blocked wellbores, one referencing the trajectory of
+    a well, the other a trajectory the tree does not hold."""
+    asm = FakeDataAssembly()
+    folder = asm.add_node_with_attrs("_gridfolder_g1", 0, title="Geogrid", type="GridContainer")
+    blocked = asm.add_node_with_attrs("_bw1", folder, title="A-4 blocked", type="BlockedWellbore",
+                                      trajectoryUuid="tr1")
+    orphan = asm.add_node_with_attrs("_bw2", folder, title="", type="BlockedWellbore", trajectoryUuid="gone")
+    well = asm.add_node_with_attrs("_wb", 0, title="A-4", type="Wellbore")
+    trajectory = asm.add_node_with_attrs("_tr1", well, title="Drilled", type="WellboreTrajectory")
+    tree = Tree(None)
+    tree.set_tree(asm)
+    return tree, {k: tree.find_path(v) for k, v in (("blocked", blocked), ("orphan", orphan), ("trajectory", trajectory),
+                                                     ("folder", folder))}
+
+
+def test_a_blocked_wellbore_pulls_its_trajectory_in_and_says_which_one_did():
+    tree, p = _blocked_world()
+    assert nf.with_trajectories(tree, [p["blocked"]]) == ([p["blocked"], p["trajectory"]],
+                                                          {p["trajectory"]: "A-4 blocked"})
+    # a trajectory ticked on its own stays, and is not pulled again
+    assert nf.with_trajectories(tree, [p["trajectory"], p["blocked"]]) == ([p["trajectory"], p["blocked"]], {})
+    # what references no trajectory the tree holds, or is no blocked wellbore, pulls nothing
+    assert nf.with_trajectories(tree, [p["orphan"], p["folder"], "/data/_nowhere"]) == (
+        [p["orphan"], p["folder"], "/data/_nowhere"], {})
+    assert nf.with_trajectories(tree, []) == ([], {})
+
+
+def test_a_blocked_wellbore_with_no_title_is_named_by_what_it_is():
+    tree, p = _blocked_world()
+    tree._data_assembly.SetAttribute(tree.find_node_id(p["orphan"]), "trajectoryUuid", "tr1")
+    assert nf.with_trajectories(tree, [p["orphan"]])[1] == {p["trajectory"]: "a blocked wellbore"}

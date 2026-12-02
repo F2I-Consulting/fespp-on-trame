@@ -23,7 +23,6 @@ from fesviz.engine.selector import Selector
 from fesviz.engine import node_kinds
 from fesviz.engine import node_facts
 from fesviz.engine import derived_props
-from fesviz.engine import osdu_explorer
 from fesviz.engine import tree_hidden
 from fesviz.engine import compare_dispatch, stats_supports
 from fesviz.engine.state_defaults import init_state_defaults
@@ -226,30 +225,15 @@ def boot_engine(server, *, fespp_plugin_path):
         # while it waits, {} the rest of the time. The application layout
         # draws the one box from it (engine/tick_confirm).
         "ui_tick_confirm": {},
-        # OSDU / ETP (upload widget "OSDU" tab) — server-driven mirror of the
-        # ETP12Store connection lifecycle.
-        "etp_connected": False,
-        "etp_connecting": False,
-        # the step of a connection in progress, on the Connect button
-        # ("Requesting new ETP session", "Reading the dataspace list"):
-        # "" outside a connection
-        "etp_step": "",
-        "etp_dataspaces": [],
         # what a session file may keep of an OSDU / ETP connection — the
-        # server and the dataspaces read, NEVER the token (it stays in
-        # `_etp_creds`, in memory, for the reconnect)
+        # server and the dataspaces read, NEVER the token (it stays in the
+        # credentials of units/osdu_etp, in memory, for the reconnect)
         "ui_etp_endpoint": {},
         "ui_etp_loaded_dataspaces": [],
-        "etp_status": "",
-        # the dataspace explorer of the OSDU door (engine/osdu_explorer): the
-        # server's dataspaces with their dates, sizes and facts, filled by a
-        # background scan, and the catalogue search; the widget renders it
-        "osdu_explorer": osdu_explorer.empty_state(),
-        # Snackbars: amber for selection semantics, red for load errors.
+        # Snackbars: amber for selection semantics (red for load errors:
+        # units/epc_load).
         "empty_color_snackbar_visible": False,
         "empty_color_snackbar_text": "",
-        "load_error": "",
-        "load_error_visible": False,
         # visible_paths__<vid> / active_path__<vid> / colour_request__<vid>
         # are PER VIEW — seeded via per_view_state.seed in controller.wire_view
         # as each view is created (ui_colormaps is seeded next to its consumer,
@@ -554,46 +538,61 @@ def boot_engine(server, *, fespp_plugin_path):
         derived_store=_derived_store,
         multi_view=_multi_view)
 
-    # EPC load (app/features/epc_load)
-    from fesviz.app.features import epc_load as _feature_epc_load
-    _feature_epc_load.register(
+    # an EPC loaded from the Import data door, the red snackbar of the load
+    # errors (units/epc_load)
+    from fesviz.units.epc_load import EpcLoad
+    EpcLoad(
         core,
-        _publish_globe_availability=lambda *a, **k: globe.publish_availability(*a, **k),
-        _refresh_assembly_xml=_refresh_assembly_xml)
+        publish_globe_offer=lambda *a, **k: globe.publish_availability(*a, **k),
+        refresh_assembly_xml=_refresh_assembly_xml)
 
-    # OSDU / ETP (upload widget "OSDU" tab) (app/features/osdu_etp)
-    from fesviz.app.features import osdu_etp as _feature_osdu_etp
-    _conn, _etp_creds, _etp_do_connect, _etp_lost, _lost_next, _plugin_rebinds, _token_expired, _watch_session = _feature_osdu_etp.register(
+    # the OSDU tab of the Import data door: the connection, its token and
+    # the ETP session watched (units/osdu_etp)
+    from fesviz.units.osdu_etp import OsduEtp
+    osdu_etp = OsduEtp(
         core,
-        _osdu_list=lambda *a, **k: _osdu_list(*a, **k),
-        _say=lambda *a, **k: _say(*a, **k))
+        list_dataspaces=lambda *a, **k: osdu_explorer.list_dataspaces(*a, **k),
+        say=lambda *a, **k: _say(*a, **k))
 
     # the stepped read's state (see "a big read goes step by step" below),
     # made here: the dataspace explorer reads it too
     _progressive = {"gen": 0, "stop": False, "stepping": False, "expired": False, "lost": False,
                     "disconnected": False, "per_object": {}}
 
-    # the dataspace explorer (engine/osdu_explorer) (app/features/osdu_explorer)
-    from fesviz.app.features import osdu_explorer as _feature_osdu_explorer
-    _expand_blocked_well_trajectories, _osdu_list, _panel_reads, _prev_selected = _feature_osdu_explorer.register(
+    # the dataspace explorer of the OSDU tab, a dataspace loaded from it and
+    # what a lazy load left on the store (units/osdu_explorer)
+    from fesviz.units.osdu_explorer import OsduExplorer
+    osdu_explorer = OsduExplorer(
         core,
-        _conn=_conn,
-        _etp_creds=_etp_creds,
-        _etp_do_connect=_etp_do_connect,
-        _etp_lost=_etp_lost,
-        _lost_next=_lost_next,
-        _plugin_rebinds=_plugin_rebinds,
-        _progress=lambda *a, **k: _progress(*a, **k),
-        _progressive=_progressive,
-        _publish_lazy_read=_publish_lazy_read,
-        _token_expired=_token_expired,
-        _watch_session=_watch_session)
+        osdu_etp=osdu_etp,
+        progress=lambda *a, **k: _progress(*a, **k),
+        progressive=_progressive,
+        publish_lazy_read=_publish_lazy_read)
 
-    # one question before a tick reads a lot (app/features/tick_question)
+    # Previous EFFECTIVE selection (post-cascade paths): the expansion works
+    # on deltas (added / removed against the previous one), so the watcher
+    # keeps its own baseline instead of trusting the raw widget value.
+    _prev_selected = {"paths": []}
+    # What a PANEL's tree asked to read (Statistics, the well-log)
+    # and the representations that read pulled in. A tick there puts the
+    # object in the panel and nowhere else: these paths are born with a
+    # closed eye, and the two born-visible writers (`_on_selectors` for the
+    # arrays, `_on_loaded_reps` for the representations) leave them out of
+    # every 3D view's eye set. The eye of the panel tree is then the door
+    # to the scene. A path leaves the set when it leaves the selection, so
+    # ticking it again in the data tree shows it as any data-tree tick does.
+    _panel_reads = set()
+
+    # one question before a tick reads a lot (app/features/tick_question).
+    # The tree widget owns its interaction state and writes back path lists.
+    # A node's path is the assembly's GetNodePath, which is what
+    # fespp_data_selectors expects, so loading is almost a direct
+    # passthrough (no id or dict round-trip). A blocked wellbore ticked
+    # pulls its trajectory in (engine/node_facts).
     from fesviz.app.features import tick_question as _feature_tick_question
     _apply_selection, _ask, _ask_tick, _drop_tick_question, _tree_tick = _feature_tick_question.register(
         core,
-        _expand_blocked_well_trajectories=_expand_blocked_well_trajectories,
+        _expand_blocked_well_trajectories=lambda paths: node_facts.with_trajectories(tree, paths),
         _is_object_path=lambda *a, **k: _is_object_path(*a, **k),
         _is_property_path=lambda *a, **k: _is_property_path(*a, **k),
         _panel_reads=_panel_reads,
@@ -606,15 +605,15 @@ def boot_engine(server, *, fespp_plugin_path):
     _is_object_path, _is_property_path, _panel_tick_read, _progress, _set_selectors = _feature_stepped_read.register(
         core,
         _apply_selection=_apply_selection,
-        _conn=_conn,
-        _etp_creds=_etp_creds,
-        _etp_lost=_etp_lost,
+        _conn=osdu_etp.connection,
+        _etp_creds=osdu_etp.credentials,
+        _etp_lost=osdu_etp.session_lost,
         _frame_first=lambda *a, **k: globe.frame_first(*a, **k),
-        _lost_next=_lost_next,
+        _lost_next=osdu_etp.next_after_loss,
         _prev_selected=_prev_selected,
         _progressive=_progressive,
         _say=lambda *a, **k: _say(*a, **k),
-        _token_expired=_token_expired)
+        _token_expired=osdu_etp.token_expired)
 
     # the datasets a node is read from and the columns read off them, one
     # for the session (engine/blocks)
@@ -627,7 +626,7 @@ def boot_engine(server, *, fespp_plugin_path):
     _block_column, _blocks_for_rep, _display_title, _geometry_columns, _node_blocks, _node_title, _property_label, _property_or_note, _push_active_array_label, _push_card_arrays, _push_grid_targets, _rep_path_of, _say, _set_tool_target, _ticked_arrays, _cell_points, _rep_card_arrays = _feature_node_helpers.register(
         core,
         blocks=blocks,
-        _derived_array_name=lambda *a, **k: _derived_array_name(*a, **k),
+        _derived_array_name=lambda *a, **k: formulas.derived_array_name(*a, **k),
         _is_property_path=_is_property_path)
 
     # the selection state of a view (app/features/selection_state)
@@ -644,20 +643,20 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import heavy as _feature_heavy
     _defer, _heavy = _feature_heavy.register(core)
 
-    # a derived property seen in 3D: its eye, its values (app/features/formulas)
-    from fesviz.app.features import formulas as _feature_formulas
-    _derived_array_name, _derived_forget, _derived_gc, _derived_resolved, _derived_values, _live_render_vids = _feature_formulas.register(
+    # a derived property seen in 3D: its eye, its values (units/formulas)
+    from fesviz.units.formulas import Formulas
+    formulas = Formulas(
         core,
-        _blocks_for_rep=_blocks_for_rep,
-        _nav_note=lambda *a, **k: navigation.nav_note(*a, **k))
+        blocks_for_rep=_blocks_for_rep,
+        nav_note=lambda *a, **k: navigation.nav_note(*a, **k))
 
     # the session's own objects: selection extracts, derived rows (app/features/session_rows)
     from fesviz.app.features import session_rows as _feature_session_rows
     _extract_colour, _extract_layout, _extract_seq, _pdc_flats, _publish_sel_counts, _publish_session_rows, _row_of_rep, occupancy = _feature_session_rows.register(
         core,
-        _derived_forget=_derived_forget,
-        _derived_values=_derived_values,
-        _live_render_vids=_live_render_vids,
+        _derived_forget=formulas.derived_forget,
+        _derived_values=formulas.derived_values,
+        _live_render_vids=formulas.live_view_ids,
         _path_for_flat_index=_path_for_flat_index,
         _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
         _rep_path_of=_rep_path_of)
@@ -666,21 +665,21 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.app.features import extracts as _feature_extracts
     _feature_extracts.register(
         core,
-        _derived_fanout=lambda *a, **k: _derived_fanout(*a, **k),
-        _derived_forget=_derived_forget,
+        _derived_fanout=lambda *a, **k: calculator.derived_fanout(*a, **k),
+        _derived_forget=formulas.derived_forget,
         _display_title=_display_title,
         _extract_cells=lambda *a, **k: picking.extract_cells(*a, **k),
         _extract_colour=_extract_colour,
         _extract_layout=_extract_layout,
         _extract_seq=_extract_seq,
         _globe_scene=lambda *a, **k: globe.scene_of(*a, **k),
-        _live_render_vids=_live_render_vids,
+        _live_render_vids=formulas.live_view_ids,
         _nav_note=lambda *a, **k: navigation.nav_note(*a, **k),
         _pdc_flats=_pdc_flats,
         _publish_session_rows=_publish_session_rows,
         _push_active_array_label=_push_active_array_label,
         _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
-        _refresh_calculator=lambda *a, **k: _refresh_calculator(*a, **k),
+        _refresh_calculator=lambda *a, **k: calculator.refresh_calculator(*a, **k),
         _refresh_values=_refresh_values,
         _rep_path_of=_rep_path_of,
         _row_of_rep=_row_of_rep)
@@ -693,7 +692,7 @@ def boot_engine(server, *, fespp_plugin_path):
         clear_selection_of=_clear_selection_of,
         colormap_array_path=lambda *a, **k: colormap.array_path(*a, **k),
         display_title=_display_title,
-        drop_block_highlight=lambda *a, **k: _drop_block_highlight(*a, **k),
+        drop_block_highlight=lambda *a, **k: rep_highlight.drop_block_highlight(*a, **k),
         globe_scene=lambda *a, **k: globe.scene_of(*a, **k),
         leaf_dataset=_leaf_dataset,
         locator_for=lambda *a, **k: _locator_for(*a, **k),
@@ -733,22 +732,22 @@ def boot_engine(server, *, fespp_plugin_path):
         _block_column=_block_column,
         _blocks_for_rep=_blocks_for_rep,
         _clear_selection_of=_clear_selection_of,
-        _derived_array_name=_derived_array_name,
-        _drop_block_highlight=lambda *a, **k: _drop_block_highlight(*a, **k),
+        _derived_array_name=formulas.derived_array_name,
+        _drop_block_highlight=lambda *a, **k: rep_highlight.drop_block_highlight(*a, **k),
         _is_property_path=_is_property_path,
         _node_blocks=_node_blocks,
         _own_selection=_own_selection,
         _publish_sel_counts=_publish_sel_counts,
         _real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
         _rep_path_of=_rep_path_of,
-        _say_took=lambda *a, **k: _say_took(*a, **k))
+        _say_took=lambda *a, **k: property_slicer.say_took(*a, **k))
     # the Values view (units/values)
     from fesviz.units.values import Values
     Values(
         core,
         blocks=blocks,
-        derived_array_name=_derived_array_name,
-        derived_values=_derived_values,
+        derived_array_name=formulas.derived_array_name,
+        derived_values=formulas.derived_values,
         eye_driven_colors=_eye_driven_colors,
         is_property_path=_is_property_path,
         real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
@@ -826,10 +825,10 @@ def boot_engine(server, *, fespp_plugin_path):
     _eye_pass, on_eye_changed = _feature_eye_pass.register(
         core,
         _codes_mask_sync=lambda *a, **k: slicers.codes_mask_sync(*a, **k),
-        _derived_array_name=_derived_array_name,
-        _derived_gc=_derived_gc,
+        _derived_array_name=formulas.derived_array_name,
+        _derived_gc=formulas.derived_gc,
         _derived_rep_paths=_derived_rep_paths,
-        _derived_resolved=_derived_resolved,
+        _derived_resolved=formulas.derived_resolved,
         _extract_colour=_extract_colour,
         _eye_driven_colors=_eye_driven_colors,
         _frame_first=lambda *a, **k: globe.frame_first(*a, **k),
@@ -840,7 +839,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _publish_session_rows=_publish_session_rows,
         _push_active_array_label=_push_active_array_label,
         _push_colormap_state=lambda *a, **k: colormap.push_colormap_state(*a, **k),
-        _push_timereal_state=lambda *a, **k: _push_timereal_state(*a, **k),
+        _push_timereal_state=lambda *a, **k: time_realization.push_timereal_state(*a, **k),
         _real_idx_for=_real_idx_for,
         _refresh_values=_refresh_values,
         _rep_path_of=_rep_path_of,
@@ -868,8 +867,8 @@ def boot_engine(server, *, fespp_plugin_path):
         push_colormap_state=lambda *a, **k: colormap.push_colormap_state(*a, **k),
         push_globe_state=globe.push_state,
         push_slicer_state=lambda *a, **k: slicers.push_slicer_state(*a, **k),
-        push_threshold_note=lambda *a, **k: _push_threshold_note(*a, **k),
-        push_threshold_state=lambda *a, **k: _push_threshold_state(*a, **k),
+        push_threshold_note=lambda *a, **k: property_slicer.push_threshold_note(*a, **k),
+        push_threshold_state=lambda *a, **k: property_slicer.push_threshold_state(*a, **k),
         push_volumetrics=lambda *a, **k: _push_volumetrics(*a, **k),
         pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
         rep_path_of=_rep_path_of,
@@ -891,7 +890,7 @@ def boot_engine(server, *, fespp_plugin_path):
         push_array_label=_push_active_array_label,
         real_idx_for=_real_idx_for,
         refresh_compare=lambda *a, **k: statistics.refresh_compare(*a, **k),
-        refresh_crossplot=lambda *a, **k: _refresh_crossplot(*a, **k),
+        refresh_crossplot=lambda *a, **k: crossplot.refresh_crossplot(*a, **k),
         refresh_welllog=lambda *a, **k: welllog.refresh_welllog(*a, **k),
         rep_path_of=_rep_path_of,
         set_tool_target=_set_tool_target)
@@ -909,16 +908,6 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.units.exact_colours import ExactColours
     ExactColours(core, colormap=colormap, say=_say)
 
-    # Per-view TIME + REALIZATION application (app/features/time_realization);
-    # the card asking for them is the shared slicer card, wired below
-    from fesviz.app.features import time_realization as _feature_time_realization
-    _timereal = _feature_time_realization.register(
-        core,
-        _eye_driven_colors=_eye_driven_colors,
-        _push_colormap_state=colormap.push_colormap_state,
-        on_eye_changed=on_eye_changed)
-    _push_timereal_state = _timereal["push"]
-
     # Per-view IJK slicers — a GridIsolate: the grid cut in one view, its
     # block swapped out of the composite (units/slicers)
     from fesviz.units.slicers import Slicers
@@ -930,47 +919,62 @@ def boot_engine(server, *, fespp_plugin_path):
         slicer_armed=_slicer_armed,
         occupancy=occupancy)
 
-    # Per-view thresholds — the chain lives on the view's GridIsolate (app/features/thresholds)
-    from fesviz.app.features import thresholds as _feature_thresholds
-    _push_threshold_note, _push_threshold_state, _say_took = _feature_thresholds.register(
+    # the shared slicer card of the Geometry, Property and Time & Realizations
+    # slicers, one widget and player (28/10): its gestures and its doors, a
+    # right-click in the tree or the 3D view (units/slicer_card); the player
+    # of its rows, which asks the card each step (units/slicer_player)
+    from fesviz.units.slicer_player import SlicerPlayer
+    slicer_player = SlicerPlayer(
         core,
-        _axes_grid_scale=lambda *a, **k: navigation.axes_grid_scale(*a, **k),
-        _display_title=_display_title,
-        _ensure_isolate=slicers.ensure_isolate,
-        _nav_blocked=lambda *a, **k: navigation.nav_blocked(*a, **k),
-        _push_grid_targets=_push_grid_targets,
-        _pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
-        _rep_path_of=_rep_path_of,
-        _settle_isolate=slicers.settle_isolate,
-        _threshold_isolate=slicers.threshold_isolate,
-        _threshold_target=slicers.threshold_target,
-        occupancy=occupancy)
-    # the Geometry and the Property slicers: the two cards' rows on the
-    # isolate above, one shared widget and player (28/10)
-    from fesviz.app.features import geometry_slicer as _feature_geometry_slicer
-    _feature_geometry_slicer.register(core, _blocks_for_rep=_blocks_for_rep,
-                                      _ensure_isolate=slicers.ensure_isolate,
-                                      _push_slicer_state=slicers.push_slicer_state,
-                                      # an object's bounds before any isolate
-                                      # (units/navigation, made below)
-                                      _rep_bounds=lambda *a, **k: navigation.rep_bounds(*a, **k),
-                                      _settle_isolate=slicers.settle_isolate,
-                                      _slicer_grid=slicers.slicer_grid)
-    from fesviz.app.features import property_slicer as _feature_property_slicer
-    _feature_property_slicer.register(core, _threshold_isolate=slicers.threshold_isolate,
-                                      _threshold_target=slicers.threshold_target,
-                                      _push_threshold_state=_push_threshold_state,
-                                      _push_grid_targets=_push_grid_targets,
-                                      _rep_card_arrays=_rep_card_arrays,
-                                      _ensure_isolate=slicers.ensure_isolate,
-                                      occupancy=occupancy)
+        steps_of=lambda *a, **k: slicer_card.steps_of(*a, **k),
+        play_step=lambda *a, **k: slicer_card.play_step(*a, **k))
+    from fesviz.units.slicer_card import SlicerCard
+    slicer_card = SlicerCard(
+        core,
+        player=slicer_player,
+        rep_path_of=_rep_path_of,
+        rep_card_arrays=_rep_card_arrays)
+    # the Geometry slicer: the card's rows on the isolate above (units/geometry_slicer)
+    from fesviz.units.geometry_slicer import GeometrySlicer
+    GeometrySlicer(
+        core,
+        card=slicer_card,
+        blocks_for_rep=_blocks_for_rep,
+        ensure_isolate=slicers.ensure_isolate,
+        push_slicer_state=slicers.push_slicer_state,
+        # an object's bounds before any isolate (units/navigation, made below)
+        rep_bounds=lambda *a, **k: navigation.rep_bounds(*a, **k),
+        settle_isolate=slicers.settle_isolate)
+    # the Property slicer: the card's rows as the view's threshold chain on
+    # the same isolate; the vertical exaggeration of the views (units/property_slicer)
+    from fesviz.units.property_slicer import PropertySlicer
+    property_slicer = PropertySlicer(
+        core,
+        card=slicer_card,
+        axes_grid_scale=lambda *a, **k: navigation.axes_grid_scale(*a, **k),
+        display_title=_display_title,
+        ensure_isolate=slicers.ensure_isolate,
+        nav_blocked=lambda *a, **k: navigation.nav_blocked(*a, **k),
+        occupancy=occupancy,
+        push_grid_targets=_push_grid_targets,
+        pv_view_of=lambda *a, **k: navigation.pv_view_of(*a, **k),
+        rep_card_arrays=_rep_card_arrays,
+        rep_path_of=_rep_path_of,
+        settle_isolate=slicers.settle_isolate,
+        threshold_isolate=slicers.threshold_isolate,
+        threshold_target=slicers.threshold_target)
     # the Time & Realizations card: the same card on the view's time step,
-    # its realizations and its vector components (the PO, 29/10)
-    from fesviz.app.features import timereal_slicer as _feature_timereal_slicer
-    _feature_timereal_slicer.register(core, timereal=_timereal, _eye_driven_colors=_eye_driven_colors)
-    # their doors: a right-click in the tree or the 3D view (28/10)
-    from fesviz.app.features import slicer_doors as _feature_slicer_doors
-    _feature_slicer_doors.register(core, _rep_path_of=_rep_path_of, _rep_card_arrays=_rep_card_arrays)
+    # its realizations and its vector components (the PO, 29/10), and the
+    # time and the realizations each view shows (units/time_realization)
+    from fesviz.units.time_realization import TimeRealization
+    time_realization = TimeRealization(
+        core,
+        card=slicer_card,
+        drop_player=slicer_player.drop,
+        refresh_player=slicer_player.refresh,
+        eye_driven_colors=_eye_driven_colors,
+        on_eye_changed=on_eye_changed,
+        push_colormap_state=colormap.push_colormap_state)
     # depth or time, per 3D view (28/10)
     # what a property is: the kinds the reader sets (app/features/property_types)
     from fesviz.app.features import property_types as _feature_property_types
@@ -1044,36 +1048,30 @@ def boot_engine(server, *, fespp_plugin_path):
         _set_tool_target=_set_tool_target,
         _volumetrics_rep=view_wiring.volumetrics_rep)
 
-    # the cross-plot's refresh (app/features/crossplot_charts)
-    from fesviz.app.features import crossplot_charts as _feature_crossplot_charts
-    _CROSSPLOT_WATCHED, _crossplot_ys, _drop_block_highlight, _drop_crossplot, _drop_crossplot_figures, _hl_state, _refresh_crossplot, _register_crossplot = _feature_crossplot_charts.register(
+    # a representation lit whole from a right-click, "Select <name>" (units/rep_highlight)
+    from fesviz.units.rep_highlight import RepHighlight
+    rep_highlight = RepHighlight(
         core,
-        _blocks_for_rep=_blocks_for_rep,
-        _clear_extract_highlights=_clear_extract_highlights,
-        _clear_selection_of=_clear_selection_of,
-        _defer=_defer,
-        _heavy=_heavy,
-        _nav_note=lambda *a, **k: navigation.nav_note(*a, **k),
-        _own_selection=_own_selection,
-        _path_for_flat_index=_path_for_flat_index,
-        _publish_sel_counts=_publish_sel_counts,
-        _record_selection=_record_selection,
-        _refresh_values=_refresh_values,
-        _rep_path_of=_rep_path_of,
-        _row_of_rep=_row_of_rep,
-        _select_ids=_select_ids)
+        clear_selection_of=_clear_selection_of,
+        nav_note=lambda *a, **k: navigation.nav_note(*a, **k),
+        own_selection=_own_selection,
+        path_for_flat_index=_path_for_flat_index,
+        publish_cell_counts=_publish_sel_counts,
+        refresh_values=_refresh_values,
+        rep_path_of=_rep_path_of,
+        row_of_rep=_row_of_rep,
+        unhighlight_extracts=_clear_extract_highlights)
 
-    # derived-property calculator (engine/derived_props) (app/features/calculator)
-    from fesviz.app.features import calculator as _feature_calculator
-    _CALC_KEYS, _derived_fanout, _refresh_calculator = _feature_calculator.register(
+    # the cross-plot of the Statistics view: its charts, its toolbar, its
+    # selection sent to the 3D view (units/crossplot)
+    from fesviz.units.crossplot import Crossplot
+    crossplot = Crossplot(
         core,
-        _defer=_defer,
-        _crossplot_ys=_crossplot_ys,
-        _node_title=_node_title,
-        _property_or_note=_property_or_note,
-        _rebuild_compare_tree=lambda *a, **k: statistics.rebuild_compare_tree(*a, **k),
-        _refresh_crossplot=_refresh_crossplot,
-        _say=_say)
+        blocks_for_rep=_blocks_for_rep,
+        busy_flags=_heavy,
+        defer=_defer,
+        record_selection=_record_selection,
+        select_ids=_select_ids)
 
     # the time-depth law (units/time_depth): edited in the
     # Stratigraphy view, kept with the session
@@ -1149,12 +1147,17 @@ def boot_engine(server, *, fespp_plugin_path):
         surface_fallback=picking.surface_fallback,
         xml_open_from_path=xml_explorer.open_from_path)
 
-    # the calculator panel's controls (app/features/calculator_panel)
-    from fesviz.app.features import calculator_panel as _feature_calculator_panel
-    _feature_calculator_panel.register(
+    # the derived-property calculator (engine/derived_props): its panel and
+    # its recipes (units/calculator)
+    from fesviz.units.calculator import Calculator
+    calculator = Calculator(
         core,
-        _derived_fanout=_derived_fanout,
-        _refresh_calculator=_refresh_calculator)
+        defer=_defer,
+        node_title=_node_title,
+        property_or_note=_property_or_note,
+        rebuild_compare_tree=lambda *a, **k: statistics.rebuild_compare_tree(*a, **k),
+        refresh_crossplots=crossplot.refresh_all,
+        say=_say)
 
     # the Statistics view: its selection, its kind tabs, its matrix and charts,
     # what its docked tree lists and what its rows follow (units/statistics)
@@ -1164,13 +1167,13 @@ def boot_engine(server, *, fespp_plugin_path):
         apply_selection=_apply_selection,
         compare_add=lambda *a, **k: statistics_tree.compare_add(*a, **k),
         defer=_defer,
-        drop_crossplot=_drop_crossplot,
-        drop_xplot_figures=_drop_crossplot_figures,
+        drop_crossplot=crossplot.drop_crossplot,
+        drop_xplot_figures=crossplot.drop_figures,
         drop_tick_question=_drop_tick_question,
         property_label=_property_label,
         property_or_note=_property_or_note,
-        refresh_crossplot=_refresh_crossplot,
-        register_crossplot=_register_crossplot,
+        refresh_crossplot=crossplot.refresh_crossplot,
+        register_crossplot=crossplot.register_crossplot,
         sync_compare_eyes=lambda *a, **k: statistics_tree.sync_compare_eyes(*a, **k))
 
     # the Statistics view's tree card, its one `set` channel and the session
@@ -1186,12 +1189,12 @@ def boot_engine(server, *, fespp_plugin_path):
     from fesviz.units.panels import Panels
     Panels(
         core,
-        calc_keys=_CALC_KEYS,
+        calc_keys=calculator.panel_keys,
         clear_selection_of=_clear_selection_of,
         close_compare_view=statistics.close_compare_view,
-        crossplot_watched=_CROSSPLOT_WATCHED,
-        derived_gc=_derived_gc,
-        drop_block_highlight=_drop_block_highlight,
+        crossplot_watched=crossplot.watched_keys,
+        derived_gc=formulas.derived_gc,
+        drop_block_highlight=rep_highlight.drop_block_highlight,
         forget_wiring=view_wiring.forget_wiring,
         slicer_armed=_slicer_armed,
         volumetrics_by_view=_volumetrics,
@@ -1209,7 +1212,7 @@ def boot_engine(server, *, fespp_plugin_path):
         _progressive=_progressive,
         _push_globe_state=globe.push_state,
         _push_slicer_state=slicers.push_slicer_state,
-        _push_threshold_state=_push_threshold_state,
+        _push_threshold_state=property_slicer.push_threshold_state,
         _rep_path_of=_rep_path_of,
         view=view)
 

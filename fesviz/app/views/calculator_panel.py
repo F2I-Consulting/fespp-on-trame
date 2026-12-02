@@ -3,7 +3,7 @@
 Mount point only: the whole control surface is the decoupled
 ``fesviz_calculator`` widget (``widgets/calculator``), and every
 formula is parsed / bound / evaluated server-side in
-``engine.derived_props``, wired by ``app.boot`` (``_refresh_calculator``,
+``engine.derived_props``, wired by ``units/calculator`` (``refresh_calculator``,
 ``calc_*`` controllers).
 
 The preview histogram is a ``trame_plotly`` figure alongside the widget:

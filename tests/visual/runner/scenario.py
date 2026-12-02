@@ -93,7 +93,7 @@ def _fingerprint(values):
 
 async def _crossplot_settled(state, pid, timeout=30.0):
     """The cross-plot panel `pid` read every chart: the charts are
-    computed one by one on the event loop (boot._refresh_crossplot), so a
+    computed one by one on the event loop (units/crossplot), so a
     probe waits until none is loading before it reads the figures."""
     waited = 0.0
     while waited < timeout:

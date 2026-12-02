@@ -52,7 +52,7 @@ class Picking(Unit):
     - `clear_selection_of(view_id)`: the source's selection cleared when the view holds it, True if it did (app/features/selection_state);
     - `colormap_array_path(view_id, path)`: the array the Colormap card edits for a node (units/colormap);
     - `display_title(path, fallback)`: the name a node is shown by (app/features/node_helpers);
-    - `drop_block_highlight()`: the tree's block highlight dropped, the pick taking the one selection channel (app/features/rep_highlight);
+    - `drop_block_highlight()`: the tree's block highlight dropped, the pick taking the one selection channel (units/rep_highlight);
     - `globe_scene(view_id)`: the scene of a Globe view, None for any other view (app/features/globe);
     - `leaf_dataset(flat)`: the reader's dataset of one block, or None (app/features/selection_state);
     - `locator_for(dataset, what)`: the cached cell locator of a dataset, None for no cells (app/features/cursor);

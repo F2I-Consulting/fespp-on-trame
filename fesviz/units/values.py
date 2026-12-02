@@ -43,8 +43,8 @@ class Values(Unit):
     the selection, the app's events and the multi-view. The rest is named:
 
     - `blocks`: the datasets and arrays of the session's nodes (engine/blocks.Blocks, made in app/boot);
-    - `derived_array_name(path)`: a formula's name on screen, "ƒ name" (app/features/formulas);
-    - `derived_values`: {formula path: (values, assoc, array name)}, the formulas drawn (app/features/formulas);
+    - `derived_array_name(path)`: a formula's name on screen, "ƒ name" (units/formulas);
+    - `derived_values`: {formula path: (values, assoc, array name)}, the formulas drawn (units/formulas);
     - `eye_driven_colors`: {view: {selector: eyed property path}}, what the eyes coloured (a dict of app/boot);
     - `is_property_path(path)`: whether a node carries values (app/features/stepped_read);
     - `real_idx_for(view_id, path)`: the realization a view shows of a property (app/boot);

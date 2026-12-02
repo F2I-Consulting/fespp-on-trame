@@ -149,7 +149,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 - `ActiveSource.reader_of(path)` — the reader whose assembly holds the row: what an extractor of one object anchors on (`IjkGrid`, `ExtractBlockRepresentation`).
 - `ActiveSource.push_selectors(selectors)` — what to read, said to each reader in the paths its own assembly holds.
 - `ActiveSource.store_paths(paths)` — those of the rows the store holds: what tells a download from a read at hand (`tick_question`, `stepped_read`). Never ask "is the store connected" to decide how a row is read.
-- A closed store reads nothing more: `ctx.store_closed()` (`app/features/osdu_etp`) says why — the reader disconnected, the token ended, the session was lost — and `tick_question._apply_selection` refuses, with that sentence, a selection that adds a row of the store; an untick and the files' rows go through. Without it the reader waits on a session that is gone.
+- A closed store reads nothing more: `ctx.store_closed()` (`units/osdu_etp`) says why — the reader disconnected, the token ended, the session was lost — and `tick_question._apply_selection` refuses, with that sentence, a selection that adds a row of the store; an untick and the files' rows go through. Without it the reader waits on a session that is gone.
 
 **Collaborators.** `engine/repo_query` routes a question asked of the merged source to the reader that holds the object (`_readers`, `_owners`, `store_uuids`); `engine/derived_arrays`; `engine/etp.update_data_information`.
 

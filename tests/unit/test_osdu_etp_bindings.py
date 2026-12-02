@@ -1,9 +1,9 @@
-"""app/features/osdu_etp.widget_bindings: the attributes the upload door's two
+"""units/osdu_etp.widget_bindings: the attributes the upload door's two
 ETP / OSDU forms share, written once — each binds the state key or the
 controller of its own name."""
 from types import SimpleNamespace
 
-from fesviz.app.features.osdu_etp import widget_bindings
+from fesviz.units.osdu_etp import widget_bindings
 
 TRIGGERS = ("etp_connect", "etp_select", "etp_disconnect",
             "osdu_scan", "osdu_search", "osdu_find", "osdu_kinds")

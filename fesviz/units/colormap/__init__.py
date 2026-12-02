@@ -58,7 +58,7 @@ class Colormap(Unit):
     - `push_array_label(view_id)`: the view's "Colored by" said again (app/features/node_helpers);
     - `real_idx_for(view_id, path)`: the realization a view shows of a property (app/boot);
     - `refresh_compare()`: the Statistics view read again (app/features/compare);
-    - `refresh_crossplot(panel_id)`: a cross-plot drawn again (app/features/crossplot_charts);
+    - `refresh_crossplot(panel_id)`: a cross-plot drawn again (units/crossplot);
     - `refresh_welllog()`: the log views' payloads built again (units/welllog);
     - `rep_path_of(path)`: the representation a node belongs to (app/features/node_helpers);
     - `set_tool_target(view_id, tool, text)`: what a card of the view says it acts on (app/features/node_helpers).

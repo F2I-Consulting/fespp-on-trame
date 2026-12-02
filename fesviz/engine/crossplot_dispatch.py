@@ -817,7 +817,7 @@ def compute_crossplot_figures(state, tree, source_registry, x_path, ys,
     figure per drawn chart) for a caller that does not need them one by
     one (the tests, a probe). Returns (figures, meta) with the figures in
     the order of `meta["drawn"]`. The application reads the charts
-    progressively instead (boot._refresh_crossplot)."""
+    progressively instead (units/crossplot)."""
     plan = crossplot_plan(state, tree, source_registry, x_path, ys,
                           color_path, x_real=x_real, x_ts=x_ts, log_x=log_x,
                           log_y=log_y, pins=pins, focus=focus, film=film)

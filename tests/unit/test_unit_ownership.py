@@ -29,12 +29,12 @@ KNOWN_ELSEWHERE = {
     # "Add to Well Log view": the well's other logs read stay out of the log
     "welllog_dropped__": ["units/view_doors.py"],
     # the pick line: the notifier's readout; a tree row's Unselect and a selection let go say "(no cell selected)"
-    "ui_pick_info__": ["app/core/notifier.py", "app/features/rep_highlight.py",
-                       "app/features/selection_state.py"],
+    "ui_pick_info__": ["app/core/notifier.py", "app/features/selection_state.py",
+                       "units/rep_highlight.py"],
     # "a pick to centre on": the right-click and the double-click pick too; new data, a tree row's
     # Unselect and a selection let go drop it
-    "ui_nav_has_pick__": ["app/features/load_reactions.py", "app/features/rep_highlight.py",
-                          "app/features/selection_state.py", "units/view_menu.py"],
+    "ui_nav_has_pick__": ["app/features/load_reactions.py", "app/features/selection_state.py",
+                          "units/rep_highlight.py", "units/view_menu.py"],
     # the Statistics view's session door gives a document's selection back under new uids
     "ui_compare_items": ["units/statistics_tree.py"],
     # "Stats", the tree's "Set as baseline", the widget's tab and a document show a kind's tab
@@ -52,6 +52,19 @@ KNOWN_ELSEWHERE = {
     # a Globe view made: the per-view wiring asks again which Earth imagery the machine can afford
     "ui_globe_texture": ["units/view_wiring/__init__.py"],
     "ui_globe_texture_note": ["units/view_wiring/__init__.py"],
+    # a 3D view made takes the exaggeration a document set while no view was open
+    "ui_scale_z__": ["units/view_wiring/__init__.py"],
+    # the OSDU tab's Load and Disconnect (the explorer) say how a load or the server went
+    "etp_connected": ["units/osdu_explorer/__init__.py"],
+    "etp_connecting": ["units/osdu_explorer/__init__.py"],
+    "etp_status": ["units/osdu_explorer/__init__.py"],
+    # the store's dataspace names: read at the connection (engine/etp), emptied by the Disconnect
+    "etp_dataspaces": ["engine/etp.py", "units/osdu_explorer/__init__.py"],
+    # the red snackbar's text: what a read, a load's checks, the upload and sample doors and a session's
+    # document or file could not do
+    "load_error": ["app/features/load_reactions.py", "app/features/session_api.py", "app/session_host.py",
+                   "engine/io/sample_open.py", "engine/io/upload_endpoint.py", "engine/sources/collector.py",
+                   "engine/vtk_log.py"],
 }
 
 

@@ -20,12 +20,12 @@ class Panels(Unit):
     the controller, `ctx`, the app's events, the displays and the selection
     of the 3D views. The rest is named:
 
-    - `calc_keys`: the calculator panel's own keys, `ui_calc_<key>_<panel>` (app/features/calculator);
+    - `calc_keys`: the calculator panel's own keys, `ui_calc_<key>_<panel>` (units/calculator);
     - `clear_selection_of(view_id)`: a view's selected cells let go (app/features/selection_state);
     - `close_compare_view(panel_id)`: what a Statistics view held, let go (units/statistics);
-    - `crossplot_watched`: the cross-plot settings a panel's handlers follow, `ui_crossplot_<key>_<panel>x` (app/features/crossplot_charts);
-    - `derived_gc(closing=view_id)`: the formulas' arrays no view shows any more out of the blocks (app/features/formulas);
-    - `drop_block_highlight()`: the highlighted cells put out (app/features/crossplot_charts);
+    - `crossplot_watched`: the cross-plot settings a panel's handlers follow, `ui_crossplot_<key>_<panel>x` (units/crossplot);
+    - `derived_gc(closing=view_id)`: the formulas' arrays no view shows any more out of the blocks (units/formulas);
+    - `drop_block_highlight()`: the highlighted cells put out (units/rep_highlight);
     - `forget_wiring(view_id)`: a view opened again under the id wired again (units/view_wiring);
     - `slicer_armed`: {(view, grid)} whose Geometry slicer shows Volume mode with no isolate yet (a set of app/boot);
     - `volumetrics_by_view`: {view: its Volumetrics card's parameters, result and contact planes} (app/features/volumetrics);

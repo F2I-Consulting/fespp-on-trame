@@ -1466,7 +1466,7 @@ def test_a_unit_keeps_no_name_it_does_not_use(module, name):
     """What a unit's constructor takes, one of its methods uses (the
     constructor keeps it under the same name)."""
     methods = [m for m in _unit_class(module, name).body
-               if isinstance(m, ast.FunctionDef) and m.name != "__init__"]
+               if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name != "__init__"]
     used = {n.attr for m in methods for n in ast.walk(m)
             if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load)}
     assert [a.arg for a in _unit_init(module, name).args.kwonlyargs if a.arg not in used] == []

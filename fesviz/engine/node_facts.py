@@ -237,3 +237,31 @@ def unit_roots(rep_path):
     if parent and parent.rsplit("/", 1)[-1].startswith("_propsfolder_"):
         return [parent]
     return [rep_path] if rep_path else []
+
+
+def with_trajectories(tree, paths):
+    """`paths` with the trajectory of every BlockedWellbore among them:
+    (paths, {trajectory path: title of the blocked wellbore that pulled
+    it}).
+
+    A BlockedWellbore (under its supporting grid) references its
+    WellboreTrajectory (well tree) by a `trajectoryUuid` attribute. The tree
+    widget does not tick that trajectory across tabs, so it is mirrored
+    here: the well line renders alongside the blocked cells. Recomputed on
+    each change, so the added trajectory follows the blocked wellbore, while
+    a trajectory ticked on its own persists through `paths` itself."""
+    out = list(paths)
+    seen = set(out)
+    pulled = {}
+    for path in paths:
+        node_id = tree.find_node_id(path)
+        if node_id is None or tree.find_type(node_id) != "BlockedWellbore":
+            continue
+        trajectory_uuid = tree.find_attribute_value(node_id, "trajectoryUuid")
+        trajectory_id = tree.find_node_id_by_uuid(trajectory_uuid) if trajectory_uuid else None
+        trajectory = tree.find_path(trajectory_id) if trajectory_id is not None else None
+        if trajectory and trajectory not in seen:
+            out.append(trajectory)
+            seen.add(trajectory)
+            pulled[trajectory] = tree.find_title(node_id) or "a blocked wellbore"
+    return out, pulled

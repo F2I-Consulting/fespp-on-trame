@@ -2,8 +2,9 @@
 
 The state variables of the session's panels used to be listed in several
 places that had to agree: the seeding of a panel, its teardown on close,
-the change handlers its options wire (`_CROSSPLOT_KEYS`, `_CROSSPLOT_WATCHED`,
-`_CALC_KEYS`). Each family is declared once here, and those sites read it.
+the change handlers its options wire (units/crossplot's `panel_keys` and
+`watched_keys`, units/calculator's `panel_keys`). Each family is declared once
+here, and those sites read it.
 
 The per-view variables of the 3D views keep their inventory in
 `app/views/per_view_state` (SUFFIXED_VARS, DICT_BUCKETS): seed and teardown

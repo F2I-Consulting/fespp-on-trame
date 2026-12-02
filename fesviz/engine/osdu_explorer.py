@@ -286,7 +286,8 @@ def lucene_text(text, partition="opendes"):
     words = [w for w in re.split(r"\s+", (text or "").strip()) if w]
     parts = []
     for w in words:
-        name = f"data.Name:{_LUCENE_SPECIAL.sub(r'\\\1', w)}*"
+        escaped = _LUCENE_SPECIAL.sub(r"\\\1", w)
+        name = f"data.Name:{escaped}*"
         if w.isdigit() and 4 <= len(w) <= 5:
             crs = " OR ".join(f'{_CRS_FIELD}:"{partition}:reference-data--CoordinateReferenceSystem:{kind}:EPSG::{w}:"'
                               for kind in ("Projected", "Vertical", "Geographic2D", "Bound"))

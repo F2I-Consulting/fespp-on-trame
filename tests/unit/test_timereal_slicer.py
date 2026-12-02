@@ -1,7 +1,7 @@
 """The Time & Realizations card as the shared slicer card
-(app/features/timereal_slicer; the PO, 29/10): its helpers on the card
+(units/time_realization; the PO, 29/10): its helpers on the card
 model, no view."""
-from fesviz.app.features import timereal_slicer as ts
+from fesviz.units import time_realization as ts
 from fesviz.engine import slicer_card as sc
 
 

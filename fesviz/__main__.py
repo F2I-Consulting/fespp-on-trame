@@ -52,10 +52,10 @@ from trame.widgets import html
 from trame.widgets import vuetify3 as v3
 
 from fesviz.app.boot import boot_engine
-from fesviz.app.features import osdu_etp
 from fesviz.app.views import about
 from fesviz.app.views import render_cap
 from fesviz.app.views.view_manager import MultiView
+from fesviz.units import osdu_etp
 from fesviz_icon.widgets import FpIcon
 from fesviz_newview.widgets import NewViewDialog, ViewsDoor
 from fesviz_upload.widgets.upload_data import UploadData, UploadFile, UploadOsdu
