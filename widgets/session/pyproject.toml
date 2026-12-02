@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-session"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widget: save the application state to a .fespp.json file and open one to restore it (custom Vue)"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -2,6 +2,7 @@
   "name": "vue-trame_welllog",
   "private": true,
   "version": "0.0.0",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "main": "./dist/trame_welllog.umd.js",
   "module": "./dist/trame_welllog.mjs",

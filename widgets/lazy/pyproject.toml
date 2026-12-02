@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-lazy"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widget: the widget bundles the page loads on demand, at the first opening of their view"
 readme = "README.md"
 requires-python = ">=3.9"

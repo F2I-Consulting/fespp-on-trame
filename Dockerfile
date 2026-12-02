@@ -259,6 +259,9 @@ COPY --chown=trame-user:trame-user ./deploy/pool /deploy/pool
 # Data files shipped with the image.
 COPY ./data /deploy/data
 
+# The licence (AGPL-3.0-or-later) and its notice go with every copy of the image.
+COPY LICENSE NOTICE /deploy/
+
 # The Python dependencies and the application, installed into the trame venv.
 RUN /opt/trame/entrypoint.sh build && \
     . /opt/trame/activate_venv.sh && \

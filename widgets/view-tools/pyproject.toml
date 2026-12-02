@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-view-tools"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widgets: per-view toolbar + clamped floating tool cards (custom Vue)"
 readme = "README.md"
 requires-python = ">=3.9"

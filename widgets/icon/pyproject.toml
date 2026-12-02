@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-icon"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widget: the application's own icon, for the layout it builds itself"
 readme = "README.md"
 requires-python = ">=3.9"

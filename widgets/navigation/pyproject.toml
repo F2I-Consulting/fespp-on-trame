@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-navigation"
 version = "0.2.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widget: 3D navigation (pivot, framing, axis presets, projection)"
 readme = "README.md"
 requires-python = ">=3.9"

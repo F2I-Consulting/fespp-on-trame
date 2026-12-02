@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-globe"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widget: the Globe card of a 3D view (the Earth switch, the CRS, the imagery)"
 readme = "README.md"
 requires-python = ">=3.9"

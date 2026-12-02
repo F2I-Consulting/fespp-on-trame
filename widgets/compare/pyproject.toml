@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-compare"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widget: the Statistics view (one selection of properties, side by side)"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -150,6 +150,19 @@ scenarios name.
 - Building ParaView from source can take 1-2 hours depending on your system
 - Consider using a machine with more CPU cores for faster builds
 
+## License
+
+fesppOnTrame is free software, Copyright F2I-CONSULTING, under the GNU Affero
+General Public License, version 3 or (at your option) any later version
+(`AGPL-3.0-or-later`): see [LICENSE](LICENSE) and [NOTICE](NOTICE). Whoever
+offers the application to users over a network must offer them its source
+code too; the About dialog of the application links to this repository.
+
+A few parts keep their own licence, listed in [NOTICE](NOTICE): the dock
+widget (`widgets/dock`, from Kitware's trame-dockview, MIT) and the
+chronostratigraphic chart data (CC BY 4.0). FESAPI, FETPAPI, the FESPP plugin,
+ParaView, trame and the other components the image is built on keep theirs.
+
 ## Support
 
 For issues related to:

@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-welllog"
 version = "0.6.0"
+license = "AGPL-3.0-or-later"
 description = "Trame widget rendering a D3 well-log correlation panel"
 readme = "README.md"
 requires-python = ">=3.9"

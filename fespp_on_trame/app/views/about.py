@@ -12,6 +12,11 @@ reprint them."""
 from trame.widgets import html
 from trame.widgets import vuetify3 as v3
 
+#: the application's licence (LICENSE and NOTICE at the root say the same)
+LICENCE = "GNU Affero General Public License v3 or later (AGPL-3.0-or-later)"
+#: where its source code is offered to whoever uses it over the network (the AGPL's section 13)
+SOURCE_URL = "https://github.com/F2I-Consulting/fespp-on-trame"
+
 # (component, what it does here, licence, home page)
 CREDITS = (
     ("FESAPI", "reads RESQML (EPC and HDF5 files) — F2I-CONSULTING",
@@ -69,8 +74,11 @@ def build(server):
             with v3.VCardText(style="font-size: 13px;"):
                 html.P("RESQML models from EPC files and OSDU stores, in 3D views,"
                        " statistics and well logs, in the browser.", classes="mb-2")
-                html.P("© F2I-CONSULTING — Apache License 2.0 (LICENSE and NOTICE"
-                       " of the source).", classes="mb-3")
+                with html.P(classes="mb-3"):
+                    html.Span(f"© F2I-CONSULTING — free software under the {LICENCE}"
+                              " (LICENSE and NOTICE of the source). ")
+                    html.A("Source code", href=SOURCE_URL, target="_blank", rel="noopener",
+                           style="font-weight: 600;")
                 html.Div("Built on", classes="text-overline")
                 with html.Table(style="width: 100%; border-collapse: collapse;"):
                     for name, role, licence, link in CREDITS:

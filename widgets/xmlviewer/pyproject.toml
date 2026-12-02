@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "trame-fespp-xmlviewer"
 version = "0.1.0"
+license = "AGPL-3.0-or-later"
 description = "Decoupled Trame widget: a RESQML XML viewer (tree + highlighted raw), shared by the Attributes card and the XML explorer"
 readme = "README.md"
 requires-python = ">=3.9"
