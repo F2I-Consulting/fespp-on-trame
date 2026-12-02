@@ -32,13 +32,12 @@ def register(core, *, _apply_cmap_nodes, _axes_grid_titles, _cursor_mode_off,
     ctx = core.ctx
     tree = core.tree
     active_data_source = core.active_data_source
-    source_registry = core.source_registry
     selector = core.selector
     scheduler = core.scheduler
     activation = core.activation
     cards = core.cards
     displays = core.displays
-    _mv = core.mv
+    _multi_view = core.multi_view
     selection = core.selection
     # trame @state.change handlers can never be unregistered — guard against a
     # second wire_view call for the same LIVE vid (panel rebuild / id reuse)
@@ -73,7 +72,7 @@ def register(core, *, _apply_cmap_nodes, _axes_grid_titles, _cursor_mode_off,
         """The Values view reads the active node of the active view's tree: a
         3D view's, or a panel's that has one; another panel made active (the
         Values view itself) changes nothing."""
-        mv = _mv()
+        mv = _multi_view()
         pid = str(fespp_active_panel_id or "")
         kind = mv.kind_of(pid) if mv is not None and pid else ""
         if kind == "render":
@@ -158,7 +157,7 @@ def register(core, *, _apply_cmap_nodes, _axes_grid_titles, _cursor_mode_off,
         vid = str(view_id)
         if not per_view_state.is_live(vid) or vid in ctx.blockscope_scenes:
             return
-        mv = _mv()
+        mv = _multi_view()
         pv_view = mv.get_pv_view(vid) if mv is not None else None
         if pv_view is None:
             return
@@ -317,7 +316,7 @@ def register(core, *, _apply_cmap_nodes, _axes_grid_titles, _cursor_mode_off,
         data's CRS — E N Z for "Easting Northing" (`geo.axes_labels`), the
         whole names being in the pick readout; X Y Z on the Globe, whose axes
         are the Earth's, and before any CRS is known."""
-        mv = _mv()
+        mv = _multi_view()
         pvv = mv.get_pv_view(vid) if mv is not None else None
         if pvv is None:
             return

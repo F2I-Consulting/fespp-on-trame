@@ -20,6 +20,7 @@ from fesviz.engine import welllog_dispatch
 from fesviz.engine.blocks import ARRAY_NOT_READ, NOT_READ, block_column, cell_points, geometry_columns
 from fesviz.engine.utils import csv_export
 from fesviz.engine.utils.naming import make_valid_vtk_name
+from fesviz.units.base import Unit
 
 # above as many rows the converted elevation is left out: it is computed
 # for every row, at every page
@@ -33,7 +34,7 @@ LOG_READINGS = [
      "title": "One row per sample: its measured depth, where it is, the logs read"}]
 
 
-class Values:
+class Values(Unit):
     """The server side of the Values view (the widget `fesviz_attributes`,
     mounted by app/views/values_panel).
 
@@ -55,19 +56,28 @@ class Values:
     `extract_cells` the cells of an extract are not read.
     """
 
+    # what the widget and the log view call
+    controllers = ("node_values", "node_values_csv", "values_node_moved", "values_read",
+                   "values_extract", "values_hover", "welllog_cursor", "welllog_pick")
+    # a read asks again every page shown, then the page of a node the view
+    # asked to read (`values_read`): asked last, that one is shown
+    watches = (
+        ("ui_loaded_array_paths ui_loaded_rep_paths", "_values_follow_loads"),
+        ("ui_loaded_array_paths ui_loaded_rep_paths", "_read_from_the_card"),
+        ("ui_active_node_by_view fespp_last_render_panel_id", "_values_view_title"),
+    )
+    events = (("session_rows", "_values_follow_extracts"),)
+    # the page of each view, the last Copy CSV answer {view: {n, name, text}},
+    # the sample under the pointer crossed in the log view
+    owned_keys = {"ui_node_values_by_view": {}, "ui_node_values_csv_by_view": {}, "ui_log_pointer": None}
+
     def __init__(self, core, *, blocks, derived_array_name, derived_values, eye_driven_colors,
                  is_property_path, real_idx_for, refresh_values, panel_tick_read=None, extract_cells=None):
-        self.state = core.state
-        self.controller = core.controller
-        self.ctx = core.ctx
-        self.tree = core.tree
         self.source_registry = core.source_registry
         self.active_data_source = core.active_data_source
         self.activation = core.activation
         self.eyes = core.eyes
         self.selection = core.selection
-        self.lifecycle = core.lifecycle
-        self.multi_view = core.mv
         self.blocks = blocks
         self.derived_array_name = derived_array_name
         self.derived_values = derived_values
@@ -79,29 +89,7 @@ class Values:
         self.extract_cells = extract_cells
         # view -> the node the view asked to read: its page comes again once it is
         self.reading = {}
-        self._wire()
-
-    def _wire(self):
-        """What the widget and the log view call (controller name -> method),
-        then the state and the events the page follows (keys -> method)."""
-        controllers = {
-            "node_values": self.node_values,
-            "node_values_csv": self.node_values_csv,
-            "values_node_moved": self.values_node_moved,
-            "values_read": self.values_read,
-            "values_extract": self.values_extract,
-            "values_hover": self.values_hover,
-            "welllog_cursor": self.welllog_cursor,
-            "welllog_pick": self.welllog_pick,
-        }
-        for name, method in controllers.items():
-            self.controller.set(name)(method)
-        # a read asks again every page shown, then the page of a node the
-        # view asked to read (`values_read`): asked last, that one is shown
-        self.state.change("ui_loaded_array_paths", "ui_loaded_rep_paths")(self._values_follow_loads)
-        self.state.change("ui_loaded_array_paths", "ui_loaded_rep_paths")(self._read_from_the_card)
-        self.state.change("ui_active_node_by_view", "fespp_last_render_panel_id")(self._values_view_title)
-        self.lifecycle.on("session_rows", self._values_follow_extracts)
+        super().__init__(core)
 
     # ---- what the widget asks --------------------------------------------------------
 

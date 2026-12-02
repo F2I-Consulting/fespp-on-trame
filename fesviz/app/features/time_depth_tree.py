@@ -364,7 +364,7 @@ def register(core):
     def _eyes_closed():
         """The models leave the views: their eyes close, they stay read."""
         rows = list(_current_rows())
-        mv = core.mv()
+        mv = core.multi_view()
         for vid in (mv.view_ids() if mv is not None and rows else []):
             eyes = core.eyes.get(vid)
             kept = [p for p in eyes if not node_facts.is_under(p, rows)]
@@ -391,7 +391,7 @@ def register(core):
         sel = list(getattr(state, "selected_paths", None) or [])
         if any(of_old(p) for p in sel):
             controller.select_paths([p for p in sel if not of_old(p)] + [moved(p) for p in sel if of_old(p)])
-        mv = core.mv()
+        mv = core.multi_view()
         for vid in (mv.view_ids() if mv is not None else []):
             var = f"visible_paths__{vid}"
             vis = list(getattr(state, var, None) or [])

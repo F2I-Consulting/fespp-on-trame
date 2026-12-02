@@ -32,7 +32,7 @@ def register(core, *, _apply_selection, _defer, _drop_crossplot,
     tree = core.tree
     source_registry = core.source_registry
     _derived_store = core.derived_store
-    _mv = core.mv
+    _multi_view = core.multi_view
     from fesviz.app.boot import _COMPARE_DIST_OPTS, _COMPARE_PAYLOAD
     # `extract_folders` = the folders of the tree xml the rows of the extracts
     # hang under.
@@ -664,7 +664,7 @@ def register(core, *, _apply_selection, _defer, _drop_crossplot,
     def open_compare():
         """Open (or focus) THE view. Which properties it holds is chosen in
         its own docked tree, or by "Stats" from a data tree."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         try:

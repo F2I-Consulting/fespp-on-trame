@@ -178,7 +178,7 @@ def register(core):
                 if per_view_state.is_live(v) and domain_of is not None and domain_of(v) == TIME]
 
     def _pv_view(vid):
-        mv = core.mv()
+        mv = core.multi_view()
         try:
             return mv.get_pv_view(vid) if mv is not None else None
         except Exception as exc:

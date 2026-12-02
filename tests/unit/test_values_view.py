@@ -49,7 +49,7 @@ def _view(read=None):
         state=state, controller=_Controller(), tree=Tree(asm), source_registry=None, active_data_source=None,
         ctx=SimpleNamespace(assembly_index=SimpleNamespace(datasets=lambda p: [])),
         activation=SimpleNamespace(values_path=lambda vid: path),
-        eyes=None, selection=SimpleNamespace(cells={}, extracts={}), lifecycle=Lifecycle(), mv=lambda: None)
+        eyes=None, selection=SimpleNamespace(cells={}, extracts={}), lifecycle=Lifecycle(), multi_view=lambda: None)
     blocks = bl.Blocks(core, is_property_path=lambda p: False, real_idx_for=lambda vid, p: None)
     view = vu.Values(core, blocks=blocks, derived_array_name=lambda p: "ƒ", derived_values={},
                      eye_driven_colors={}, is_property_path=lambda p: False,

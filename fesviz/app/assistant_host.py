@@ -578,7 +578,7 @@ class FesppAssistantHost:
         """Only an open assistant view shows examples: building them reads
         the category names of every categorical property, which a lazy ETP
         load left on the store (4.5 s on demo/Volve, the PO 14/10)."""
-        mv = self._mv()
+        mv = self._multi_view()
         try:
             return bool(mv is not None and mv.panel_ids_of_kind("assistant"))
         except Exception as exc:
@@ -586,7 +586,7 @@ class FesppAssistantHost:
             return True
 
     # ------------------------------------------------------------ helpers
-    def _mv(self):
+    def _multi_view(self):
         return getattr(self.ctx, "multi_view", None)
 
     def _tree(self):
@@ -629,7 +629,7 @@ class FesppAssistantHost:
         """The 3D view a command acts on (the active one, else the last one
         worked in, else the first) — None when no 3D view is open."""
         from fesviz.engine import view_routing
-        mv = self._mv()
+        mv = self._multi_view()
         if mv is None:
             return None
         try:
@@ -4275,7 +4275,7 @@ class FesppAssistantHost:
 
     # --- the view ---------------------------------------------------------
     def _camera(self, vid):
-        pvv = self._mv().get_pv_view(vid) if self._mv() is not None else None
+        pvv = self._multi_view().get_pv_view(vid) if self._multi_view() is not None else None
         cam = {}
         if pvv is None:
             return cam
@@ -4338,11 +4338,11 @@ class FesppAssistantHost:
                                f"Vertical exaggeration × {_num(f, lang)}."), undo=tok)
 
     def _closable(self, pid):
-        mv = self._mv()
+        mv = self._multi_view()
         return bool(pid) and mv is not None and callable(getattr(mv, "remove_panel", None))
 
     def _do_new_view(self, cmd, lang):
-        mv = self._mv()
+        mv = self._multi_view()
         if mv is None:
             return _reply(False, _t(lang, "Aucune vue ne peut être ouverte ici.", "No view can be opened here."))
         before = set(mv.view_ids() or [])
@@ -4357,7 +4357,7 @@ class FesppAssistantHost:
     # --- panels -----------------------------------------------------------
     def _panels(self, panel):
         """The open panels a word of `_PANELS` names."""
-        mv = self._mv()
+        mv = self._multi_view()
         kind = _PANEL_KIND.get(panel, panel)
         try:
             return list(mv.panel_ids_of_kind(kind) or []) if mv is not None else []
@@ -4390,7 +4390,7 @@ class FesppAssistantHost:
         panel = (cmd.get("slots") or {}).get("panel")
         if panel not in _PANELS:
             return _reply(False, _t(lang, "Quel panneau ?", "Which panel?"))
-        if self._mv() is None:
+        if self._multi_view() is None:
             return _reply(False, _t(lang, "Aucun panneau ne peut s'ouvrir ici.", "No panel can be opened here."))
         vid = self._vid()
         before = set(self._panels(panel))
@@ -4500,7 +4500,7 @@ class FesppAssistantHost:
                                     "I do not close a 3D view: close its tab, with the cross on its title."))
         if panel not in _PANELS:
             return _reply(False, _t(lang, "Quel panneau ?", "Which panel?"))
-        mv = self._mv()
+        mv = self._multi_view()
         if mv is None or not callable(getattr(mv, "remove_panel", None)):
             return _reply(False, _t(lang, "Aucun panneau ne peut être fermé ici.", "No panel can be closed here."))
         name = _t(lang, *_PANELS[panel])
@@ -4911,7 +4911,7 @@ class FesppAssistantHost:
         return _reply(True, text + (" " + said["text"] if said and said.get("text") else ""))
 
     def _live(self, vid):
-        return bool(vid) and self._mv() is not None and vid in (self._mv().view_ids() or [])
+        return bool(vid) and self._multi_view() is not None and vid in (self._multi_view().view_ids() or [])
 
     @staticmethod
     def _globe_dropped(lang, what):
@@ -5286,7 +5286,7 @@ class FesppAssistantHost:
         vid = tok["vid"]
         if not self._live(vid):
             return
-        pvv = self._mv().get_pv_view(vid)
+        pvv = self._multi_view().get_pv_view(vid)
         for prop, v in (tok.get("cam") or {}).items():
             try:
                 setattr(pvv, prop, v)
@@ -5310,7 +5310,7 @@ class FesppAssistantHost:
         self._call("set_zscale", float(tok.get("prev") or 1.0), tok.get("vid"))
 
     def _undo_close(self, tok, lang):
-        mv = self._mv()
+        mv = self._multi_view()
         titles = getattr(mv, "_titles", None) if mv is not None else None
         # the client closes the tab, then tells the server (MultiView._on_view_closed)
         if mv is not None and (titles is None or tok.get("pid") in titles):

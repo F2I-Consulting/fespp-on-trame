@@ -20,7 +20,7 @@ def register(core, *, _display_title, _globe_scene, _pv_view_of, _set_tool_targe
     source_registry = core.source_registry
     scheduler = core.scheduler
     displays = core.displays
-    _mv = core.mv
+    _multi_view = core.multi_view
     # --- volumetrics with fluid contacts (engine/volumetrics_dispatch) -------
     # a TOOL of a 3D view, like the slicers and the thresholds: it acts on the
     # grid active in THAT view and draws the contacts there — one state per
@@ -98,7 +98,7 @@ def register(core, *, _display_title, _globe_scene, _pv_view_of, _set_tool_targe
         orange for the GOC, blue for the OWC, at the view's Z scale."""
         v = _vol(vid)
         p = v["params"]
-        mv = _mv()
+        mv = _multi_view()
         pv_view = mv.get_pv_view(vid) if mv is not None else None
         for name in list(v["planes"]):
             _drop_contact_plane(vid, name)

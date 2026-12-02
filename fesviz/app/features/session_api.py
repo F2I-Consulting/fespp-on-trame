@@ -102,17 +102,17 @@ def _register_native(server, host):
     from fesviz.engine import session_objects as so
     state, controller = server.state, server.controller
 
-    def _mv():
+    def _multi_view():
         return getattr(server.context, "multi_view", None)
 
     def _view_ids():
-        mv = _mv()
+        mv = _multi_view()
         return list(mv.view_ids()) if mv is not None else []
 
     def _view(asked, open_one=False):
         """The 3D view spoken of; `open_one`: a session without any (no
         browser attached yet) opens one, as a restore does."""
-        mv = _mv()
+        mv = _multi_view()
         vid = so.first_render_view(_view_ids(), mv.kind_of if mv is not None else (lambda _v: ""), asked)
         if vid is None and open_one:
             if mv is None:

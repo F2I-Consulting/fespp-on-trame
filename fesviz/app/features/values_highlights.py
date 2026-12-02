@@ -32,8 +32,6 @@ def register(core, *, _block_column, _blocks_for_rep, _clear_selection_of,
     # (app/features/log_tracks)
     ctx.log_samples_lit = {}
     state.ui_log_lit = {}
-    # the sample under the pointer in the Values view, crossed in the log view (units/values.Values.values_hover)
-    state.ui_log_pointer = None
     # view -> (the node the Values view reads, its rows highlighted): a row
     # held from the log view is said back to the table
     ctx.values_held = {}
@@ -94,7 +92,7 @@ def register(core, *, _block_column, _blocks_for_rep, _clear_selection_of,
     def _log_view_centred(well, curve, md):
         """Every log view brings the measured depth `md` of the curve `curve`
         of the wellbore `well` to its middle (its focus, `n` counting the asks)."""
-        mv = core.mv()
+        mv = core.multi_view()
         for pid in (mv.panel_ids_of_kind("welllog") if mv is not None else ()):
             var = f"welllog_focus__{pid}"
             n = int((getattr(state, var, None) or {}).get("n") or 0) + 1

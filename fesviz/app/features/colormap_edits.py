@@ -24,7 +24,7 @@ def register(core, *, _apply_pwf, _cmap_array_path, _cmap_components, _codes_mas
     ctx = core.ctx
     tree = core.tree
     scheduler = core.scheduler
-    _mv = core.mv
+    _multi_view = core.multi_view
     @controller.set("set_vector_component")
     def set_vector_component(array_path, value, name=None, assoc="CELLS"):
         """One choice per vector property, session-wide: the colour, the
@@ -56,7 +56,7 @@ def register(core, *, _apply_pwf, _cmap_array_path, _cmap_components, _codes_mas
             if counts.get(array_path) != n_comp:
                 counts[array_path] = n_comp
                 state.ui_vector_component_count = counts
-        mv = _mv()
+        mv = _multi_view()
         views = list(mv.view_ids()) if mv is not None else []
         if name:
             # every view colours through its OWN scoped LUT (seeded once from

@@ -1,0 +1,84 @@
+"""A widget's state keys belong to its unit (fesviz/units): the unit writes
+them, every other module may only read them. The app then knows a widget by
+its signature alone, and unplugging a widget is removing its unit.
+
+Writes are read from the source: `state.<key> = ...`, `state["<key>"] = ...`,
+`state[f"<family>{...}"] = ...` for a per-view family, and `"<key>": ...` in
+a dict literal (an initial value, a state.update)."""
+import importlib
+import inspect
+import pathlib
+import pkgutil
+import re
+
+import pytest
+
+import fesviz
+import fesviz.units
+from fesviz.units.base import Unit
+
+ROOT = pathlib.Path(fesviz.__file__).resolve().parent
+
+#: {key: [module, ...]} — writes outside the owner, waiting for their unit;
+#: this list may only shrink
+KNOWN_ELSEWHERE = {}
+
+
+def _units():
+    """{Unit subclass: its module's file} of every unit module."""
+    found = {}
+    for info in pkgutil.iter_modules(fesviz.units.__path__):
+        if info.name.startswith("_") or info.name == "base":
+            continue
+        module = importlib.import_module(f"fesviz.units.{info.name}")
+        for _name, member in inspect.getmembers(module, inspect.isclass):
+            if issubclass(member, Unit) and member is not Unit and member.__module__ == module.__name__:
+                found[member] = pathlib.Path(module.__file__).resolve()
+    return found
+
+
+def _write_patterns(key):
+    quoted = re.escape(key)
+    if key.endswith("__"):
+        return [re.compile(r"state\[\s*f[\"']" + quoted + r"\{[^\]]*\]\s*=(?!=)")]
+    return [re.compile(r"state\." + quoted + r"\s*=(?!=)"),
+            re.compile(r"state\[\s*[\"']" + quoted + r"[\"']\s*\]\s*=(?!=)"),
+            re.compile(r"[\"']" + quoted + r"[\"']\s*:")]
+
+
+def _writers(key, owner_file):
+    patterns = _write_patterns(key)
+    out = []
+    for path in ROOT.rglob("*.py"):
+        if path.resolve() == owner_file:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if any(p.search(text) for p in patterns):
+            out.append(path.relative_to(ROOT).as_posix())
+    return sorted(out)
+
+
+UNITS = _units()
+
+
+def test_there_are_units():
+    assert UNITS, "no unit found in fesviz/units"
+
+
+@pytest.mark.parametrize("unit", list(UNITS), ids=lambda u: u.__name__)
+def test_a_widgets_keys_are_written_by_its_unit_only(unit):
+    over = {}
+    for key in unit.owned_keys:
+        others = [m for m in _writers(key, UNITS[unit]) if m not in KNOWN_ELSEWHERE.get(key, ())]
+        if others:
+            over[key] = others
+    assert not over, (f"{unit.__name__}'s keys are written elsewhere — let the unit write them, or pass"
+                      f" through an event: {over}")
+
+
+def test_the_known_exceptions_only_shrink():
+    """An exception that no longer writes leaves the list."""
+    owners = {key: file for unit, file in UNITS.items() for key in unit.owned_keys}
+    stale = {key: [m for m in modules if m not in _writers(key, owners.get(key))]
+             for key, modules in KNOWN_ELSEWHERE.items()}
+    assert not {k: v for k, v in stale.items() if v}, f"remove from KNOWN_ELSEWHERE: {stale}"

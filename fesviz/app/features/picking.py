@@ -30,7 +30,7 @@ def register(core, *, _clear_extract_highlights, _clear_selection_of,
     active_data_source = core.active_data_source
     scheduler = core.scheduler
     activation = core.activation
-    _mv = core.mv
+    _multi_view = core.multi_view
     selection = core.selection
     _extracts = core.selection.extracts
     _drop_sel_inputs = core.selection.drop_inputs
@@ -604,7 +604,7 @@ def register(core, *, _clear_extract_highlights, _clear_selection_of,
         flag = "ui_frustum_mode__" if mode == "frustum" else "ui_pick_mode__"
         if not getattr(state, f"{flag}{view_id}", False) or _globe_scene(str(view_id)) is not None:
             return
-        mv = _mv()
+        mv = _multi_view()
         pvv = mv.get_pv_view(view_id) if mv is not None else None
         if pvv is None or not ev or len(ev) < 6:
             return

@@ -57,7 +57,7 @@ def register(core):
             fn()
             return
         if views is None:
-            mv = core.mv()
+            mv = core.multi_view()
             views = mv.panel_ids_of_kind(name) if mv is not None else ()
         view_busy(name, views, True)
         if not _heavy.get(name):

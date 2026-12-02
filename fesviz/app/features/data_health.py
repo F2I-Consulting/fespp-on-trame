@@ -16,7 +16,7 @@ def register(core, *, _any_usable_crs, _defer, _display_title, _node_title):
     active_data_source = core.active_data_source
     activation = core.activation
     cards = core.cards
-    _mv = core.mv
+    _multi_view = core.multi_view
     # --- data health (engine/health_dispatch) ---------------------------------
     def _compute_health():
         from fesviz.engine import health_dispatch
@@ -38,7 +38,7 @@ def register(core, *, _any_usable_crs, _defer, _display_title, _node_title):
         _defer("health", _refresh_health_now)
 
     def _refresh_health_now():
-        mv = _mv()
+        mv = _multi_view()
         if mv is None or not mv.panel_ids_of_kind("health"):
             return
         try:
@@ -56,7 +56,7 @@ def register(core, *, _any_usable_crs, _defer, _display_title, _node_title):
     @controller.set("open_health")
     def open_health():
         """Open (or focus) the Data health table — session-level."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         try:
@@ -94,7 +94,7 @@ def register(core, *, _any_usable_crs, _defer, _display_title, _node_title):
         click that did nothing."""
         if not path:
             return
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         vids = list(mv.view_ids() or [])

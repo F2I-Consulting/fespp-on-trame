@@ -14,7 +14,7 @@ def register(core, *, _defer, _wellbore_of):
     controller = core.controller
     tree = core.tree
     source_registry = core.source_registry
-    _mv = core.mv
+    _multi_view = core.multi_view
     # --- well ↔ model reconciliation by kind (engine/reconcile_dispatch) ---
     # pairs None = automatic pairing (by kind, else by name); a list = the
     # user's own, kept until they ask for the automatic ones again
@@ -37,7 +37,7 @@ def register(core, *, _defer, _wellbore_of):
         _defer("reconcile", _refresh_reconcile_now)
 
     def _refresh_reconcile_now():
-        mv = _mv()
+        mv = _multi_view()
         if mv is None or not mv.panel_ids_of_kind("reconcile"):
             return
         from fesviz.engine import reconcile_dispatch
@@ -60,7 +60,7 @@ def register(core, *, _defer, _wellbore_of):
     def open_reconcile():
         """Open (or focus) the Log ↔ Grid table — session-level like the log
         view it reads from."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         try:

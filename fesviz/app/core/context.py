@@ -70,4 +70,4 @@ class Core:
     panel_trees: PanelTrees
     derived_store: DerivedStore
     # the multi-view (frames pushed per panel), None before it exists
-    mv: Callable[[], Any]
+    multi_view: Callable[[], Any]

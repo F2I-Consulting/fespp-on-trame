@@ -39,7 +39,7 @@ class FesppSessionHost:
         # another name: an extract's path, an item's uid
 
     # ------------------------------------------------------------ helpers
-    def _mv(self):
+    def _multi_view(self):
         return getattr(self.ctx, "multi_view", None)
 
     def _tree(self):
@@ -118,7 +118,7 @@ class FesppSessionHost:
         before makes the next render crash in the plugin. The autosave fires
         after every render, so it must never query; an explicit save may."""
         selected = list(getattr(self.state, "selected_paths", None) or [])
-        mv = self._mv()
+        mv = self._multi_view()
         views = []
         panels = self._collect_panels()
         for pid, title in (getattr(mv, "_titles", None) or {}).items():
@@ -306,7 +306,7 @@ class FesppSessionHost:
 
     def _camera(self, vid):
         """The camera of the ParaView view of `vid`, None without one."""
-        pvv = self._mv().get_pv_view(vid)
+        pvv = self._multi_view().get_pv_view(vid)
         if pvv is None:
             return None
         cam = {}
@@ -321,7 +321,7 @@ class FesppSessionHost:
     def _set_camera(self, vid, cam):
         """The saved camera `cam` on the ParaView view of `vid`; a camera
         without a pivot leaves the view's own in place."""
-        pvv = self._mv().get_pv_view(vid)
+        pvv = self._multi_view().get_pv_view(vid)
         if pvv is None or not cam:
             return
         for prop in CAMERA_PROPERTIES:
@@ -426,7 +426,7 @@ class FesppSessionHost:
         """A session emptied before a document applies (`reset`): nothing
         read any more, every 3D view's eyes closed. Its panels stay open —
         they are the browser's to close — and say so."""
-        mv = self._mv()
+        mv = self._multi_view()
         self.ctrl.session_select([], replace=True)
         for vid in mv.view_ids():
             self.state[f"visible_paths__{vid}"] = []
@@ -458,7 +458,7 @@ class FesppSessionHost:
         session first. A file (not partial) adds to what is loaded, as the
         door always did."""
         from fesviz_session import format as sf
-        mv = self._mv()
+        mv = self._multi_view()
         if hasattr(mv, "fill"):
             mv.fill.leave()
         partial = bool(doc.get("partial"))
@@ -636,7 +636,7 @@ class FesppSessionHost:
     def _collect_panels(self):
         """{panel id: what the panel keeps} for every analysis panel, by
         kind."""
-        s, mv = self.state, self._mv()
+        s, mv = self.state, self._multi_view()
         out = {}
         for pid in list((getattr(mv, "_titles", None) or {})):
             kind = mv.kind_of(pid)
@@ -766,7 +766,7 @@ class FesppSessionHost:
         the document (`before`: {saved id: the id before it}), once that one
         is back. Returns {saved id: new id}."""
         from fesviz.app.views.views_config import VIEW_KINDS
-        mv = self._mv()
+        mv = self._multi_view()
         out = {}
         known = self._known
         before = before or {}
@@ -811,7 +811,7 @@ class FesppSessionHost:
     def _restore_panel(self, kind, v, opened, ok_path, say):
         """Reopen one panel of that kind and give it back its saved state;
         returns its new id, or None when it cannot come back."""
-        s, c, mv = self.state, self.ctrl, self._mv()
+        s, c, mv = self.state, self.ctrl, self._multi_view()
         if kind == "welllog":
             s.ui_welllog_wells = [p for p in v.get("wells") or () if ok_path(p)]
             s.ui_welllog_synth = list(v.get("synth") or [])

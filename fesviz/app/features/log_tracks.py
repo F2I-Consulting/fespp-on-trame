@@ -198,7 +198,7 @@ def register(core):
     _NO_GRAPHS = []     # said once: a plugin whose filter draws no graph
 
     def _pv_view(vid):
-        mv = core.mv()
+        mv = core.multi_view()
         try:
             return mv.get_pv_view(vid) if mv is not None else None
         except Exception as exc:
@@ -216,7 +216,7 @@ def register(core):
         logs ticked, in the tree's order) —, so that a 3D view draws a log's
         curve as the 2D view does."""
         out = {}
-        mv = core.mv()
+        mv = core.multi_view()
         for pid in (mv.panel_ids_of_kind("welllog") if mv is not None else ()):
             for well in (getattr(state, f"welllog_data__{pid}", None) or {}).get("wells") or ():
                 for track in well.get("tracks") or ():
@@ -350,7 +350,7 @@ def register(core):
         marker it shows, else the colour of the name's rank among `names`
         (in the order of their ids) after those."""
         out = {}
-        mv = core.mv()
+        mv = core.multi_view()
         for pid in (mv.panel_ids_of_kind("welllog") if mv is not None else ()):
             for mark in (getattr(state, f"welllog_data__{pid}", None) or {}).get("markers") or ():
                 if mark.get("name") and mark.get("color"):

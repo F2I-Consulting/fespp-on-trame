@@ -29,7 +29,7 @@ def register(core):
     scheduler = core.scheduler
     batcher = core.batcher
     eyes = core.eyes
-    _mv = core.mv
+    _multi_view = core.multi_view
     # Globe views (engine/blockscope/globe_scene.py): the projected CRS of
     # the data, the card's state and its controllers.
     # The Earth texture ships INSIDE the package (assets/, declared in
@@ -412,7 +412,7 @@ def register(core):
             _push_globe_state(vid)
             return True
         from fesviz.app.views.camera import FROM_THE_SOUTH, reset_camera_centered
-        mv = _mv()
+        mv = _multi_view()
         return reset_camera_centered(mv.get_pv_view(vid) if mv is not None else None,
                                      look=FROM_THE_SOUTH if _wells_only(vid) else None)
 

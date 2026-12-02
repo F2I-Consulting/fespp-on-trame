@@ -832,7 +832,7 @@ def register(core, *, _data_bounds=None, _ask=None, _query=None, _channels=None,
     ctx.time_depth_law_restore_data = restore_data
     ctx.time_depth_law_listeners = list(getattr(ctx, "time_depth_law_listeners", None) or [])
     def _card_views():
-        mv = core.mv()
+        mv = core.multi_view()
         return list(mv.panel_ids_of_kind(VIEW) or ()) if mv is not None else []
 
     fills = time_depth_prefills.register(held, _changed=_changed, publish=publish, _ask=_ask, _query=_query,

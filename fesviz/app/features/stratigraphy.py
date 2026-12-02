@@ -12,14 +12,14 @@ def register(core, *, _defer, _etp_on):
     state = core.state
     controller = core.controller
     active_data_source = core.active_data_source
-    _mv = core.mv
+    _multi_view = core.multi_view
     # --- stratigraphy ---------------------------------------------------
     _strati_cache = {"key": None}
 
     def _strati_wanted():
         """Is a view that draws the stratigraphic column open: the
         Stratigraphy view, or the well-log panel with wells in it?"""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return False
         try:
@@ -53,7 +53,7 @@ def register(core, *, _defer, _etp_on):
             _refresh_stratigraphy()
     @controller.set("refresh_stratigraphy")
     def _refresh_stratigraphy():
-        mv = core.mv()
+        mv = core.multi_view()
         views = ([*mv.panel_ids_of_kind("stratigraphy"), *mv.panel_ids_of_kind("welllog")]
                  if mv is not None else [])
         if views and _strati_cache.get("key") is None:

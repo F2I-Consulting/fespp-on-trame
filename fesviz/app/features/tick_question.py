@@ -25,13 +25,13 @@ def register(core, *, _expand_blocked_well_trajectories, _is_object_path,
     controller = core.controller
     tree = core.tree
     panel_trees = core.panel_trees
-    _mv = core.mv
+    _multi_view = core.multi_view
     from fesviz.app.views import per_view_state
 
     # the 3D views, for the one grammar (app/scene/panel_trees): who shows an
     # object an untick is about to unload
     def _render_users(paths):
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return []
         return [v for v in mv.view_ids()
@@ -233,7 +233,7 @@ def register(core, *, _expand_blocked_well_trajectories, _is_object_path,
         return out
 
     def _view_title(vid):
-        mv = _mv()
+        mv = _multi_view()
         kind = panel_trees.kind_of(vid)
         if kind is not None:
             return panel_trees.title(kind, vid)

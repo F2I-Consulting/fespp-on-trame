@@ -45,7 +45,7 @@ def register(core, *, _ask_tick, _compare, _tree_tick,
     state = core.state
     controller = core.controller
     tree = core.tree
-    _mv = core.mv
+    _multi_view = core.multi_view
     from fesviz.app.boot import _COMPARE_DIST_OPTS
     # --- the session door (app/session_host): the view keeps a state per kind
     # tab in this closure, and gives every selected item a uid from its own
@@ -288,7 +288,7 @@ def register(core, *, _ask_tick, _compare, _tree_tick,
         _compare_hold_properties(view_id, paths, max_load=tick_confirm.MAX_TICK_LOAD)
 
     def _compare_render_vids():
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return []
         return [v for v in mv.view_ids()
@@ -351,7 +351,7 @@ def register(core, *, _ask_tick, _compare, _tree_tick,
         trees speak the assembly's own paths; the Statistics view's are
         synthetic and keep their own mapping."""
         _sync_compare_tree_eyes()
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         for kind in ("welllog", "reconcile"):
@@ -538,7 +538,7 @@ def register(core, *, _ask_tick, _compare, _tree_tick,
         to_real=_compare_ticked_paths,
         from_real=lambda real: [s for s, p in _compare["path_map"].items()
                                 if p in set(real)],
-        title=lambda vid: (core.mv().title_of(vid) if core.mv() is not None
+        title=lambda vid: (core.multi_view().title_of(vid) if core.multi_view() is not None
                            else "Statistics"))
 
     @controller.set("compare_tree_layout")

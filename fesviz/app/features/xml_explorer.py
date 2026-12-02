@@ -16,7 +16,7 @@ def register(core):
     controller = core.controller
     tree = core.tree
     active_data_source = core.active_data_source
-    _mv = core.mv
+    _multi_view = core.multi_view
     # ---- XML explorer -------------------------------------------------
     # A reference chain is a graph, and a 420 px card is the wrong room for
     # walking one. The explorer is its own view: per PANEL, a list of tabs,
@@ -75,7 +75,7 @@ def register(core):
         uuid = (uuid or "").strip()
         if not uuid:
             return
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         try:
@@ -121,7 +121,7 @@ def register(core):
         if uuid:
             controller.xml_open(uuid, title or uuid[:8], note)
             return
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         try:

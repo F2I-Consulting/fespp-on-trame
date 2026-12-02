@@ -35,7 +35,7 @@ def _session():
     paths = {name: tree.find_path(nid) for name, nid in
              (("box", box), ("grid", grid), ("other", other), *props.items())}
     core = types.SimpleNamespace(controller=_Controller(), ctx=types.SimpleNamespace(), state=_State(),
-                                 tree=tree, mv=lambda: None)
+                                 tree=tree, multi_view=lambda: None)
     time_depth_tree.register(core)
     core.ctx.time_depth_cube_key = lambda: "tdl:1"
     core.ctx.time_depth_converting_id = lambda: 1

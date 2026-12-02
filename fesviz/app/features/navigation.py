@@ -7,7 +7,6 @@ one through GetCell() to build a box is pointless past a few thousand
 import asyncio
 import os
 import time
-from fesviz.engine import stats_dispatch
 from fesviz.engine.state_defaults import z_scale_of
 
 
@@ -28,7 +27,7 @@ def register(core, *, _blocks_for_rep, _cmap_array_path, _derived_fanout,
     scheduler = core.scheduler
     lifecycle = core.lifecycle
     notifier = core.notifier
-    _mv = core.mv
+    _multi_view = core.multi_view
     _last_pick = core.selection.last_pick
     selection = core.selection
     # --- 3D navigation -------------------------------------------------
@@ -102,7 +101,7 @@ def register(core, *, _blocks_for_rep, _cmap_array_path, _derived_fanout,
         return b
 
     def _pv_view_of(vid):
-        mv = _mv()
+        mv = _multi_view()
         return mv.get_pv_view(vid) if mv is not None else None
 
     def _nav_blocked(vid):
@@ -521,7 +520,7 @@ def register(core, *, _blocks_for_rep, _cmap_array_path, _derived_fanout,
         dragging), so a control up there says it itself before acting — ptc's
         camera group drives the ACTIVE view, not the one it sits on."""
         vid = str(view_id or "")
-        mv = _mv()
+        mv = _multi_view()
         if mv is None or not vid:
             return
         try:

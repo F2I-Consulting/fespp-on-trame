@@ -21,7 +21,7 @@ def register(core, *, _crossplot_ys, _defer, _node_title, _property_or_note,
     source_registry = core.source_registry
     batcher = core.batcher
     _derived_store = core.derived_store
-    _mv = core.mv
+    _multi_view = core.multi_view
     # --- derived-property calculator (engine/derived_props) --------------
     # The store (made by boot) holds RECIPES, not data: zero proxies, nothing
     # for a FESPP re-execution to wipe. Consumers read through
@@ -188,7 +188,7 @@ def register(core, *, _crossplot_ys, _defer, _node_title, _property_or_note,
         toolbar button passes nothing and the panel comes up on its own grid
         select. Registering a second, argument-less controller under the same
         name would silently REPLACE this one."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         if path and not _property_or_note(path, "a derived property"):

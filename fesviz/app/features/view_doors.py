@@ -17,7 +17,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
     controller = core.controller
     tree = core.tree
     activation = core.activation
-    _mv = core.mv
+    _multi_view = core.multi_view
 
     def _of_well(path, wid):
         """Whether the node `path` lies under the wellbore `wid`."""
@@ -48,7 +48,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         wid = (tree.find_parent_node_id_with_type(nid, "Wellbore")
                if nid is not None else None)
         well_path = tree.find_path(wid) if wid is not None else path
-        mv = _mv()
+        mv = _multi_view()
         if mv is not None:
             try:
                 mv.add_view(kind="welllog")   # singleton -> opens or focuses
@@ -107,7 +107,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
                   " not an open 3D view", flush=True)
             return
         toggle_link(state, str(view_id), str(other_id))
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         mv.apply_camera_links()
@@ -139,7 +139,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
                 print(f"[fespp] camera link refused ({vid}): no 3D view of the data", flush=True)
                 return
             toggle_link(state, vid, other)
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         mv.apply_camera_links()
@@ -151,7 +151,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
     def view_focus(view_id):
         """A tile of the top bar's 3D views door: that 3D view the active
         one, its tab in front — shown again first when it was hidden."""
-        mv = _mv()
+        mv = _multi_view()
         vid = str(view_id or "")
         if mv is None or mv.kind_of(vid) != "render":
             return
@@ -163,7 +163,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         """The eye of a tile of the top bar's 3D views door: that 3D view
         hidden (out of the screen, its objects, camera and cards kept) or
         shown again where it was."""
-        mv = _mv()
+        mv = _multi_view()
         vid = str(view_id or "")
         if mv is None or mv.kind_of(vid) != "render":
             return
@@ -179,7 +179,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         view suits the same data side by side, a blank view suits building
         something else, and only the reader knows which. With no 3D view
         open there is nothing to copy: the view opens empty, nothing asked."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is not None and not [v for v in (mv.view_ids() or []) if mv.kind_of(v) == "render"]:
             open_render_view(None)
             return
@@ -204,7 +204,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         would take that away. Synchronizing is one tick in the view's own
         card, and it stays where the reader puts it."""
         state.ui_newview_open = False
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         ref = str(source_id or "")
@@ -231,7 +231,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         """The Globe, a tab showing what the 3D view in use shows; its camera
         then goes its own way. The one Globe of the session, open already,
         comes to the front."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         renders = [v for v in (mv.view_ids() or []) if mv.kind_of(v) == "render"]
@@ -252,7 +252,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
     def view_door(kind):
         """A view's button in the top bar: it opens the view, or brings it to
         the front from behind another tab; in sight, it closes it."""
-        mv = _mv()
+        mv = _multi_view()
         panels = list(mv.panel_ids_of_kind(kind) or ()) if mv is not None else []
         if any(mv.on_screen(p) for p in panels):
             mv.remove_panel(panels[0])
@@ -264,7 +264,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         """A view's detach button in its tab row: detached from the dock, or
         anchored again. Its tab dropped where nothing docks it (`left`, `top`:
         the drop point in the dock): detached there."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         if left is not None and top is not None:
@@ -278,7 +278,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
     def view_fill(title):
         """A double click on the tab row of a detached view: it fills the dock
         with the other views as its tabs, or lets go."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is not None:
             mv.fill.toggle(title)
 
@@ -286,7 +286,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
     def open_time_depth():
         """The model's view, along the bottom; the model comes with it in the
         3D view in use (app/features/time_depth_tree)."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         mv.add_view(kind="timedepth")
@@ -306,7 +306,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
     def open_values():
         """The Values view, beside the 3D view it reads: a tab would hide the
         scene whose row is clicked."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         beside = getattr(state, "fespp_last_render_panel_id", "") or None
@@ -325,7 +325,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         """Open the XML explorer on whatever node is active in the active
         render view — the object the Attributes card is showing. With nothing
         active it still opens, and says where to start."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         # the last 3D view, not the focused panel: a Statistics panel just
@@ -337,7 +337,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
     def open_stratigraphy():
         """Open a stratigraphic column panel. Like the log view, it needs no
         selection: the column comes from the loaded files, not from a scene."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         try:
@@ -355,7 +355,7 @@ def register(core, *, _panel_tick_read, _refresh_welllog, _xml_open_from_path):
         chosen in the view's own tree, so the button needs nothing selected
         and belongs in the layout toolbar rather than in a right-click.
         """
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         try:

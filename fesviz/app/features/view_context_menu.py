@@ -21,7 +21,7 @@ def register(core, *, _cmap_array_path, _display_title, _globe_scene,
     tree = core.tree
     scheduler = core.scheduler
     displays = core.displays
-    _mv = core.mv
+    _multi_view = core.multi_view
     selection = core.selection
     # Right-click menu on the 3D view: the SAME actions as the tree's
     # context menu, but on what the pointer is over — plus the two camera
@@ -126,7 +126,7 @@ def register(core, *, _cmap_array_path, _display_title, _globe_scene,
         publish the menu for THAT object. `ev` is
         [ox, oy, clientW, clientH] in element coordinates."""
         vid = str(view_id or "")
-        mv = _mv()
+        mv = _multi_view()
         pvv = mv.get_pv_view(vid) if mv is not None else None
         if pvv is None or not ev or len(ev) < 4:
             return

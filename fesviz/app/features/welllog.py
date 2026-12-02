@@ -18,7 +18,7 @@ def register(core, *, _defer, _display_title, _panel_tick_read, _say):
     ctx = core.ctx
     tree = core.tree
     source_registry = core.source_registry
-    _mv = core.mv
+    _multi_view = core.multi_view
 
     def _wellbore_of(path):
         """The wellbore a node belongs to — itself when it is one."""
@@ -103,7 +103,7 @@ def register(core, *, _defer, _display_title, _panel_tick_read, _say):
         """Every open log tree's checkboxes ARE what the log holds: a well
         added by a right-click ticks its wellbore, a channel that arrives
         with it ticks itself."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         live = set(mv.panel_ids_of_kind("welllog"))
@@ -210,14 +210,14 @@ def register(core, *, _defer, _display_title, _panel_tick_read, _say):
     # the well-log in the one grammar (app/scene/panel_trees): the eye of its
     # tree is "drawn in this log" — a wellbore, or a curve under it
     def _welllog_vids():
-        mv = _mv()
+        mv = _multi_view()
         return list(mv.panel_ids_of_kind("welllog")) if mv is not None else []
 
     core.panel_trees.add(
         "welllog", vids=_welllog_vids,
         held=lambda vid: list(_welllog_ticks(vid)),
         hold=lambda vid, paths: welllog_tree_wells(vid, paths, read=False),
-        title=lambda vid: _mv().title_of(vid) if _mv() is not None else "Log view")
+        title=lambda vid: _multi_view().title_of(vid) if _multi_view() is not None else "Log view")
 
     @controller.set("welllog_tree_action")
     def welllog_tree_action(view_id, ev):
@@ -265,7 +265,7 @@ def register(core, *, _defer, _display_title, _panel_tick_read, _say):
 
         Reading a channel means fetching its block to the server, so this only
         runs when the panel actually exists — no panel, no cost."""
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         panels = mv.panel_ids_of_kind("welllog")

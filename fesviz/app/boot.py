@@ -193,10 +193,7 @@ def boot_engine(server, *, fespp_plugin_path):
         "ui_open_tools_by_view": {},
         "ui_active_node_by_view": {},
         "ui_node_xml_by_view": {},
-        "ui_node_values_by_view": {},
         "ui_values_key_by_view": {},
-        # the Values card's Copy CSV: the last answer, {vid: {n, name, text}}
-        "ui_node_values_csv_by_view": {},
         "ui_color_arrays_by_view": {},
         "ui_active_array_by_view": {},
         "ui_active_colormap_by_view": {},
@@ -511,7 +508,7 @@ def boot_engine(server, *, fespp_plugin_path):
 
     # Never overwrite controller.view_update per panel (the single-view trap):
     # frames are pushed per panel through the multi_view's html_view registry.
-    def _mv():
+    def _multi_view():
         return getattr(server.context, "multi_view", None)
 
     # ONE derived-property store (engine/derived_props): RECIPES, not data
@@ -602,7 +599,7 @@ def boot_engine(server, *, fespp_plugin_path):
         notifier=notifier, eyes=eyes, activation=activation, cards=cards,
         displays=displays, selection=selection, panel_trees=panel_trees,
         derived_store=_derived_store,
-        mv=_mv)
+        multi_view=_multi_view)
 
     # EPC load (app/features/epc_load)
     from fesviz.app.features import epc_load as _feature_epc_load
@@ -849,7 +846,7 @@ def boot_engine(server, *, fespp_plugin_path):
     # --- multi-view frame-push fan-out -------------------------------------
     @controller.set("view_update_for")
     def view_update_for(panel_id):
-        mv = _mv()
+        mv = _multi_view()
         hv = mv.get_html_view(panel_id) if mv is not None else None
         if hv is not None:
             try:
@@ -859,7 +856,7 @@ def boot_engine(server, *, fespp_plugin_path):
 
     @controller.set("view_update_all")
     def view_update_all(*_a, **_k):
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         for hv in mv.html_views():

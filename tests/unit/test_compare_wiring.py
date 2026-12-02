@@ -206,7 +206,7 @@ def app(monkeypatch):
         state=state, controller=FakeController(), tree=tree,
         ctx=SimpleNamespace(grid_isolates={}), source_registry=None,
         derived_store=recipes, panel_trees=PanelTrees(),
-        lifecycle=Lifecycle(), batcher=FakeBatcher(), mv=lambda: views)
+        lifecycle=Lifecycle(), batcher=FakeBatcher(), multi_view=lambda: views)
     log = SimpleNamespace(deferred=[], selections=[], crossplot=[], asked=[])
 
     def defer(name, fn, views=None):
@@ -1292,7 +1292,7 @@ def _session_road(app, store=(), closed="", said=None):
                         active_data_source=SimpleNamespace(
                             store_paths=lambda paths: {q for q in paths if q in set(store)}),
                         panel_trees=app.core.panel_trees,
-                        mv=app.core.mv),
+                        multi_view=app.core.multi_view),
         _expand_blocked_well_trajectories=lambda paths: (paths, {}), _is_object_path=lambda q: True,
         _is_property_path=lambda q: node_facts.is_property(app.tree, q), _panel_reads=set(),
         _prev_selected={"paths": list(app.state.selected_paths)},
@@ -1494,7 +1494,7 @@ def _door(restore):
     host, server = _host(mv)
     server.context.tree = tree
     server.controller.session_compare_restore = restore
-    return SimpleNamespace(host=host, server=server, mv=mv, p=p, said=[])
+    return SimpleNamespace(host=host, server=server, multi_view=mv, p=p, said=[])
 
 
 def test_the_report_calls_a_view_with_no_title_by_what_the_reader_calls_it():

@@ -22,7 +22,7 @@ def register(core, *, _cmap_apply_range, _cmap_data_range, _cmap_done,
     active_data_source = core.active_data_source
     scheduler = core.scheduler
     activation = core.activation
-    _mv = core.mv
+    _multi_view = core.multi_view
     # --- exact colours (the title bar's shading toggle) -----------------------
     # Shading lights a coloured surface: the same value reads darker on a
     # face turned away from the light, i.e. another colour than the legend
@@ -43,7 +43,7 @@ def register(core, *, _cmap_apply_range, _cmap_data_range, _cmap_done,
         reading two properties through paraview.simple's wrappers cost
         25 ms a draw with twelve wells shown, and a cut scene draws at
         every move of the hand (29/10)."""
-        mv = _mv()
+        mv = _multi_view()
         for vid in vids:
             pvv = mv.get_pv_view(vid) if mv is not None else None
             if pvv is None or not per_view_state.is_live(vid):

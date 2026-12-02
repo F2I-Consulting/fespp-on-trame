@@ -30,13 +30,13 @@ def register(core, *, _compare, _compare_add, _compare_parts,
     controller = core.controller
     tree = core.tree
     batcher = core.batcher
-    _mv = core.mv
+    _multi_view = core.multi_view
 
     def _publish_session_rows():
         """Every 3D view's extracts in the docked tree, named with their view:
         an extract's eye adds its rows under the items of its grid, deleting it
         is its 3D view's business and takes those rows with it."""
-        mv = _mv()
+        mv = _multi_view()
         parts = _compare_parts()
         rows, seen = [], set()
         for panel in (getattr(state, "fespp_render_panels", None) or []):

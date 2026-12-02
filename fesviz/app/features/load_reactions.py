@@ -33,7 +33,7 @@ def register(core, *, _detect_crs, _frame_first, _globe_refresh_marks,
     selector = core.selector
     scheduler = core.scheduler
     eyes = core.eyes
-    _mv = core.mv
+    _multi_view = core.multi_view
     selection = core.selection
     def _give_memory_back():
         """An unload ended: what it freed goes back to the system, now and
@@ -77,11 +77,11 @@ def register(core, *, _detect_crs, _frame_first, _globe_refresh_marks,
             # ghost. The gate is cleared for EVERY view, not just the ones
             # in _last_pick, so the button can never outlive its target
             # however the two got out of step.
-            _mv0 = _mv()
+            _mv0 = _multi_view()
             selection.forget_picks()
             for _vid in (_mv0.view_ids() if _mv0 is not None else []):
                 state[f"ui_nav_has_pick__{_vid}"] = False
-            mv = _mv()
+            mv = _multi_view()
             active = pvsimple.GetActiveView() or view
             # The active source may have flipped since the scenes were built
             # (ETP connect after panel creation): re-point their clones first,
@@ -345,7 +345,7 @@ def register(core, *, _detect_crs, _frame_first, _globe_refresh_marks,
         3D view reads: written there, a load would show nothing anywhere
         and its eye would stay closed under a note saying otherwise. Empty
         when no 3D view is open."""
-        mv0 = _mv()
+        mv0 = _multi_view()
         vids = list(mv0.view_ids()) if mv0 is not None else []
         vid = view_routing.resolve_active_render_panel(state)
         return vid if vid in vids else ""
@@ -407,7 +407,7 @@ def register(core, *, _detect_crs, _frame_first, _globe_refresh_marks,
                      if rp not in cur and rp not in _panel_reads]
             if fresh:
                 state[eye_var] = cur + fresh
-        mv0 = _mv()
+        mv0 = _multi_view()
         all_vids = list(mv0.view_ids()) if mv0 is not None else []
         # The eye vars just changed SERVER-side: the @state.change
         # cascade back into on_eye_changed is not reliable mid-flush (a

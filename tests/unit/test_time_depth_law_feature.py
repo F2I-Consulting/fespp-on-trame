@@ -30,7 +30,7 @@ class _State(dict):
 
 
 def _core():
-    return types.SimpleNamespace(controller=_Controller(), ctx=types.SimpleNamespace(), mv=lambda: None, state=_State())
+    return types.SimpleNamespace(controller=_Controller(), ctx=types.SimpleNamespace(), multi_view=lambda: None, state=_State())
 
 
 ZERO = {"depth": 0.0, "twt": 0.0, "velocity": None}
@@ -459,7 +459,7 @@ def test_the_menu_announces_what_a_pick_gives_once_the_card_is_open():
     check = core.ctx.time_depth_prefill_check
     check()
     assert not deferred and core.state["ui_time_depth_law"]["prefill"]["wells"] == 2, "the card closed, nothing read"
-    core.mv = lambda: type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
+    core.multi_view = lambda: type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
     check()
     assert len(deferred) == 1 and deferred[0][1] == ["view_1"]
     deferred[0][0]()
@@ -491,7 +491,7 @@ def test_a_store_says_it_at_the_pick_and_a_deviated_well_makes_no_law_even_where
     feature.register(core, _ask=ask, _query=lambda: query, _channels=lambda: [("W1", "log1", "TWT", "s")],
                      _trajectories=lambda: [("W1", "t1")],
                      _defer=lambda name, fn, views=None: deferred.append(fn))
-    core.mv = lambda: type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
+    core.multi_view = lambda: type("M", (), {"panel_ids_of_kind": staticmethod(lambda k: ["view_1"])})()
     core.ctx.time_depth_prefill_check()
     st = core.state["ui_time_depth_law"]
     assert not deferred and st["prefill"]["wells"] == 1, "no request for the menu"

@@ -21,7 +21,7 @@ def register(core, *, ISOLATABLE, _globe_scene, _push_grid_targets,
     scheduler = core.scheduler
     activation = core.activation
     displays = core.displays
-    _mv = core.mv
+    _multi_view = core.multi_view
     # Per-view IJK slicers — a GridIsolate: a per-view IjkGrid (crops
     # chained on the view's clone, leaf displays in THAT view only) while
     # the composite swaps the grid's block out (scene.isolated).
@@ -336,7 +336,7 @@ def register(core, *, ISOLATABLE, _globe_scene, _push_grid_targets,
             from fesviz.engine.sources.grid_isolate import GridIsolate
             # the view's clone and colour tables (engine/view_resources)
             vres = core.view_resources.get(view_id)
-            mv = _mv()
+            mv = _multi_view()
             iso = GridIsolate(
                 active_data_source, tree, view_id=view_id,
                 clone=vres.clone if vres is not None else None,

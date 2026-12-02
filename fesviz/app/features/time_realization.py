@@ -23,7 +23,7 @@ def register(core, *, _eye_driven_colors, _push_colormap_state,
     tree = core.tree
     scheduler = core.scheduler
     lifecycle = core.lifecycle
-    _mv = core.mv
+    _multi_view = core.multi_view
     # Per-view TIME + REALIZATION controls (widgets/timereal): a per-panel
     # TimeControl (view.ViewTime — this view alone, no TimeKeeper
     # write) and RealizationPicker (per-(view, MR property) realization,
@@ -154,7 +154,7 @@ def register(core, *, _eye_driven_colors, _push_colormap_state,
             return
         idx = max(0, min(int(idx), len(values) - 1))
         _view_time_idx[vid] = idx
-        mv = _mv()
+        mv = _multi_view()
         pvv = mv.get_pv_view(vid) if mv is not None else None
         if pvv is not None:
             try:

@@ -22,7 +22,7 @@ def register(core, *, _axes_grid_scale, _display_title, _ensure_isolate,
     scheduler = core.scheduler
     batcher = core.batcher
     displays = core.displays
-    _mv = core.mv
+    _multi_view = core.multi_view
     # Per-view thresholds — the chain lives on the view's GridIsolate
     # (rep_data -> Threshold proxies, threshold_chain reused verbatim); the
     # composite swaps the grid block out while active.
@@ -215,7 +215,7 @@ def register(core, *, _axes_grid_scale, _display_title, _ensure_isolate,
         one exaggeration), or every 3D view (a document's session-wide value,
         a script)."""
         if not view_id:
-            mv = _mv()
+            mv = _multi_view()
             return [str(v) for v in (mv.view_ids() if mv is not None else [])]
         links = getattr(state, "view_links", None) or {}
         group, todo = [], [str(view_id)]

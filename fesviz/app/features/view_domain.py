@@ -274,7 +274,7 @@ def register(core, *, _detect_crs, _publish_lazy_read, occupancy, _ask=None):
         """The active model edited, chosen or gone: the views redraw what it
         converts — what waited for a model is converted, what was converted
         with the one gone goes back to its own domain."""
-        mv = core.mv()
+        mv = core.multi_view()
         active = bool(_law_cube())
         for vid in (mv.view_ids() if mv is not None else list(_converted)):
             sels = _converted.setdefault(vid, set())
@@ -436,7 +436,7 @@ def register(core, *, _detect_crs, _publish_lazy_read, occupancy, _ask=None):
         to its own domain. One ticked, in any view, is converted in the others
         too, for the day their eye opens on it."""
         loaded = {_selector_of(p) for p in (selected_paths or ()) if p}
-        mv = core.mv()
+        mv = core.multi_view()
         for vid in (mv.view_ids() if mv is not None else ()):
             sels = _converted.setdefault(vid, set())
             gone, fresh = sels - loaded, _of_the_other_domain(vid) - sels

@@ -19,7 +19,7 @@ def register(core, *, _cell_ijk, _cell_value_text, _display_title,
     controller = core.controller
     ctx = core.ctx
     lifecycle = core.lifecycle
-    _mv = core.mv
+    _multi_view = core.multi_view
     _extracts = core.selection.extracts
     # One cell locator per dataset the crosshair may hit, keyed by the
     # dataset's address: (mtime, locator). Built once, reused for every
@@ -172,7 +172,7 @@ def register(core, *, _cell_ijk, _cell_value_text, _display_title,
         from vtkmodules.vtkCommonCore import reference
         from fesviz.app.views import camera as _camera
         from fesviz.engine import ray_pick
-        mv = _mv()
+        mv = _multi_view()
         pvv = mv.get_pv_view(view_id) if mv is not None else None
         if pvv is None:
             return None
@@ -273,7 +273,7 @@ def register(core, *, _cell_ijk, _cell_value_text, _display_title,
         """Crosshair mode: world position of the surface under the cursor,
         named with the axis names the FILE gives them, the vertical as the
         ELEVATION it is in VTK, and the block the pointer is on."""
-        mv = _mv()
+        mv = _multi_view()
         pvv = mv.get_pv_view(view_id) if mv is not None else None
         if pvv is None or not ev:
             return ""

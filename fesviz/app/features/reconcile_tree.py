@@ -19,7 +19,7 @@ def register(core, *, _display_title, _is_property_path, _panel_tick_read,
     state = core.state
     controller = core.controller
     tree = core.tree
-    _mv = core.mv
+    _multi_view = core.multi_view
     # --- the Log ↔ Grid panel's OWN tree -----------------------------------
     # A view that chooses its own content (the principle the Statistics and
     # well-log panels follow): its tree holds LOG CHANNELS (Well
@@ -88,7 +88,7 @@ def register(core, *, _display_title, _is_property_path, _panel_tick_read,
         state[f"reconcile_tree_selected__{vid}"] = ticks
 
     def _sync_reconcile_trees():
-        mv = _mv()
+        mv = _multi_view()
         if mv is None:
             return
         live = set(mv.panel_ids_of_kind("reconcile"))
@@ -171,14 +171,14 @@ def register(core, *, _display_title, _is_property_path, _panel_tick_read,
     # Log <-> Grid in the one grammar (app/scene/panel_trees): the eye of its
     # tree is "in this table"
     def _reconcile_vids():
-        mv = core.mv()
+        mv = core.multi_view()
         return list(mv.panel_ids_of_kind("reconcile")) if mv is not None else []
 
     core.panel_trees.add(
         "reconcile", vids=_reconcile_vids,
         held=lambda vid: list(_reconcile_ticks()),
         hold=lambda vid, paths: reconcile_tree_paths(vid, paths, read=False),
-        title=lambda vid: (core.mv().title_of(vid) if core.mv() is not None
+        title=lambda vid: (core.multi_view().title_of(vid) if core.multi_view() is not None
                            else "Log ↔ Grid"))
 
     @controller.set("reconcile_tree_action")
