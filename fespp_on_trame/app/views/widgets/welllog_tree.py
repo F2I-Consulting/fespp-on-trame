@@ -33,12 +33,11 @@ in the controller it calls — the tree stays path-agnostic.
 from trame_fespp_tree.widgets.tree import DataExplorerTree
 
 from fespp_on_trame.app.scene.activation import well_node_to_open
+from fespp_on_trame.engine import tree_families
 
-# The Well tab's node types, as the full explorer declares them. Only this tab:
-# a log view has nothing to say about a grid or a surface.
-_WELL_TYPES = ("Wellbore", "Trajectory", "WellboreTrajectory", "MarkerFrame")
-_WELL_TAB = ("[{name:'Well',types:['Wellbore','Trajectory',"
-             "'WellboreTrajectory','MarkerFrame']}]")
+# The Well family's tab, as the 3D view's Well card has it. Only this tab: a
+# log view has nothing to say about a grid or a surface.
+_WELL_TAB = repr(tree_families.tab_of("tree_well"))
 
 # What a right-click offers HERE: the two acts of THIS panel. Membership is
 # the WELLBORE's — the log's unit — so the pair is offered on the wellbore
@@ -117,12 +116,6 @@ class WellLogTree:
             # nothing — the acts of this panel are the wellbore's.
             context_empty_label="No log action here — this log correlates"
                                 " wellbores, so its acts are on a wellbore.",
-            # No "Select ▾" here: its "Select all (N)" row ticks every
-            # representation of the file through the session's load channel,
-            # which puts them in the 3D scene — from a panel that has no
-            # business with the scene. The data tree is the one tree whose
-            # tick is an assumed scene command, so it keeps the menu.
-            bulk_select=False,
         )
 
         if vid in _WIRED:

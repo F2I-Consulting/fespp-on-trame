@@ -32,7 +32,7 @@ from trame_fespp_compare.widgets import ComparePanel
 from fespp_on_trame.app.ui.tree_icons import FAMILY_TREE_ICONS
 from fespp_on_trame.app.views.crossplot_panel import mount_crossplot
 from fespp_on_trame.app.views.widgets.card_dock import (
-    card_dock, card_slot, card_spec, center_slot,
+    TREE_WIDTH, card_dock, card_slot, card_spec, center_slot,
 )
 from fespp_on_trame.app.views.widgets.compare_tree import CompareTree
 from fespp_on_trame.engine import compare_tree, node_kinds, tree_families
@@ -91,7 +91,7 @@ class CompareViewPanel:
                 open=(open_list,),
                 toggle=f"{cards} = {open_list}.includes($event)"
                        f" ? {open_list}.filter((k) => k !== $event) : [...{open_list}, $event]")
-            specs = {name: card_spec(vid, name, name, width=320) for name in names}
+            specs = {name: card_spec(vid, name, name, width=TREE_WIDTH) for name in names}
             card_dock(vid, open_list, repr(specs),
                       f"{cards} = {open_list}.filter((k) => k !== $event)", layout)
 

@@ -130,8 +130,13 @@ class TestNoPanelTreeWritesTheSessionNames:
             assert ("visible_paths=sel_var" in src
                     or "visible_paths=selected_var" in src), mod.__name__
 
-    def test_no_panel_tree_offers_the_bulk_select_menu(self):
-        for mod in _TREES:
+    def test_only_the_log_views_tree_offers_the_bulk_select_menu(self):
+        # the log view's Well tree is the 3D view's Well card, alike: its Select
+        # ticks through the same per-view tick event as a box, so a "Select
+        # all" puts the wells in the log as their boxes do.
+        # Statistics and Log <-> Grid pick what they compare: no bulk there.
+        assert "bulk_select=False" not in inspect.getsource(welllog_tree)
+        for mod in (compare_tree, reconcile_tree):
             assert "bulk_select=False" in inspect.getsource(mod)
 
     def test_every_tree_says_why_a_node_has_no_action(self):

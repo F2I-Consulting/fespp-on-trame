@@ -42,7 +42,7 @@ from trame.widgets import vuetify3 as v3
 from fespp_on_trame.app.core import previews
 from fespp_on_trame.app.ui.tree_icons import FAMILY_TREE_ICONS
 from fespp_on_trame.app.views.widgets.card_dock import (
-    card_dock, card_slot, card_spec, center_slot,
+    TREE_WIDTH, card_dock, card_slot, card_spec, center_slot,
 )
 from fespp_on_trame.app.views.widgets.view_chrome import chrome_tools
 
@@ -140,7 +140,7 @@ class WellLogPanel:
                            f" : ({synth_open} = !{synth_open})")
                 # the tracks, the dock's fixed centre; the well tree a card at
                 # the left, the zone statistics one at the bottom the first time
-                specs = {"tree": card_spec(vid, "tree", "Well", width=320),
+                specs = {"tree": card_spec(vid, "tree", "Well", width=TREE_WIDTH),
                          "zones": card_spec(vid, "zones", "Zone statistics",
                                             height=240, side="below")}
                 card_dock(vid, open_cards, repr(specs),

@@ -40,6 +40,7 @@ from fespp_on_trame.app.core import previews
 from fespp_on_trame.app.ui.tree_icons import FAMILY_TREE_ICONS
 
 from fespp_on_trame.app.views.widgets.data_tree import DataTree
+from fespp_on_trame.app.views.widgets.card_dock import TREE_WIDTH
 from fespp_on_trame.engine import tree_families
 
 
@@ -364,7 +365,7 @@ TOOLS = [
     # (`default_open_keys`).
     *({"key": key, "icon": FAMILY_TREE_ICONS[title], "title": title,
        "build": (lambda server, view_id, key=key: _build_tree(server, view_id, key)),
-       "default_open": ("render",) if key == "tree" else False, "width": 340,
+       "default_open": ("render",) if key == "tree" else False, "width": TREE_WIDTH,
        "height": 520, "needs": key}
       for key, title, _types in tree_families.FAMILIES),
     # the Globe view's own card, where it is driven (EPSG / framings /

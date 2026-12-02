@@ -14,6 +14,10 @@ from trame_fespp_dock.widgets import FpDock
 from fespp_on_trame.app.views.widgets.view_chrome import HEADER_BUTTONS
 from fespp_on_trame.engine import tree_families
 
+# a tree card's first width, every view's alike: from this width on, the dock
+# keeps the buttons that dock a card to an edge in its tab row (FpDockHeader's
+# NARROW, widgets/dock)
+TREE_WIDTH = 340
 # the cards that act on the active node of a tree: they open docked under
 # that tree's card, split below its panel
 UNDER_TREE = ("timereal", "slicers", "thresholds")
