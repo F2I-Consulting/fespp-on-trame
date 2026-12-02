@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {"op": "load", "path": "/tmp/testdata/noh5/drogon.epc", "settle": 10},
+    {"op": "check", "title": "Drilled trajectory", "settle": 10},
+    {"op": "dump", "vars": ["load_error", "ui_empty_geometry"]},
+    {"op": "expect", "var": "load_error", "contains": "no point read"},
+    {"op": "expect", "var": "ui_empty_geometry", "size": 1},
+    {"op": "shot", "name": "noh5_trajectory"}
+  ]
+}

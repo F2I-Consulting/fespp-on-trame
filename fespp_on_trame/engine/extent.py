@@ -80,3 +80,40 @@ def note(titles):
     verb = "has" if len(titles) == 1 else "have"
     return (f"{names} {verb} every point at one place (the store served empty coordinates):"
             " nothing to draw, and the camera stays where it was.")
+
+
+def pointless_paths(pdc, paths):
+    """The (path, title) of every ticked path whose place in the partitioned
+    dataset collection `pdc` holds no point at all — no partition (what the
+    reader leaves when the geometry cannot be read: its HDF5 file not found)
+    or empty ones: nothing of it is drawn. A path the assembly does not
+    know, or gives no place in the collection, is skipped."""
+    out = []
+    asm = pdc.GetDataAssembly() if pdc is not None else None
+    if asm is None:
+        return out
+    for path in paths or ():
+        nid = asm.GetFirstNodeByPath(path)
+        if nid is None or nid < 0:
+            continue
+        indices = list(asm.GetDataSetIndices(nid, True) or [])
+        if not indices:
+            continue
+        datasets = [pds.GetPartition(j)
+                    for i in indices
+                    for pds in [pdc.GetPartitionedDataSet(i)] if pds is not None
+                    for j in range(pds.GetNumberOfPartitions())]
+        if not any(ds.GetNumberOfPoints() for ds in datasets if ds is not None and ds.IsA("vtkDataSet")):
+            out.append((path, asm.GetAttributeOrDefault(nid, "title", "") or asm.GetNodeName(nid)))
+    return out
+
+
+def pointless_note(titles):
+    """The sentence of the load note for objects read without a point."""
+    titles = [t for t in titles if t]
+    if not titles:
+        return ""
+    names = ", ".join(f"“{t}”" for t in titles[:3]) + (" and others" if len(titles) > 3 else "")
+    verb = "has" if len(titles) == 1 else "have"
+    return (f"{names} {verb} no point read (its geometry is in an HDF5 file that was not found):"
+            " nothing is drawn of it.")

@@ -227,6 +227,30 @@ def register(core, *, _detect_crs, _frame_first, _globe_refresh_marks,
                     nid = tree.find_node_id(p)
                     if nid is not None and tree.find_type(nid) == "Trajectory":
                         traj_ids.append(nid)
+                # a trajectory read without a point (its HDF5 file not found)
+                # has no head: alone, its pole of one centimetre is all the
+                # camera frames, a well where there is none. The load says why,
+                # once per tick, and Data health lists it
+                try:
+                    from fespp_on_trame.engine import extent as _extent
+                    by_path = {tree.find_path(n): n for n in traj_ids}
+                    pointless = _extent.pointless_paths(
+                        active_data_source.get_source().GetClientSideObject().GetOutputDataObject(0),
+                        list(by_path))
+                    _pointless_said.intersection_update(by_path)
+                    fresh = [(p, t) for p, t in pointless if p not in _pointless_said]
+                    _pointless_said.update(p for p, _t in pointless)
+                    if fresh:
+                        empty = dict(getattr(state, "ui_empty_geometry", None) or {})
+                        empty.update({p: t for p, t in fresh})
+                        state.ui_empty_geometry = empty
+                        if state.load_error == load_error_before:
+                            state.load_error = _extent.pointless_note([t for _p, t in fresh])
+                            state.dirty("load_error")
+                    gone = {p for p, _t in pointless}
+                    traj_ids = [n for p, n in by_path.items() if p not in gone]
+                except Exception as exc:
+                    print("[fespp] load: the trajectories' points not read:", exc, file=sys.stderr, flush=True)
                 # heads are Text reps at projected coordinates: never
                 # in a Globe view (ECEF) — the first plain view instead.
                 # Only the heads: the load's eyes are born in the view it
@@ -310,6 +334,8 @@ def register(core, *, _detect_crs, _frame_first, _globe_refresh_marks,
     # The ticked paths already said to have no extent (every point at one
     # place): the note names each object once.
     _flat_said = set()
+    # the ticked trajectories already said to have no point read
+    _pointless_said = set()
 
     def _born_visible_vid():
         """The 3D view a data-tree load is born visible in: the active
