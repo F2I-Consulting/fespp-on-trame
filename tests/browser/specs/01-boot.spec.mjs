@@ -1,5 +1,5 @@
 /* Scenario (a): the application comes up on an empty session. */
-import { test, expect, M, state, visiblePanels } from '../lib/app.mjs';
+import { test, expect, M, NOT_A_PANEL, state, visiblePanels } from '../lib/app.mjs';
 
 test('the shell mounts and the session is empty', async ({ app }) => {
   const { page, note } = app;
@@ -61,13 +61,12 @@ test('the shell mounts and the session is empty', async ({ app }) => {
     expect(tree).toMatch(/no data/i);
     note('empty session: "' + tree.replace(/\s+/g, ' ').trim().slice(-16) + '"');
     // The panel buttons of the top bar are disabled, each saying why: a
-    // button that would open an empty panel is not offered. Reload, Import,
-    // Session, the 3D views door (it goes from view to view, opens an
-    // empty one) and the 3D image door (a setting of every view) are not
-    // panels of the data and stay enabled.
-    const gated = await page.locator(M.topBarButton + '[title]').evaluateAll(
-      (els) => els.filter((e) => !/^(reload|import|session|about|3D views|3D image)/i.test(e.getAttribute('title')))
-        .map((e) => ({ title: e.getAttribute('title'), disabled: e.disabled || e.hasAttribute('disabled') })));
+    // button that would open an empty panel is not offered. The buttons
+    // that open no panel (NOT_A_PANEL) and the 3D views door (it goes from
+    // view to view, opens an empty one) stay enabled.
+    const gated = (await page.locator(M.topBarButton + '[title]').evaluateAll(
+      (els) => els.map((e) => ({ title: e.getAttribute('title'), disabled: e.disabled || e.hasAttribute('disabled') }))))
+      .filter((g) => !NOT_A_PANEL.test(g.title) && !/^3D views/i.test(g.title));
     note('gated: ' + gated.filter((g) => g.disabled).length + ' of ' + gated.length);
     expect(gated.every((g) => g.disabled), 'every panel button is disabled without data').toBe(true);
     expect(gated.every((g) => /import a file first$/.test(g.title)), 'each one says why').toBe(true);

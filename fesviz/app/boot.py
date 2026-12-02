@@ -666,13 +666,19 @@ def boot_engine(server, *, fespp_plugin_path):
         _say=lambda *a, **k: _say(*a, **k),
         _token_expired=_token_expired)
 
+    # the datasets a node is read from and the columns read off them, one
+    # for the session (engine/blocks)
+    from fesviz.engine.blocks import Blocks
+    blocks = Blocks(core, is_property_path=_is_property_path,
+                    real_idx_for=lambda *a, **k: _real_idx_for(*a, **k))
+
     # what the cards say about a tree node (app/features/node_helpers)
     from fesviz.app.features import node_helpers as _feature_node_helpers
     _block_column, _blocks_for_rep, _display_title, _geometry_columns, _node_blocks, _node_title, _property_label, _property_or_note, _push_active_array_label, _push_card_arrays, _push_grid_targets, _rep_path_of, _say, _set_tool_target, _ticked_arrays, _cell_points, _rep_card_arrays = _feature_node_helpers.register(
         core,
+        blocks=blocks,
         _derived_array_name=lambda *a, **k: _derived_array_name(*a, **k),
-        _is_property_path=_is_property_path,
-        _real_idx_for=lambda *a, **k: _real_idx_for(*a, **k))
+        _is_property_path=_is_property_path)
 
     # the selection state of a view (app/features/selection_state)
     from fesviz.app.features import selection_state as _feature_selection_state
@@ -786,25 +792,19 @@ def boot_engine(server, *, fespp_plugin_path):
         _real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
         _rep_path_of=_rep_path_of,
         _say_took=lambda *a, **k: _say_took(*a, **k))
-    # the Values card (app/features/values_card)
-    from fesviz.app.features import values_card as _feature_values_card
-    _feature_values_card.register(
+    # the Values view (units/values)
+    from fesviz.units.values import Values
+    Values(
         core,
-        _block_column=_block_column,
-        _blocks_for_rep=_blocks_for_rep,
-        _cell_points=_cell_points,
-        _derived_array_name=_derived_array_name,
-        _derived_values=_derived_values,
-        _eye_driven_colors=_eye_driven_colors,
-        _geometry_columns=_geometry_columns,
-        _is_property_path=_is_property_path,
-        _node_blocks=_node_blocks,
-        _real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
-        _refresh_values=_refresh_values,
-        _rep_path_of=_rep_path_of,
-        _ticked_arrays=_ticked_arrays,
-        _panel_tick_read=_panel_tick_read,
-        _extract_cells=_extract_cells)
+        blocks=blocks,
+        derived_array_name=_derived_array_name,
+        derived_values=_derived_values,
+        eye_driven_colors=_eye_driven_colors,
+        is_property_path=_is_property_path,
+        real_idx_for=lambda *a, **k: _real_idx_for(*a, **k),
+        refresh_values=_refresh_values,
+        panel_tick_read=_panel_tick_read,
+        extract_cells=_extract_cells)
     # its Map: a K layer of an IJK grid, coloured (app/features/values_map)
     from fesviz.app.features import values_map as _feature_values_map
     _feature_values_map.register(core, _rep_path_of=_rep_path_of, _node_blocks=_node_blocks)

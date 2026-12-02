@@ -5,7 +5,7 @@ the number of 3D views: it reads the one last worked in
 (``fespp_last_render_panel_id``), and follows it.
 
 Mount point only: the widget is ``fesviz_attributes``, its figures come from
-app/features/values_card and values_map, named per 3D view.
+units/values and app/features/values_map, named per 3D view.
 """
 from trame.widgets import html
 from fesviz_attributes.widgets.attributes import AttributesPanel

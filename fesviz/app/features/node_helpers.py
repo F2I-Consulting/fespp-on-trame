@@ -2,32 +2,37 @@
 screen, its rep, its blocks and their columns, the note when it
 cannot be read, the arrays a card lists, the grid a card targets, the
 active array's label; and `_say`, the one-line message to the reader.
-
-(Moved out of app/boot, overhaul slice 10.)"""
+"""
 from fesviz.engine.tree import _GRID_GEOMETRY_KINDS
 from fesviz.engine import node_facts
-from fesviz.engine.node_kinds import is_ijk_grid
 from fesviz.engine import repo_query
 from fesviz.engine import row_object
-from fesviz.engine import source_resolver
-
-#: the active node's errors when its block, or its array, is not read: the Values view offers to read it
-NOT_READ = "Block not loaded."
-ARRAY_NOT_READ = "Array not loaded (check it / open its eye)."
+from fesviz.engine import blocks as engine_blocks
 
 
-def register(core, *, _derived_array_name, _is_property_path, _real_idx_for):
+def register(core, *, blocks, _derived_array_name, _is_property_path):
     """Wire the section's controllers and watchers; hands back what
-    the rest of the app still calls (_block_column, _blocks_for_rep, _display_title, _geometry_columns, _node_blocks, _node_title, _property_label, _property_or_note, _push_active_array_label, _push_card_arrays, _push_grid_targets, _rep_path_of, _say, _set_tool_target, _ticked_arrays, _cell_points)."""
+    the rest of the app still calls (_block_column, _blocks_for_rep, _display_title, _geometry_columns, _node_blocks, _node_title, _property_label, _property_or_note, _push_active_array_label, _push_card_arrays, _push_grid_targets, _rep_path_of, _say, _set_tool_target, _ticked_arrays, _cell_points).
+    `blocks` is the session's engine/blocks.Blocks, made in app/boot."""
+    # the reads of the session's blocks (engine/blocks), under the names the
+    # rest of the app calls
+    _rep_path_of = blocks.rep_path_of
+    _blocks_for_rep = blocks.of_rep
+    _rep_card_arrays = blocks.card_arrays
+    _node_blocks = blocks.of_view_node
+    _ticked_arrays = blocks.ticked
+    _geometry_columns = engine_blocks.geometry_columns
+    _cell_points = engine_blocks.cell_points
+    _block_column = engine_blocks.block_column
     # the shared services (app/core/context.Core)
     state = core.state
     ctx = core.ctx
     tree = core.tree
     active_data_source = core.active_data_source
-    source_registry = core.source_registry
     notifier = core.notifier
     eyes = core.eyes
     activation = core.activation
+
     def _display_title(path, fallback=""):
         """The name to SHOW for a node: a grid's geometry leaf by its grid
         folder (engine/node_facts.display_title)."""
@@ -144,11 +149,6 @@ def register(core, *, _derived_array_name, _is_property_path, _real_idx_for):
         under a properties folder by the grid."""
         return node_facts.title_of(tree, path)
 
-    def _rep_path_of(node_path):
-        """The representation of a path — a derived recipe's grid included —
-        or None (engine/node_facts, the one answer)."""
-        return node_facts.rep_path_for(tree, node_path) or None
-
     # XML of a tree node (Attributes card), read through the reader's query
     # channel. Cached per uuid, and cleared when the assembly tag changes (a
     # new file or dataspace).
@@ -191,69 +191,6 @@ def register(core, *, _derived_array_name, _is_property_path, _real_idx_for):
         _xml_cache[uuid] = text
         return text
 
-    def _blocks_for_rep(rep_path):
-        """The rep's block datasets on the client-side PDC of the active
-        source, as (dataset, flat_index) pairs — the currency of a composite
-        ID selection. [] when the block isn't loaded. Shared by the
-        Attributes highlight AND the cross-plot lasso: both end in the same
-        SelectCompositeDataIDs, so they must resolve blocks the same way —
-        the assembly index (engine/blockscope/assembly_index)."""
-        return ctx.assembly_index.datasets(rep_path)
-
-    def _tree_backed_arrays(rep_path, arrays, checked_only=False):
-        """Only the arrays the tree shows as properties of that rep: a
-        property node's title as FESPP sanitises it, or the VTK name a
-        synthetic MR/TS node carries in propTitle (a realization suffix
-        on the array is stripped first). VTK's own arrays (vtkGhostType,
-        connectivityFlags, SolidColor…) never reach the cards.
-        `checked_only`: only the properties TICKED in the tree (their node in
-        `ui_loaded_array_paths`) — an unticked property's array may stay on
-        the block, and a card listing it would offer what the tree says is
-        off (the manager, 15/10: the Thresholds list and the Attributes
-        columns did not follow the tree)."""
-        from fesviz.engine.utils.naming import strip_realization_suffix
-        rid = tree.find_node_id(rep_path) if rep_path else None
-        if rid is None:
-            return []
-        ticked = set(state.ui_loaded_array_paths or []) if checked_only else None
-        names = {}     # array name -> the property node's path
-        try:
-            for nid in tree.find_all_descendant_ids(0):
-                if not node_facts.is_property_kind(tree.find_type(nid) or ""):
-                    continue
-                if tree.find_representation_node(nid) != rid:
-                    continue
-                npath = tree.find_path(nid)
-                if ticked is not None and npath not in ticked:
-                    continue
-                # the name the block's array carries (a multi-realization
-                # property whose name holds a space was missed before)
-                names[node_facts.vtk_base_name(tree, npath)] = npath
-        except Exception as exc:
-            print(f"[fespp] tree arrays ({rep_path}):", exc, flush=True)
-            return [a for a in arrays
-                    if not a["name"].startswith("vtk")
-                    and a["name"] not in ("SolidColor", "connectivityFlags")]
-        names.pop("", None)
-        # each array keeps its property's path: the session's choices
-        # (the component of a vector) are keyed by it
-        return [dict(a, path=names[strip_realization_suffix(a["name"])]) for a in arrays
-                if strip_realization_suffix(a["name"]) in names]
-
-    def _rep_card_arrays(rep_path):
-        """The arrays of `rep_path` a card can act on: its properties ticked
-        in the tree ([{name, assoc, path}]) — what the Property slicer
-        lists for the object it was pointed at (28/10)."""
-        if not rep_path:
-            return []
-        try:
-            arrays = [{"name": n, "assoc": a}
-                      for a, n in (source_registry.available_arrays(rep_path) or [])]
-        except Exception as exc:
-            print(f"[fespp] card arrays ({rep_path}):", exc, flush=True)
-            return []
-        return _tree_backed_arrays(rep_path, arrays, checked_only=True)
-
     def _push_card_arrays(vid, path):
         """The properties THIS view's Thresholds card offers: the arrays of
         the active node's rep that are ticked in the tree. Called when the
@@ -264,155 +201,6 @@ def register(core, *, _derived_array_name, _is_property_path, _real_idx_for):
             buckets[vid] = arrays
             state.ui_color_arrays_by_view = buckets
         _tell_slicers(vid)
-
-    def _node_blocks(view_id):
-        """The active node's block datasets on the client-side PDC of the
-        active source (builtin mode) + the arrays the Attributes card
-        shows: (blocks, assoc, wanted, error). A property node -> that
-        array (this view's realization); a geometry node -> the cell arrays
-        of its block whose property is ticked in the tree (first 8): an
-        unticked property's column goes (the manager, 15/10). The node is
-        the one the card reads (`activation.values_path`)."""
-        path = core.activation.values_path(view_id)
-        rep_path = _rep_path_of(path) if path else ""
-        if not rep_path:
-            return None, "CELLS", [], "No representation for this node."
-        blocks = _blocks_for_rep(rep_path)
-        if not blocks:
-            return None, "CELLS", [], NOT_READ
-        if node_facts.is_derived(path):
-            # a recipe is no array of the blocks: its grid's blocks, its
-            # values read through the seam by whoever needs them
-            return blocks, "CELLS", [], ""
-        assoc, wanted = "CELLS", []
-        # a property reads its own array; any other node (the representation,
-        # the grid's own row above "geometry" and "properties", a folder)
-        # reads the geometry it belongs to
-        if path != rep_path and _is_property_path(path):
-            # a log not read: its frame read with other logs holds none of its values
-            if node_facts.is_unread_log(tree, path, state.ui_loaded_array_paths):
-                return None, "CELLS", [], ARRAY_NOT_READ
-            a, n, _s = source_resolver.resolve_array_for_path(
-                source_registry, tree, rep_path, path,
-                realization_idx=_real_idx_for(view_id, path))
-            if not n:
-                return None, "CELLS", [], ARRAY_NOT_READ
-            assoc, wanted = (a or "CELLS"), [n]
-            # a property that is a block of its own — a well's log, one block
-            # per log under its frame — is read on that block alone: the
-            # frame's other logs are other blocks, without its array
-            own = ctx.assembly_index.datasets(path)
-            if own:
-                blocks = own
-        else:
-            wanted = [a["name"] for a in _ticked_arrays(blocks, rep_path)]
-        return blocks, assoc, wanted, ""
-
-    def _ticked_arrays(blocks, rep_path, assoc="CELLS", limit=8):
-        """[{name, assoc, path}] — the arrays of `assoc` on the node's
-        first block whose property is ticked in the tree (the first
-        `limit`), each with its property's path."""
-        data = blocks[0][0].GetPointData() if assoc == "POINTS" else blocks[0][0].GetCellData()
-        names = [data.GetArrayName(k) for k in range(data.GetNumberOfArrays())]
-        return _tree_backed_arrays(
-            rep_path, [{"name": n, "assoc": assoc} for n in names if n],
-            checked_only=True)[:limit]
-
-    def _geometry_columns(blocks, assoc):
-        """[(name, numpy vector)] — where each row of a geometry node is,
-        over its blocks in the Values table's index order: POINTS -> X, Y, Z
-        (the file's coordinates: Z is not exaggerated), then the measured
-        depth of the points of a well's trajectory, log or markers (the
-        reader's "MD" point array); CELLS -> I, J, K
-        (1-based) on an IJK grid, nothing on any other (the manager, 21/10:
-        a cell's centre X Y Z said nothing, its id and I J K do)."""
-        import numpy as np
-        from vtkmodules.util.numpy_support import vtk_to_numpy
-        if assoc == "POINTS":
-            xyz = []
-            for ds, _flat in blocks:
-                pts = ds.GetPoints()
-                n = ds.GetNumberOfPoints()
-                xyz.append(vtk_to_numpy(pts.GetData()).astype(float).reshape(-1, 3)
-                           if pts is not None and n else np.zeros((0, 3)))
-            xyz = np.concatenate(xyz) if xyz else np.zeros((0, 3))
-            out = [("X", xyz[:, 0]), ("Y", xyz[:, 1]), ("Z", xyz[:, 2])]
-            mds = [ds.GetPointData().GetArray("MD") for ds, _flat in blocks]
-            if mds and all(a is not None and a.GetNumberOfComponents() == 1
-                           and a.GetNumberOfTuples() == ds.GetNumberOfPoints()
-                           for a, (ds, _flat) in zip(mds, blocks)):
-                out.insert(0, ("MD", np.concatenate([vtk_to_numpy(a).astype(float) for a in mds])))
-            return out
-        if not blocks or not all(is_ijk_grid(ds) for ds, _f in blocks):
-            return []
-        ijk = []
-        for ds, _flat in blocks:
-            n = ds.GetNumberOfCells()
-            ext = list(ds.GetExtent())
-            ni, nj = max(1, ext[1] - ext[0]), max(1, ext[3] - ext[2])
-            c = np.arange(n, dtype=np.int64)
-            ijk.append(np.stack([c % ni + ext[0] + 1, (c // ni) % nj + ext[2] + 1,
-                                 c // (ni * nj) + ext[4] + 1], axis=1))
-        ijk = np.concatenate(ijk)
-        return [("I", ijk[:, 0]), ("J", ijk[:, 1]), ("K", ijk[:, 2])]
-
-    def _cell_points(blocks, cells, xyz=True, cap=32):
-        """{cell: {"ids", "xyz", "more"}} — the points of each of `cells`
-        (global cell indices, blocks order) by their global ids (the Values
-        table's point id, blocks order too) and, with `xyz`, their file
-        coordinates; at most `cap` a cell (None: all), `more` the rest (a
-        point set's one cell holds every point). One VTK lookup a cell: for
-        a page, or an export's rows, never a whole grid at once."""
-        import bisect
-        from vtkmodules.vtkCommonCore import vtkIdList
-        starts, pstarts, nc, npts = [], [], 0, 0
-        for ds, _f in blocks:
-            starts.append(nc)
-            pstarts.append(npts)
-            nc += ds.GetNumberOfCells()
-            npts += ds.GetNumberOfPoints()
-        ids, out = vtkIdList(), {}
-        for gi in cells:
-            gi = int(gi)
-            if gi < 0 or gi >= nc or gi in out:
-                continue
-            b = bisect.bisect_right(starts, gi) - 1
-            ds = blocks[b][0]
-            ds.GetCellPoints(gi - starts[b], ids)
-            n = ids.GetNumberOfIds()
-            local = [ids.GetId(k) for k in range(n if cap is None else min(n, cap))]
-            e = {"ids": [pstarts[b] + q for q in local], "more": n - len(local)}
-            if xyz:
-                e["xyz"] = [list(ds.GetPoint(q)) for q in local]
-            out[gi] = e
-        return out
-
-    def _block_column(blocks, assoc, name, component=None, ghosts=True):
-        """The whole array `name` over the node's blocks as ONE numpy vector
-        (global index order = blocks order), read the way the colour reads
-        it: a vector's chosen `component`, its magnitude when none is
-        (property_values.reduce_components). With `ghosts`, the cells a
-        block blanks (vtkGhostType: inactive cells carry a 0.0 fill) are
-        NaN, as every value reader masks them."""
-        import numpy as np
-        from vtkmodules.util.numpy_support import vtk_to_numpy
-        from fesviz.engine import property_values as _pv
-        parts = []
-        for ds, _f in blocks:
-            n = ds.GetNumberOfPoints() if assoc == "POINTS" else ds.GetNumberOfCells()
-            data = ds.GetPointData() if assoc == "POINTS" else ds.GetCellData()
-            arr = data.GetArray(name)
-            if arr is None:
-                parts.append(np.full(n, np.nan))
-                continue
-            a = _pv.reduce_components(vtk_to_numpy(arr), component)
-            ghost = data.GetArray("vtkGhostType") if ghosts else None
-            if ghost is not None:
-                gm = vtk_to_numpy(ghost).ravel()
-                if gm.size == a.size:
-                    a[gm != 0] = np.nan
-            parts.append(a)
-        return np.concatenate(parts) if parts else np.zeros(0)
 
     # ------------------------------------------------------------------
     return (_block_column, _blocks_for_rep, _display_title, _geometry_columns, _node_blocks, _node_title, _property_label, _property_or_note, _push_active_array_label, _push_card_arrays, _push_grid_targets, _rep_path_of, _say, _set_tool_target, _ticked_arrays, _cell_points, _rep_card_arrays)

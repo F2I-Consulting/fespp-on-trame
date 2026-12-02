@@ -12,7 +12,7 @@ import path from 'node:path';
 import {
   test, expect, M, DATASET,
   dataTree, ensureData, expandTree, focusRenderView, openImportDoor, openTool, state, treeRow, viewId,
-  waitUntil, closeImport, familyTree,
+  followSeries, closeImport, familyTree,
 } from '../lib/app.mjs';
 
 const VOLVE_EPC = path.join(path.dirname(DATASET.files[0]), 'Volve_Demo_Reservoir_Grid_Depth.epc');
@@ -43,12 +43,7 @@ test('the player plays again after a pause and another node highlighted', async 
   await expect(row, 'the data tree shows a row titled ' + VOLVE_PROP).toBeVisible({ timeout: 30000 });
   const vid = await viewId(page);
   const timeState = async () => ((await state(page, 'ui_timereal__' + vid)) || {}).time || {};
-  if (!(((await timeState()).nb || 0) > 1)) {
-    note('tick ' + VOLVE_PROP);
-    await row.locator(M.treeCheck).dispatchEvent('click');
-    await waitUntil(app, async () => ((await timeState()).nb || 0) > 1,
-      { what: 'the view to have the time steps of ' + VOLVE_PROP });
-  }
+  await followSeries(app, row, vid, VOLVE_PROP);
   await typeFilter('');
   await focusRenderView(page);
   await openTool(page, vid, 'timereal');

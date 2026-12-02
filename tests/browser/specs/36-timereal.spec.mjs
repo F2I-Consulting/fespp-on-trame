@@ -16,7 +16,7 @@ import path from 'node:path';
 import {
   test, expect, M, DATASET,
   dataTree, ensureData, expandTree, focusRenderView, openImportDoor, openTool, slide, state, treeRow, viewId,
-  waitUntil, closeImport,
+  closeImport, followSeries,
   familyTree,
 } from '../lib/app.mjs';
 
@@ -50,14 +50,7 @@ test('the Time & Realizations card: the time cut moved by hand reaches the view,
   await expect(row, 'the data tree shows a row titled ' + VOLVE_PROP).toBeVisible({ timeout: 30000 });
   const vid = await viewId(page);
   const timeState = async () => ((await state(page, 'ui_timereal__' + vid)) || {}).time || {};
-  // the series read: the view has time steps (the row's path and the
-  // loaded array's may differ: the series folder holds the property)
-  if (!(((await timeState()).nb || 0) > 1)) {
-    note('tick ' + VOLVE_PROP);
-    await row.locator(M.treeCheck).dispatchEvent('click');
-    await waitUntil(app, async () => ((await timeState()).nb || 0) > 1,
-      { what: 'the view to have the time steps of ' + VOLVE_PROP });
-  }
+  await followSeries(app, row, vid, VOLVE_PROP);
   await typeFilter('');
   await focusRenderView(page);
   const cardOf = (title) => page.locator(M.card).filter({ has: page.locator(M.cardTitle, { hasText: title }) });

@@ -19,6 +19,11 @@ architecture and the per-file reference are in the developer wiki
   - `scene/` is the per-view model (eyes, activation, occupancy, selection),
     one writer per piece of state;
   - `views/` mounts the panels and their widgets.
+- **`fesviz/units/`** holds the server side of one widget as one class (a
+  *unit*; the Values view is the first): its constructor names what it
+  takes, each in one line of the class docstring; its methods are what the
+  widget's events do and what it shows, each short; one method wires its
+  controllers and the state it follows, in plain sight. `boot.py` makes it.
 - **`widgets/<name>/`** is one Vue widget package each: its source in
   `vue-components/src`, its Python wrapper in `fesviz_<pkg>/`, its built bundle
   in `fesviz_<pkg>/module/serve` (committed). `widgets/_shared` is the kit every
@@ -85,6 +90,15 @@ architecture and the per-file reference are in the developer wiki
   *card* is a panel inside a view (the tree card, the slicer cards). A
   velocity model is a "velocity model", never a "velocity cube".
 - User-facing text in English.
+
+## Names
+
+- A variable says what it holds: snake_case, at most 20 characters, no
+  single letter and no cryptic shortening (`view_id`, not `vid`; `dataset`,
+  not `ds`; `measured_depth`, not `md`). An unused value keeps a leading
+  underscore with a speaking name (`_flat_index`).
+- A function is short (under 60 lines) and takes what it needs by named
+  parameters: a reader understands it without knowing the rest of the app.
 
 ## Comments
 

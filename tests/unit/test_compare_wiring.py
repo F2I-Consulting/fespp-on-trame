@@ -294,27 +294,59 @@ def _row_id(app, path, support):
 
 # ---- what boot passes ----------------------------------------------------------
 
+def _units():
+    """(module, class name) of every unit, a class of fesviz/units."""
+    folder = Path(fesviz.__file__).parent / "units"
+    return [(p.stem, n.name) for p in sorted(folder.glob("*.py")) if p.stem != "__init__"
+            for n in ast.parse(p.read_text(encoding="utf-8")).body if isinstance(n, ast.ClassDef)]
+
+
+def _unit_class(module, name):
+    """The class `name` of fesviz/units/<module>.py, parsed."""
+    unit = ast.parse(_package_file("units", f"{module}.py"))
+    return next(n for n in unit.body if isinstance(n, ast.ClassDef) and n.name == name)
+
+
+def _unit_init(module, name):
+    """The `__init__` of the class `name` of fesviz/units/<module>.py."""
+    return next(n for n in _unit_class(module, name).body
+                if isinstance(n, ast.FunctionDef) and n.name == "__init__")
+
+
 def test_boot_gives_every_feature_the_names_it_takes():
     """A name missing or left over would stop the application at its start, and
-    no other test runs `boot_engine`."""
+    no other test runs `boot_engine`: a feature's `register` and a unit's
+    constructor (fesviz/units) alike."""
     app_dir = Path(fesviz.__file__).parent / "app"
     boot = ast.parse((app_dir / "boot.py").read_text(encoding="utf-8"))
     modules = {a.asname or a.name: a.name for n in ast.walk(boot)
                if isinstance(n, ast.ImportFrom) and n.module == "fesviz.app.features"
                for a in n.names}
-    checked = 0
+    units = {a.asname or a.name: (n.module.rsplit(".", 1)[-1], a.name) for n in ast.walk(boot)
+             if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("fesviz.units.")
+             for a in n.names}
+    checked, units_checked = 0, 0
     for call in ast.walk(boot):
-        if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
-                and call.func.attr == "register" and getattr(call.func.value, "id", "") in modules):
+        if not isinstance(call, ast.Call):
             continue
-        feature = ast.parse((app_dir / "features" / f"{modules[call.func.value.id]}.py").read_text(encoding="utf-8"))
-        args = next(n for n in feature.body if isinstance(n, ast.FunctionDef) and n.name == "register").args
+        if (isinstance(call.func, ast.Attribute) and call.func.attr == "register"
+                and getattr(call.func.value, "id", "") in modules):
+            name = modules[call.func.value.id]
+            feature = ast.parse((app_dir / "features" / f"{name}.py").read_text(encoding="utf-8"))
+            args = next(n for n in feature.body if isinstance(n, ast.FunctionDef) and n.name == "register").args
+        elif isinstance(call.func, ast.Name) and call.func.id in units:
+            module, cls = units[call.func.id]
+            name = f"units/{module}.{cls}"
+            args = _unit_init(module, cls).args
+            units_checked += 1
+        else:
+            continue
         takes = {a.arg for a in args.kwonlyargs}
         needs = {a.arg for a, default in zip(args.kwonlyargs, args.kw_defaults) if default is None}
         given = {k.arg for k in call.keywords}
-        assert given <= takes and needs <= given, (modules[call.func.value.id], given ^ needs)
+        assert given <= takes and needs <= given, (name, given ^ needs)
         checked += 1
-    assert checked > 20
+    assert checked > 20 and units_checked >= 1
 
 
 # ---- one view -------------------------------------------------------------------
@@ -1434,6 +1466,17 @@ def test_a_feature_takes_no_name_it_does_not_read(module):
     register = next(n for n in feature.body if isinstance(n, ast.FunctionDef) and n.name == "register")
     read = {n.id for n in ast.walk(register) if isinstance(n, ast.Name)}
     assert [a.arg for a in register.args.kwonlyargs if a.arg not in read] == []
+
+
+@pytest.mark.parametrize("module, name", _units())
+def test_a_unit_keeps_no_name_it_does_not_use(module, name):
+    """What a unit's constructor takes, one of its methods uses (the
+    constructor keeps it under the same name)."""
+    methods = [m for m in _unit_class(module, name).body
+               if isinstance(m, ast.FunctionDef) and m.name != "__init__"]
+    used = {n.attr for m in methods for n in ast.walk(m)
+            if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load)}
+    assert [a.arg for a in _unit_init(module, name).args.kwonlyargs if a.arg not in used] == []
 
 
 def test_closing_the_view_writes_nothing_nobody_reads():

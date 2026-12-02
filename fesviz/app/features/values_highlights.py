@@ -2,8 +2,8 @@
 (`node_highlight`), "highlight where" and the well cells, and the
 selection they leave.
 
-(Moved out of app/boot, overhaul slice 10; the Values card itself went to
-values_card on 21/10.)"""
+(Moved out of app/boot, overhaul slice 10; the Values view itself is
+units/values.)"""
 import time
 from paraview import simple as pvsimple
 from fesviz.engine import node_facts
@@ -32,7 +32,7 @@ def register(core, *, _block_column, _blocks_for_rep, _clear_selection_of,
     # (app/features/log_tracks)
     ctx.log_samples_lit = {}
     state.ui_log_lit = {}
-    # the sample under the pointer in the Values view, crossed in the log view (values_card.values_hover)
+    # the sample under the pointer in the Values view, crossed in the log view (units/values.Values.values_hover)
     state.ui_log_pointer = None
     # view -> (the node the Values view reads, its rows highlighted): a row
     # held from the log view is said back to the table

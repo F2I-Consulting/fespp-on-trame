@@ -98,6 +98,21 @@ def register_per_view_time_label(state, tree, time_value_var, label_var):
 # a view coloured by a series of 3 steps out of 21 shows 18 steps that change
 # nothing. A view's time steps are those at which what it colours by changes.
 
+def followed_paths(tree, active_path, coloured_by):
+    """The properties the Time & Realizations card follows in a view: the
+    active row when it is a property (a formula included), whether its eye
+    is open or not; else the ones the view colours by (`coloured_by`:
+    selector -> property path) — the active row being no property, or no
+    node of the tree at all (an extract the session made)."""
+    from fesviz.engine import node_facts
+    if active_path and active_path.startswith("derived://"):
+        return [active_path]
+    node_id = tree.find_node_id(active_path) if active_path else None
+    if node_id is not None and node_facts.is_property_kind(tree.find_type(node_id) or ""):
+        return [active_path]
+    return list(dict.fromkeys(path for path in (coloured_by or {}).values() if path))
+
+
 def series_of(tree, path, realization=None):
     """``(TimeSeries uuid, property title, realization)`` of the time series
     `path` names, None when it is none: a ``TimeSeries`` node (its title), a

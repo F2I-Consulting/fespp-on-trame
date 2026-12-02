@@ -1,8 +1,8 @@
 """The Values card's table: the active node's columns, filtered, paged and
 handed over as CSV.
 
-The card's controller (app/features/values_card) reads the columns
-off the blocks, one numpy vector each in global index order (the blocks'
+The view's server side (units/values) reads the columns off the blocks,
+one numpy vector each in global index order (the blocks'
 order); everything after that is here, pure numpy, so the unit tests drive
 it directly. The CSV follows the shared layout of engine/utils/csv_export.
 """

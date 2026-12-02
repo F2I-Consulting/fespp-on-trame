@@ -25,6 +25,11 @@ import { DATASET } from './dataset.mjs';
 
 export { expect, M, DATASET };
 
+/* The top-bar buttons that open no panel of the data, by the start of
+   their title: they stay enabled without data, and a sweep of the panels
+   skips them (the 3D image door is a setting of every view). */
+export const NOT_A_PANEL = /^(reload|import|session|about|3D image)/i;
+
 export const APP_URL = process.env.FESPP_SMOKE_URL
   || 'http://localhost:8095/index.html';
 export const OUT_DIR = process.env.FESPP_SMOKE_OUT
@@ -532,6 +537,32 @@ export async function clickTopBar(page, title, answer = 'Empty view') {
   await dialog.locator('button', { hasText: /^Open$/ }).click();
   await expect(dialog, 'the new-view question closes once answered')
     .toBeHidden({ timeout: 15000 });
+}
+
+/* A time series read in view `vid`: its row (`row`, titled `title`) ticked
+   unless the session reads it already. The Time & Realizations card follows
+   the ACTIVE row, read or not, so its time steps do not say the series is
+   read: the arrays read do. */
+export async function readSeries(app, row, vid, title) {
+  const { page, note } = app;
+  const read = async () => ((await state(page, 'ui_loaded_array_paths')) || []).some((p) => p.endsWith(title));
+  if (!(await read())) {
+    note('tick ' + title);
+    await row.locator(M.treeCheck).dispatchEvent('click');
+  }
+  await waitUntil(app, async () => (await read())
+    && ((((await state(page, 'ui_timereal__' + vid)) || {}).time || {}).nb || 0) > 1,
+  { what: 'the view to read the time series ' + title });
+}
+
+/* The time series of `row` read AND lit in view `vid`: what the Time &
+   Realizations card follows, whatever an earlier scenario left lit. */
+export async function followSeries(app, row, vid, title) {
+  await readSeries(app, row, vid, title);
+  const { page } = app;
+  await row.locator(M.treeTitle).click();
+  await expect.poll(() => state(page, 'active_path__' + vid), { message: 'the series row is the active row' })
+    .toBe(await row.getAttribute('data-path'));
 }
 
 /* Open the tool card `key` of the view on screen unless it is open already;

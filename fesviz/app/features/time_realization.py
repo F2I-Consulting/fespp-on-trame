@@ -76,15 +76,9 @@ def register(core, *, _eye_driven_colors, _push_colormap_state,
         return steps
 
     def _followed(vid):
-        """The properties the card follows in `vid`: the active one, the row
-        lit in its tree, whether its eye is open or not; the ones the view
-        colours by when the active node is no property (a grid, a well)."""
-        from fesviz.engine import node_facts
-        active = core.activation.path(vid)
-        if active and (active.startswith("derived://")
-                       or node_facts.is_property_kind(tree.find_type(tree.find_node_id(active)) or "")):
-            return [active]
-        return list(dict.fromkeys(p for p in (_eye_driven_colors.get(vid) or {}).values() if p))
+        """The properties the card follows in `vid` (engine/time_realization.followed_paths)."""
+        from fesviz.engine.time_realization import followed_paths
+        return followed_paths(tree, core.activation.path(vid), _eye_driven_colors.get(vid))
 
     @lifecycle.on("active_moved")
     def _active_moved(vid):

@@ -7,7 +7,7 @@
  * text to show.
  */
 import {
-  test, expect, M, DATASET, clickTopBar, ensureProperty, visiblePanels,
+  test, expect, M, DATASET, NOT_A_PANEL, clickTopBar, ensureProperty, visiblePanels,
 } from '../lib/app.mjs';
 
 test('every panel of the top bar opens with content', async ({ app }) => {
@@ -16,10 +16,10 @@ test('every panel of the top bar opens with content', async ({ app }) => {
   // on an empty session would only prove they can say "nothing to show".
   await ensureProperty(app, DATASET.properties[0]);
 
-  const buttons = await page.locator(M.topBarButton + '[title]').evaluateAll(
+  const buttons = (await page.locator(M.topBarButton + '[title]').evaluateAll(
     // a door greyed says why in its title: its panel has nothing to show here
-    (els) => els.filter((e) => !e.disabled).map((e) => e.getAttribute('title'))
-      .filter((t) => t && !/^(reload|import|session|about)/i.test(t)));
+    (els) => els.filter((e) => !e.disabled).map((e) => e.getAttribute('title'))))
+    .filter((t) => t && !NOT_A_PANEL.test(t));
   expect(buttons.length, 'the top bar offers panels').toBeGreaterThan(3);
 
   const empty = [];
