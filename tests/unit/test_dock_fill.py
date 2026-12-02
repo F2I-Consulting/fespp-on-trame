@@ -2,7 +2,7 @@
 import importlib.util
 import os
 
-_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "fespp_on_trame", "app", "views", "dock_fill.py")
+_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "fesviz", "app", "views", "dock_fill.py")
 _SPEC = importlib.util.spec_from_file_location("dock_fill", _PATH)
 dock_fill = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(dock_fill)

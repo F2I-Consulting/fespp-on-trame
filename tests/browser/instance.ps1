@@ -15,12 +15,12 @@
 # the app package (imported from the venv's site-packages, NOT /deploy), the
 # widget packages, and each widget's JS bundle under the name its module
 # announces. A bundle missing from the static www is invisible to Python and
-# only shows up in the browser as "trame_fespp_<x> is not defined".
+# only shows up in the browser as "fesviz_<x> is not defined".
 
 param(
     [int]$Port = 8095,
     [string]$Name = "fespp_smoke",
-    [string]$Image = "fespp_on_trame:local",
+    [string]$Image = "fesviz:local",
     # Optional: a file name of data\private to open at startup. Left out, the
     # app starts empty and the file is loaded through the Import data door.
     [string]$Epc = "",
@@ -74,12 +74,12 @@ docker run -d --name $Name -p "${Port}:80" -e "FESPP_STRICT=$strictMode" `
     -e "FESPP_LOG_SAMPLE=1" @envArgs @mount @gpuArgs $Image | Out-Null
 if ($LASTEXITCODE -ne 0) { Write-Host "[ERROR] docker run failed" -ForegroundColor Red; exit 1 }
 
-docker cp (Join-Path $root "fespp_on_trame") "${Name}:${site}/" | Out-Null
-docker cp (Join-Path $root "fespp_on_trame\__main__.py") "${Name}:/deploy/fespp_on_trame/__main__.py" | Out-Null
+docker cp (Join-Path $root "fesviz") "${Name}:${site}/" | Out-Null
+docker cp (Join-Path $root "fesviz\__main__.py") "${Name}:/deploy/fesviz/__main__.py" | Out-Null
 
 $packages = @()
 foreach ($w in Get-ChildItem (Join-Path $root "widgets") -Directory) {
-    foreach ($p in Get-ChildItem $w.FullName -Directory -Filter "trame_*") {
+    foreach ($p in Get-ChildItem $w.FullName -Directory -Filter "fesviz_*") {
         docker cp $p.FullName "${Name}:${site}/" | Out-Null
         $packages += $p.Name
         $serve = Join-Path $p.FullName "module\serve"

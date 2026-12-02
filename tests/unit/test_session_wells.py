@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "widgets" / "session"))
 
-from fespp_on_trame.app.session_host import FesppSessionHost  # noqa: E402
+from fesviz.app.session_host import FesppSessionHost  # noqa: E402
 
 LOG, CURVE_LOG, MARKER, GONE = "/w/frame/AI", "/w/frame/PHI", "/w/markers/Top", "/other/log"
 

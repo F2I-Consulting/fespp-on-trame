@@ -37,7 +37,7 @@
 *.out
 *.app
 /.venv
-/fespp_on_trame.egg-info
+/fesviz.egg-info
 
 # Python bytecode / caches
 __pycache__/
@@ -77,8 +77,8 @@ data/private/
 # V2 architecture blueprint docs — local only
 doc/v2/
 # V2 application code is confidential WIP — never commit (leftover untracked
-# fespp_on_trame/v2 on a dev checkout must not be added, and V2 must stay unknown)
-fespp_on_trame/v2/
+# fesviz/v2 on a dev checkout must not be added, and V2 must stay unknown)
+fesviz/v2/
 # The private deploy kit of one machine (its domain, users and paths) — local
 # only; deploy/linux and deploy/apache are the shipped Linux deployment
 deploy/caddy/
@@ -112,3 +112,6 @@ _archive-*/
 # An OSDU store address and its token helpers — local only
 adme.json
 scripts/adme-token.*
+
+# the component catalog built from widgets/_storybook (npm run build-catalog), served with the notes
+doc/notes-partagees/storybook/

@@ -7,8 +7,8 @@ stays checked while a Property slicer entry of a live view still reads it, and
 the message names that view by its title.
 """
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.app.ui import selection_deps
+from fesviz.engine.tree import Tree
+from fesviz.app.ui import selection_deps
 
 
 def _grid_with_property():
@@ -82,9 +82,9 @@ class TestClosedViewIsolates:
     its entries in: it must not hold the property."""
 
     def _wire(self, monkeypatch, tree, rep_path, live):
-        from fespp_on_trame.app.views import per_view_state
-        from fespp_on_trame.engine import threshold_dispatch
-        import fespp_on_trame.app.ui.selection_deps as tv
+        from fesviz.app.views import per_view_state
+        from fesviz.engine import threshold_dispatch
+        import fesviz.app.ui.selection_deps as tv
         ctx = type("Ctx", (), {})()
         ctx.grid_isolates = {
             ("view_2", rep_path): _Iso([{"array": "Pressure", "name": "thr_a"}])}

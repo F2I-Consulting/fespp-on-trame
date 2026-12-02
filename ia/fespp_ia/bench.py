@@ -56,7 +56,7 @@ QUESTIONS = [
     ("what is a sub-representation in RESQML?", [["subset", "sous"], "element", "cell", "representation"]),
     ("à quoi sert une blocked wellbore representation ?", [["cell", "maille"], ["grid", "grille"], ["trajectoire", "trajectory"]]),
     ("quelle est la différence entre une propriété continue et une propriété catégorielle ?", [["catég", "categor"], ["valeur", "value"], "continu"]),
-    ("comment fonctionne un seuil (threshold) dans fespp_on_trame ?", [["maille", "cell"], ["plage", "range"], ["garde", "keep"], ["valeur", "value"]]),
+    ("comment fonctionne un seuil (threshold) dans fesviz ?", [["maille", "cell"], ["plage", "range"], ["garde", "keep"], ["valeur", "value"]]),
     ("what does the Volumetrics tool compute?", ["volume", ["porosity", "porosité"], "saturation", "contact"]),
     ("qu'est-ce qu'une réalisation dans une propriété multi-réalisations ?", [["réalisation", "realization"], "stochast", "simulation", "version"]),
     ("what is ETP?", ["transfer", "protocol", "energistics", "websocket", "server"]),

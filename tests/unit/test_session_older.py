@@ -1,7 +1,7 @@
 """A session document written with two views for the statistics
 (engine/session_older): its `stats` paragraph is read as the one Statistics
 view's, and the panel comes back with what the card held."""
-from fespp_on_trame.engine import session_older as older
+from fesviz.engine import session_older as older
 
 
 def _state(*rows):

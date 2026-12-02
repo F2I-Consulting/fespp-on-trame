@@ -11,9 +11,9 @@ number make it a measurement rather than a snapshot of the code.
 import numpy as np
 import pytest
 
-from fespp_on_trame.engine import reconcile_dispatch as rd
-from fespp_on_trame.engine import stats_dispatch as sd
-from fespp_on_trame.engine import welllog_dispatch as wd
+from fesviz.engine import reconcile_dispatch as rd
+from fesviz.engine import stats_dispatch as sd
+from fesviz.engine import welllog_dispatch as wd
 
 
 # ---- the vertical thicknesses, against a Riemann integral ----------------

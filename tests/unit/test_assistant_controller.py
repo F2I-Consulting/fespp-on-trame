@@ -1,4 +1,4 @@
-"""trame_fespp_assistant.controller: the Assistant's conversation, against a fake host.
+"""fesviz_assistant.controller: the Assistant's conversation, against a fake host.
 
 A sentence is answered, run and undone, or asked back when it is unclear or
 lacks something, always in the language it was written in."""
@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "assistant"))
-from trame_fespp_assistant.controller import (  # noqa: E402
+from fesviz_assistant.controller import (  # noqa: E402
     AssistantController, detect_language)
 
 

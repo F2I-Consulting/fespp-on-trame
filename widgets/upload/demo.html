@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <title>upload — demo</title>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-  <link rel="stylesheet" href="./trame_fespp_upload/module/serve/style.css" />
-  <script src="./trame_fespp_upload/module/serve/trame_fespp_upload.umd.js"></script>
+  <link rel="stylesheet" href="./fesviz_upload/module/serve/style.css" />
+  <script src="./fesviz_upload/module/serve/fesviz_upload.umd.js"></script>
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #2b3a47;
       height: 100vh; display: flex; align-items: center; justify-content: center; }
@@ -30,7 +30,7 @@
         @etp-select="(p) => console.log('etp-select', p)"
         @etp-disconnect="() => { console.log('etp-disconnect'); connected = false; }" />`,
     });
-    app.use(window.trame_fespp_upload);
+    app.use(window.fesviz_upload);
     app.mount("#app");
   </script>
 </body>

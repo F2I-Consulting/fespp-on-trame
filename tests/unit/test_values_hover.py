@@ -1,6 +1,6 @@
 """The Values view's row under the pointer, told to the log view (engine/values_table.pointed_sample): the
 sample crossed on the curves of the logs the view reads, none once the pointer leaves the table."""
-from fespp_on_trame.engine import values_table
+from fesviz.engine import values_table
 
 LOGS = {"Relative AI Near (Depth, 2018)", "Total Porosity"}
 

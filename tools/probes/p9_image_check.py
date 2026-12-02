@@ -3,7 +3,7 @@
 Run after a ParaView bump or a Dockerfile change, inside the image:
 
     docker run --rm --entrypoint /opt/paraview/bin/pvpython \
-        -v "<repo>/tools/probes:/pp:ro" fespp_on_trame:<tag> /pp/p9_image_check.py
+        -v "<repo>/tools/probes:/pp:ro" fesviz:<tag> /pp/p9_image_check.py
 
 It prints the ParaView / VTK / Python versions, the SMP backend COMPILED as
 default (read before the app switches it at startup), the plugins shipped,

@@ -1,8 +1,8 @@
-# Build script for fespp-on-trame Docker image
+# Build script for FESVIZ Docker image
 # Usage:
 #   .\build.ps1                                       -> Build from GitHub (tag: dev)
 #   .\build.ps1 <path-to-fespp-sources>               -> Build from local source (tag: local)
-#   .\build.ps1 <path-to-fespp-sources> -Tag pv6.1    -> same, into fespp_on_trame:pv6.1
+#   .\build.ps1 <path-to-fespp-sources> -Tag pv6.1    -> same, into fesviz:pv6.1
 #   .\build.ps1 ... -FetpapiRef 169ec04               -> fetpapi at that tag or sha (build argument)
 #   .\build.ps1 ... -BuildJobs 6                       -> six parallel compilations instead of every core
 #     (a candidate built next to the validated `local`, which every harness
@@ -46,7 +46,7 @@ $Root = $PSScriptRoot
 $LocalSrcDir = Join-Path $Root "fespp-src-local"
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "FESPP-ON-TRAME Docker Build Script" -ForegroundColor Cyan
+Write-Host "FESVIZ Docker Build Script" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -96,8 +96,8 @@ if ($SourcePath -ne "") {
             Write-Host "[ERROR] ParaView / fesapi / fetpapi build failed!" -ForegroundColor Red
             exit 1
         }
-        Write-Host "Building Docker image with tag 'fespp_on_trame:$t'..." -ForegroundColor Yellow
-        docker build @buildArgs -f (Join-Path $Root "Dockerfile") -t "fespp_on_trame:$t" $Root
+        Write-Host "Building Docker image with tag 'fesviz:$t'..." -ForegroundColor Yellow
+        docker build @buildArgs -f (Join-Path $Root "Dockerfile") -t "fesviz:$t" $Root
 
         if ($LASTEXITCODE -ne 0) {
             Write-Host ""
@@ -115,7 +115,7 @@ if ($SourcePath -ne "") {
     Write-Host "========================================" -ForegroundColor Green
     Write-Host "Build completed successfully!" -ForegroundColor Green
     Write-Host "========================================" -ForegroundColor Green
-    Write-Host "Image: fespp_on_trame:$t" -ForegroundColor Green
+    Write-Host "Image: fesviz:$t" -ForegroundColor Green
     Write-Host "Source: LOCAL ($SourcePath)" -ForegroundColor Green
 
 } else {
@@ -124,8 +124,8 @@ if ($SourcePath -ne "") {
     Write-Host ""
 
     $t = if ($Tag) { $Tag } else { "dev" }
-    Write-Host "Building Docker image with tag 'fespp_on_trame:$t'..." -ForegroundColor Yellow
-    docker build @buildArgs -f (Join-Path $Root "Dockerfile") -t "fespp_on_trame:$t" $Root
+    Write-Host "Building Docker image with tag 'fesviz:$t'..." -ForegroundColor Yellow
+    docker build @buildArgs -f (Join-Path $Root "Dockerfile") -t "fesviz:$t" $Root
 
     if ($LASTEXITCODE -ne 0) {
         Write-Host ""
@@ -137,7 +137,7 @@ if ($SourcePath -ne "") {
     Write-Host "========================================" -ForegroundColor Green
     Write-Host "Build completed successfully!" -ForegroundColor Green
     Write-Host "========================================" -ForegroundColor Green
-    Write-Host "Image: fespp_on_trame:$t" -ForegroundColor Green
+    Write-Host "Image: fesviz:$t" -ForegroundColor Green
     Write-Host "Source: GITHUB (the FESPP_GIT_TAG ref pinned in the Dockerfile)" -ForegroundColor Green
 }
 

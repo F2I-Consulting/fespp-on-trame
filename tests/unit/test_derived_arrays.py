@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 dm = pytest.importorskip("vtkmodules.vtkCommonDataModel")
-from fespp_on_trame.engine import derived_arrays  # noqa: E402
-from fespp_on_trame.engine.derived_arrays import DerivedArrays  # noqa: E402
+from fesviz.engine import derived_arrays  # noqa: E402
+from fesviz.engine.derived_arrays import DerivedArrays  # noqa: E402
 
 
 def _image(nx, ny, nz):

@@ -1,8 +1,8 @@
-"""Train the command engine's intent classifier (fespp_on_trame/ia/nlu) into
-``fespp_on_trame/assets/nlu_intents.npz``.
+"""Train the command engine's intent classifier (fesviz/ia/nlu) into
+``fesviz/assets/nlu_intents.npz``.
 
     docker run --rm -v "${PWD}:/repo" -w /repo --entrypoint /deploy/server/venv/bin/python \
-        fespp_on_trame:local scripts/train_nlu.py [--quiet] [--heldout] [--confusions]
+        fesviz:local scripts/train_nlu.py [--quiet] [--heldout] [--confusions]
 
 The training sentences come from two sources, both delexicalised
 (slots.delex: object names replaced by placeholders):
@@ -35,10 +35,10 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from fespp_on_trame.ia.nlu import catalogue, corpus, evaluation, generate, slots  # noqa: E402
-from fespp_on_trame.ia.nlu.engine import MODEL_PATH  # noqa: E402
-from fespp_on_trame.ia.nlu.model import IntentModel, source_signature  # noqa: E402
-from fespp_on_trame.ia.nlu.text import tokens  # noqa: E402
+from fesviz.ia.nlu import catalogue, corpus, evaluation, generate, slots  # noqa: E402
+from fesviz.ia.nlu.engine import MODEL_PATH  # noqa: E402
+from fesviz.ia.nlu.model import IntentModel, source_signature  # noqa: E402
+from fesviz.ia.nlu.text import tokens  # noqa: E402
 
 EVAL = os.path.join(evaluation.DATA_DIR, "nlu_eval.jsonl")
 # the session objects the hand-written sentences are read against (kept

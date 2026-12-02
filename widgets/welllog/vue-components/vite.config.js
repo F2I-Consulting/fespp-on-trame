@@ -7,11 +7,11 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_welllog",
+      name: "fesviz_welllog",
       formats: ["umd"],
       // Force a .js extension: with "type":"module" in package.json vite would
       // otherwise emit the UMD bundle as .umd.cjs, breaking the module's script path.
-      fileName: (format) => `trame_welllog.${format}.js`,
+      fileName: (format) => `fesviz_welllog.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
@@ -21,7 +21,7 @@ export default defineConfig({
         },
       },
     },
-    outDir: "../trame_welllog/module/serve",
+    outDir: "../fesviz_welllog/module/serve",
     assetsDir: ".",
   },
 });

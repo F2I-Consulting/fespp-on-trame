@@ -6,8 +6,8 @@ Pure functions over a fake assembly; no ParaView (conftest stubs it).
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.engine import crossplot_dispatch as xd
+from fesviz.engine.tree import Tree
+from fesviz.engine import crossplot_dispatch as xd
 
 
 def _tree():
@@ -556,7 +556,7 @@ class TestCategoryLabels:
         return data
 
     def test_legend_names_the_categories_when_the_file_does(self, values, monkeypatch):
-        from fespp_on_trame.engine.utils import categories
+        from fesviz.engine.utils import categories
         tree, p = _tree()
         monkeypatch.setattr(categories, "labels_for",
                             lambda tree, path, vtk_name=None, reader=None:
@@ -569,7 +569,7 @@ class TestCategoryLabels:
         assert [t["legendgroup"] for t in data] == ["0", "1", "2"]
 
     def test_the_traces_wear_the_colours_the_views_paint_the_codes_with(self, values, monkeypatch):
-        from fespp_on_trame.engine import categorical_palette as cp
+        from fesviz.engine import categorical_palette as cp
         tree, p = _tree()
         # no view paints the codes yet: the default palette in code order
         monkeypatch.setattr(cp, "preset_colors", lambda name: [1, 0, 0, 0, 1, 0, 0, 0, 1])
@@ -587,7 +587,7 @@ class TestCategoryLabels:
         assert [t["marker"]["color"] for t in data] == ["#111111", "#222222", "#333333"]
 
     def test_legend_falls_back_to_the_codes(self, values, monkeypatch):
-        from fespp_on_trame.engine.utils import categories
+        from fesviz.engine.utils import categories
         tree, p = _tree()
         monkeypatch.setattr(categories, "labels_for",
                             lambda tree, path, vtk_name=None, reader=None: {})

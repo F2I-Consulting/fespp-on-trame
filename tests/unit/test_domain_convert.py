@@ -3,12 +3,12 @@ the velocity model handed by its key, the points of a leaf converted with their
 sign kept, a collection converted leaf by leaf."""
 import pytest
 
-from fespp_on_trame.engine.blockscope import domain_convert as dc
-from fespp_on_trame.engine.time_depth import Law
+from fesviz.engine.blockscope import domain_convert as dc
+from fesviz.engine.time_depth import Law
 
 
 def _cube(law=None):
-    vc = pytest.importorskip("fespp_on_trame.engine.velocity_model")
+    vc = pytest.importorskip("fesviz.engine.velocity_model")
     return vc.Cube.build([(None, None, law or Law([(1000.0, 1000.0), (3000.0, 2000.0)]))])   # 2 000 then 4 000 m/s
 
 

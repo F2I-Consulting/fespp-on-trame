@@ -14,17 +14,17 @@ import numpy as np
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import cell_weights
-from fespp_on_trame.engine import compare_dispatch as cd
-from fespp_on_trame.engine import compare_tree as ct
-from fespp_on_trame.engine import compare_matrix
-from fespp_on_trame.engine import compare_rows
-from fespp_on_trame.engine import derived_props
-from fespp_on_trame.engine import drawn_cells
-from fespp_on_trame.engine import property_values
-from fespp_on_trame.engine import stats_dispatch as sd
-from fespp_on_trame.engine import stats_supports
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import cell_weights
+from fesviz.engine import compare_dispatch as cd
+from fesviz.engine import compare_tree as ct
+from fesviz.engine import compare_matrix
+from fesviz.engine import compare_rows
+from fesviz.engine import derived_props
+from fesviz.engine import drawn_cells
+from fesviz.engine import property_values
+from fesviz.engine import stats_dispatch as sd
+from fesviz.engine import stats_supports
+from fesviz.engine.tree import Tree
 
 
 def _tree():
@@ -408,7 +408,7 @@ def test_the_realization_a_row_reads():
 
 
 def test_the_time_step_a_row_reads_in_words(monkeypatch):
-    from fespp_on_trame.engine import view_axes
+    from fesviz.engine import view_axes
     tree, p = _tree()
     facts = lambda k, ts=None: compare_rows.row_facts(_state(), tree, p[k], None, ts)  # noqa: E731
     monkeypatch.setattr(view_axes, "session_time", lambda: 5.0)
@@ -915,13 +915,13 @@ def test_a_threshold_alone_needs_no_ids():
     tip = drawn_cells.Drawn(_Proxy(_cells([0.1])), boxes=[[[-1.0, 9.0], [-1.0, 9.0], [-1.0, 9.0]]],
                             branch=[("a", "POINTS", 0.0, 0.2)], root=grid)
     # read through a cut scene's preparation, which gives every cell its extent
-    from fespp_on_trame.engine.blockscope import scene_crop
+    from fesviz.engine.blockscope import scene_crop
     tip = tip._replace(proxy=_Proxy(scene_crop._prep_leaf(tip.proxy.data, {}, {})))
     assert _read(tip) == [0.1]
 
 
 def test_a_cut_scene_is_read_on_every_cell_a_box_meets_not_on_the_faces_it_draws():
-    from fespp_on_trame.engine.blockscope import scene_crop
+    from fesviz.engine.blockscope import scene_crop
     prep = scene_crop._prep_leaf(_cells([1.0, 2.0, 3.0, 4.0], xs=[0, 10, 20, 30]), {}, {})
     boxes = [[[5.0, 25.0], [0.0, 1.0], [0.0, 1.0]]]
     assert _read(drawn_cells.Drawn(_Proxy(prep), boxes=boxes)) == [2.0, 3.0]
@@ -930,7 +930,7 @@ def test_a_cut_scene_is_read_on_every_cell_a_box_meets_not_on_the_faces_it_draws
 
 
 def test_a_cut_scene_read_on_several_displays_counts_a_cell_once():
-    from fespp_on_trame.engine.blockscope import scene_crop
+    from fesviz.engine.blockscope import scene_crop
     boxes = [[[-1.0, 15.0], [0.0, 1.0], [0.0, 1.0]]]
     a = scene_crop._prep_leaf(_cells([1.0, 2.0, 3.0], ids=[7, 8, 9], xs=[0, 10, 20]), {}, {})
     b = scene_crop._prep_leaf(_cells([2.0, 5.0], ids=[8, 3], xs=[10, 40]), {}, {})
@@ -939,7 +939,7 @@ def test_a_cut_scene_read_on_several_displays_counts_a_cell_once():
 
 def test_a_composite_on_a_cut_scene_reads_the_leaves_of_its_grid():
     from vtkmodules.vtkCommonDataModel import vtkPartitionedDataSet, vtkPartitionedDataSetCollection
-    from fespp_on_trame.engine.blockscope import scene_crop
+    from fesviz.engine.blockscope import scene_crop
     leaf = scene_crop._prep_leaf(_cells([1.0, 2.0, 3.0], xs=[0, 10, 20]), {}, {})
     other = scene_crop._prep_leaf(_cells([7.0], xs=[0]), {}, {})
     scene = vtkPartitionedDataSetCollection()
@@ -1038,7 +1038,7 @@ def test_a_view_row_that_cannot_count_a_cell_once_says_why(monkeypatch, view_sta
 
 def _isolate(mask=None, tips=(), volumes=(), scene_crops=None):
     """An isolate over what it needs of itself: its root, its chain."""
-    from fespp_on_trame.engine.sources.ijkgrid import IjkGrid, _IjkChainEntry
+    from fesviz.engine.sources.ijkgrid import IjkGrid, _IjkChainEntry
     iso = IjkGrid.__new__(IjkGrid)
     iso._src_extract_init = "extractor"
     iso._nan_mask = mask
@@ -1104,7 +1104,7 @@ def test_a_threshold_on_a_crop_says_no_branch_its_cells_say_which_they_are(displ
 
 def test_what_the_scene_cuts_is_read_at_the_cut_s_preparation(displays):
     """The proxy is hidden, its cut shown: the row stays, on the cells a box meets."""
-    from fespp_on_trame.engine.blockscope.scene_crop import SceneCrop
+    from fesviz.engine.blockscope.scene_crop import SceneCrop
     root = _Key("extractor")
     crop = SceneCrop("v1")
     crop._boxes = [[[0.0, 1.0], [0.0, 1.0], [0.0, 1.0]]]
@@ -1131,7 +1131,7 @@ class _Scene:
 
 
 def test_a_composite_draws_what_the_scene_keeps_of_its_grid():
-    from fespp_on_trame.engine.blockscope.scene_crop import SceneCrop
+    from fesviz.engine.blockscope.scene_crop import SceneCrop
     index = SimpleNamespace(flat_indices=lambda rep, subtree=False: [4] if rep == "/g" else [])
     crop = SceneCrop("v1")
     crop._boxes, crop._stages = [[[0.0, 1.0], [0.0, 1.0], [0.0, 1.0]]], ["prep", "cut"]
@@ -1156,8 +1156,8 @@ def test_a_composite_draws_what_the_scene_keeps_of_its_grid():
 
 def test_a_view_shows_the_row_of_a_cut_scene_when_its_isolate_draws_nothing(monkeypatch):
     from trame.app import get_server
-    from fespp_on_trame.engine import view_resources
-    from fespp_on_trame.engine.blockscope.scene_crop import SceneCrop
+    from fesviz.engine import view_resources
+    from fesviz.engine.blockscope.scene_crop import SceneCrop
     crop = SceneCrop("v1")
     crop._boxes, crop._stages = [[[0.0, 1.0], [0.0, 1.0], [0.0, 1.0]]], ["prep", "cut"]
     context = get_server().context
@@ -1175,7 +1175,7 @@ def test_a_view_shows_the_row_of_a_cut_scene_when_its_isolate_draws_nothing(monk
 
 
 def test_a_view_s_title_is_one_rule():
-    from fespp_on_trame.engine import view_axes
+    from fesviz.engine import view_axes
     state = _state(("v1", "3D view 1"), ("v2", ""))
     assert view_axes.view_title(state, "v1") == "3D view 1"
     assert view_axes.view_title(state, "v2") == "v2", "no title: its id"

@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-compare"
+name = "fesviz-compare"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: the Statistics view (one selection of properties, side by side)"
+description = "Decoupled widget: the Statistics view (one selection of properties, side by side)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_compare/**/*.py",
-    "/trame_fespp_compare/**/*.js",
-    "/trame_fespp_compare/**/*.css",
+    "/fesviz_compare/**/*.py",
+    "/fesviz_compare/**/*.js",
+    "/fesviz_compare/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_compare"]
+packages = ["fesviz_compare"]
 artifacts = [
-    "trame_fespp_compare/module/serve/*.js",
-    "trame_fespp_compare/module/serve/*.css",
+    "fesviz_compare/module/serve/*.js",
+    "fesviz_compare/module/serve/*.css",
 ]

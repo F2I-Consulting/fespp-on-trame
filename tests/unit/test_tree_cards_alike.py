@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VIEWS = ROOT / "fespp_on_trame" / "app" / "views"
+VIEWS = ROOT / "fesviz" / "app" / "views"
 
 
 def _tree_width():

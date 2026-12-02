@@ -5,7 +5,7 @@ application image and written as Markdown into ia/corpus/paraview
 (git-ignored), for the RAG to read. Built AT INSTALL TIME (ia/build-index.ps1);
 the service never reads ParaView.
 
-    docker run --rm -v "<repo>:/repo" --entrypoint /opt/paraview/bin/pvpython fespp_on_trame:local \\
+    docker run --rm -v "<repo>:/repo" --entrypoint /opt/paraview/bin/pvpython fesviz:local \\
         /repo/ia/fespp_ia/paraview_docs.py /repo/ia/corpus/paraview \\
         [--plugin <path or glob of Fespp.so, PLUGIN_GLOB by default>]
 

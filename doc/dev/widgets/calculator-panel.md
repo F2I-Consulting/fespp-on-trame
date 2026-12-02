@@ -11,7 +11,7 @@ right-click **Derived property** (`_CONTEXT_ACTIONS` → `open_calculator`).
 
 ## Packaging
 The control surface is the packaged widget `widgets/calculator`
-(`trame_fespp_calculator`, plain HTML + scoped CSS — the house idiom);
+(`fesviz_calculator`, plain HTML + scoped CSS — the house idiom);
 `app/views/calculator_panel.py` is a mount point only. It was first written
 as 262 lines of Python-generated Vuetify, which is exactly the shape the
 project avoids: a `.vue` is edited and rebuilt on its own, while inline

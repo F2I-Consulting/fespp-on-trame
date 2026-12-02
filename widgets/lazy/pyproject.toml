@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-lazy"
+name = "fesviz-lazy"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: the widget bundles the page loads on demand, at the first opening of their view"
+description = "Decoupled widget: the widget bundles the page loads on demand, at the first opening of their view"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_lazy/**/*.py",
-    "/trame_fespp_lazy/**/*.js",
-    "/trame_fespp_lazy/**/*.css",
+    "/fesviz_lazy/**/*.py",
+    "/fesviz_lazy/**/*.js",
+    "/fesviz_lazy/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_lazy"]
+packages = ["fesviz_lazy"]
 artifacts = [
-    "trame_fespp_lazy/module/serve/*.js",
-    "trame_fespp_lazy/module/serve/*.css",
+    "fesviz_lazy/module/serve/*.js",
+    "fesviz_lazy/module/serve/*.css",
 ]

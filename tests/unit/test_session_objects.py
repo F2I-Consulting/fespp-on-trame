@@ -3,7 +3,7 @@ request names, what is read and shown once objects are added, replaced or
 taken away, the 3D view spoken of, the rows of the answer."""
 import pytest
 
-from fespp_on_trame.engine import session_objects as so
+from fesviz.engine import session_objects as so
 
 U1 = "0eb751ef-219b-4e1f-8e4e-06187f16e61a"
 U2 = "5af3641f-5a55-43a9-bb31-d7f81ab0ba70"
@@ -54,7 +54,7 @@ def test_the_view_is_the_one_named_else_the_first_3d_view():
 
 
 def test_the_row_naming_an_object_is_its_topmost_folder_of_the_same_uuid():
-    from fespp_on_trame.engine.row_object import uuid_of
+    from fesviz.engine.row_object import uuid_of
     leaf = f"/data/_gridfolder_{U1}/_propsfolder_{U1}/_{U1}"
     assert so.object_root(leaf, uuid_of) == f"/data/_gridfolder_{U1}"
     # a property under its grid: its own row, not the grid's

@@ -1,4 +1,4 @@
-# trame-fespp-newview
+# fesviz-newview
 
 What a second 3D view starts from: **an empty view**, or **a copy of an open
 one** — its shown objects and its camera.
@@ -35,5 +35,5 @@ events  create(sourceId)   "" = empty, else the view to copy
 
 ```
 cd vue-components && npm install && npm run build
-# -> trame_fespp_newview/module/serve/{*.umd.js, style.css}
+# -> fesviz_newview/module/serve/{*.umd.js, style.css}
 ```

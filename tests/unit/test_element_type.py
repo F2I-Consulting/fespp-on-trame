@@ -1,4 +1,4 @@
-"""Unit tests for fespp_on_trame.engine.element_type.
+"""Unit tests for fesviz.engine.element_type.
 
 Guard of the ElementType contract: the kind → class resolution and the
 declarative values (tree_role, eye, bucket, policies) must stay in step with
@@ -6,8 +6,8 @@ the per-type spec (doc/EN/TYPES_PARTICULARITES.md). The tracking, eye,
 visibility and colouring layers all delegate to this contract."""
 import pytest
 
-from fespp_on_trame.engine import element_type as et
-from fespp_on_trame.engine.element_type import (
+from fesviz.engine import element_type as et
+from fesviz.engine.element_type import (
     TreeRole, VisibilityPolicy, ColorPolicy, EyeKind,
     ElementType, Representation,
     Grouping, PartialType, GridRep, IjkGridRep, SurfaceRep,

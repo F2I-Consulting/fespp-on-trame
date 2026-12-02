@@ -36,7 +36,7 @@ test('a missing widget bundle is caught', async ({ browser }) => {
   const messages = [];
   const { context, page } = await controlPage(browser, messages);
   // The same failure as a widget left out of the www bake, or a stale build.
-  await page.route('**/trame_fespp_tree.umd.js', (route) => route.fulfill({
+  await page.route('**/fesviz_tree.umd.js', (route) => route.fulfill({
     status: 200, contentType: 'application/javascript', body: '/* empty bundle */',
   }));
   await page.goto(APP_URL, { waitUntil: 'domcontentloaded' });

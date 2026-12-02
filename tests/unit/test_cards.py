@@ -1,5 +1,5 @@
 """app/scene/cards: one writer for the open cards of the 3D views."""
-from fespp_on_trame.app.scene.cards import Cards, VAR
+from fesviz.app.scene.cards import Cards, VAR
 
 
 class _State(dict):

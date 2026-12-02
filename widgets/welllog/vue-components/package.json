@@ -1,11 +1,11 @@
 {
-  "name": "vue-trame_welllog",
+  "name": "vue-fesviz_welllog",
   "private": true,
   "version": "0.0.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "main": "./dist/trame_welllog.umd.js",
-  "module": "./dist/trame_welllog.mjs",
+  "main": "./dist/fesviz_welllog.umd.js",
+  "module": "./dist/fesviz_welllog.mjs",
   "scripts": {
     "dev": "vite",
     "build": "vite build --emptyOutDir"

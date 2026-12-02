@@ -14,11 +14,11 @@ from pathlib import Path
 
 import pytest
 
-import fespp_on_trame
-from fespp_on_trame.engine import etp_debug as trace
-from fespp_on_trame.engine.io import etp_debug_endpoint as endpoint
+import fesviz
+from fesviz.engine import etp_debug as trace
+from fesviz.engine.io import etp_debug_endpoint as endpoint
 
-_TEMP_MODULE = "fespp_on_trame.engine.io.temp_dir"
+_TEMP_MODULE = "fesviz.engine.io.temp_dir"
 
 
 # --- GET /debug/etp ---------------------------------------------------------
@@ -76,7 +76,7 @@ def test_the_switch_serves_get_debug_etp(monkeypatch):
 
 
 def test_boot_registers_the_route_through_the_switch_only():
-    boot = (Path(fespp_on_trame.__file__).resolve().parent / "app" / "boot.py"
+    boot = (Path(fesviz.__file__).resolve().parent / "app" / "boot.py"
             ).read_text(encoding="utf-8")
     assert "register_debug_routes(server)" in boot
     assert "register_etp_debug_route(" not in boot, \

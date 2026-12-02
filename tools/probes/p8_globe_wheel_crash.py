@@ -25,10 +25,10 @@ EXIT 0 = safe. EXIT 139 (SIGSEGV) = the pattern is back.
 RUN
 ---
     docker run --rm --entrypoint sh \
-      -v <repo>/fespp_on_trame:/tmp/pkg/fespp_on_trame:ro \
+      -v <repo>/fesviz:/tmp/pkg/fesviz:ro \
       -v <repo>/data/private:/data:ro \
       -v <repo>/tools/probes:/scr:ro \
-      fespp_on_trame:local -c \
+      fesviz:local -c \
       'tr -d "\r" < /scr/p8_globe_wheel_crash.py > /tmp/p8.py; \
        /opt/paraview/bin/pvpython --force-offscreen-rendering /tmp/p8.py; \
        echo EXIT=$?'
@@ -53,8 +53,8 @@ from paraview import simple as pvsimple  # noqa: E402
 
 pvsimple.LoadPlugin(PLUGIN, ns={})
 
-from fespp_on_trame.engine import geo  # noqa: E402
-from fespp_on_trame.engine.blockscope.globe_scene import GlobeScene  # noqa: E402
+from fesviz.engine import geo  # noqa: E402
+from fesviz.engine.blockscope.globe_scene import GlobeScene  # noqa: E402
 
 
 def rss():

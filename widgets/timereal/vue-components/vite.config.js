@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_timereal",
+      name: "fesviz_timereal",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_timereal.${format}.js`,
+      fileName: (format) => `fesviz_timereal.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_timereal/module/serve",
+    outDir: "../fesviz_timereal/module/serve",
     assetsDir: ".",
   },
 });

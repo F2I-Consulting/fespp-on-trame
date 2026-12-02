@@ -5,7 +5,7 @@ import pytest
 dm = pytest.importorskip("vtkmodules.vtkCommonDataModel")
 core = pytest.importorskip("vtkmodules.vtkCommonCore")
 
-from fespp_on_trame.engine.sources import merged_source  # noqa: E402
+from fesviz.engine.sources import merged_source  # noqa: E402
 
 
 def _collection(names, root="data"):

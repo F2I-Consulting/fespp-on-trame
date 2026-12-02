@@ -17,7 +17,7 @@ cd "$(dirname "$0")/../.."   # the repository root
 PORT=8090
 PREFIX=/fespp
 NAME=fespp
-IMAGE=fespp_on_trame:deploy
+IMAGE=fesviz:deploy
 ACTION=update
 GPU=auto
 while [ $# -gt 0 ]; do

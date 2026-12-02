@@ -2,7 +2,7 @@
 (slice 2b of the overhaul)."""
 import pytest
 
-from fespp_on_trame.app.core.lifecycle import Lifecycle
+from fesviz.app.core.lifecycle import Lifecycle
 
 
 def test_every_subscriber_runs_in_order_with_the_event_s_arguments():

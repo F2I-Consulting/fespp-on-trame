@@ -1,4 +1,4 @@
-# trame-fespp-xmlviewer
+# fesviz-xmlviewer
 
 One RESQML object, two ways: a readable tree (folded, filterable, paged
 past 600 rows, a reference is a button that opens the object in an XML

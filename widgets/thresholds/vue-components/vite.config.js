@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_thresholds",
+      name: "fesviz_thresholds",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_thresholds.${format}.js`,
+      fileName: (format) => `fesviz_thresholds.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_thresholds/module/serve",
+    outDir: "../fesviz_thresholds/module/serve",
     assetsDir: ".",
   },
 });

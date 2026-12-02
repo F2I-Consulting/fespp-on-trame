@@ -2,7 +2,7 @@
 store can serve (ADME served the Volve grid with zero coordinates, 12/10)
 and which load, show as visible, and draw nothing. The load names them;
 the camera is not framed on them (app/views/camera.py)."""
-from fespp_on_trame.engine import extent
+from fesviz.engine import extent
 
 
 def test_a_box_without_size_is_flat_and_an_empty_dataset_is_not():

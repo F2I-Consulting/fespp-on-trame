@@ -1,6 +1,6 @@
 # fetpapi — le client ETP
 
-Source : documentation rédigée pour fespp_on_trame à partir des sources du projet fetpapi (F2I Consulting, licence Apache-2.0), version 0.4.0.0.
+Source : documentation rédigée pour fesviz à partir des sources du projet fetpapi (F2I Consulting, licence Apache-2.0), version 0.4.0.0.
 
 ### Ce qu'est fetpapi (what fetpapi is)
 fetpapi est une bibliothèque C++ open source pour écrire un client ETP 1.2 (Energistics Transfer Protocol ; voir ETP dans le glossaire), le standard par défaut pour dialoguer avec le RDDMS d'OSDU. Elle s'appuie sur Boost.Beast pour le WebSocket et sur Avro pour les messages, et peut s'intégrer à fesapi (option WITH_FESAPI). La version 0.4.0.0 ne contient que des sessions client.

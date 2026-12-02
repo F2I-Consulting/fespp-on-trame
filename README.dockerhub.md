@@ -1,4 +1,4 @@
-# FESPP-on-Trame
+# FESVIZ
 
 Web-based viewer for **Energistics / RESQML** data (EPC + HDF5): ParaView with the
 **FESPP** plugin, served in your browser through **Kitware Trame**, with NVIDIA
@@ -14,12 +14,12 @@ Web-based viewer for **Energistics / RESQML** data (EPC + HDF5): ParaView with t
 A multi-object geoscience scene — an IJK reservoir grid (sliced) together with a
 surface and a wellbore, each coloured by its own property, in a single view:
 
-![FESPP-on-Trame — multi-object 3D scene](https://raw.githubusercontent.com/F2I-Consulting/fespp-on-trame/main/doc/img/Drogon_IJK_Slice_COE_Surface_COE_Wellbore.jpg)
+![FESVIZ — multi-object 3D scene](https://raw.githubusercontent.com/F2I-Consulting/fespp-on-trame/main/doc/img/Drogon_IJK_Slice_COE_Surface_COE_Wellbore.jpg)
 
 Built-in per-view **descriptive statistics** and **distribution histograms** side by
 side with the 3D view:
 
-![FESPP-on-Trame — statistics & distribution](https://raw.githubusercontent.com/F2I-Consulting/fespp-on-trame/main/doc/img/Drogon_IJK_Slice_COE_VIEW_STATS_DIST.jpg)
+![FESVIZ — statistics & distribution](https://raw.githubusercontent.com/F2I-Consulting/fespp-on-trame/main/doc/img/Drogon_IJK_Slice_COE_VIEW_STATS_DIST.jpg)
 
 ---
 

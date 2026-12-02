@@ -10,8 +10,8 @@ baselines.
 .\test-visual.ps1 -Scenario eye_cycle  # one scenario
 .\test-visual.ps1 -UpdateBaselines     # re-record expected screenshots (after an INTENTIONAL UI change)
 .\test-visual.ps1 -Software            # draw on the processor (default: the GPU, which the baselines are recorded with since 17/10/2026)
-.\test-visual.ps1 -App <repo>\fespp_on_trame   # inject a LOCAL source tree over the image's copy
-.\test-visual.ps1 -App <repo>\fespp_on_trame -Widgets   # ...and the local widget packages (widgets/*/trame_*): a NEW widget without rebuilding the image
+.\test-visual.ps1 -App <repo>\fesviz   # inject a LOCAL source tree over the image's copy
+.\test-visual.ps1 -App <repo>\fesviz -Widgets   # ...and the local widget packages (widgets/*/fesviz_*): a NEW widget without rebuilding the image
 
 ```
 
@@ -39,11 +39,11 @@ baselines.
 2. **`test-visual.ps1`** (repo root) — per scenario: creates a throwaway
    container of the image, mounts `data\private` read-only as
    `/tmp/testdata`, injects the scenario JSON, starts the app **directly**
-   (`pvpython /deploy/fespp_on_trame --server …` — bypasses the wslink
+   (`pvpython /deploy/fesviz --server …` — bypasses the wslink
    launcher, which only spawns app processes per browser session), polls
    for `DONE`, collects `tests\visual\out\<scenario>\`, then either
    records baselines (`-UpdateBaselines`) or diffs. With `-App <path>`,
-   the local `fespp_on_trame` tree is copied into the container BEFORE
+   the local `fesviz` tree is copied into the container BEFORE
    start — to BOTH `/deploy/` and the venv `site-packages/` (the app's
    package imports resolve from site-packages; a `/deploy`-only copy is
    inert) — validating a fix without rebuilding the image.
@@ -365,7 +365,7 @@ launched by hand, or not. `test-before-deploy.ps1` (repo root) is the one
 check an image passes first, in about a quarter of an hour:
 
 1. **the image carries the working tree's code** — every `.py` of
-   `fespp_on_trame` and every `.py`, `.js` and `.css` of the widget packages
+   `fesviz` and every `.py`, `.js` and `.css` of the widget packages
    compared by md5 with the image's site-packages. The unit suite reads the
    tree: what it says is true of the image only then. A difference fails the
    check and names the first files: deploy the trial again, then check;

@@ -7,7 +7,7 @@ from vtkmodules.vtkCommonDataModel import (
     vtkMultiBlockDataSet, vtkPartitionedDataSet, vtkPartitionedDataSetCollection,
     vtkTable)
 
-from fespp_on_trame.engine.stats_dispatch import _statistics_tables
+from fesviz.engine.stats_dispatch import _statistics_tables
 
 
 def _tables():

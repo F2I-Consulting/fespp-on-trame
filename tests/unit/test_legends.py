@@ -6,7 +6,7 @@ once, a tab switch or a click on a log in 3D that leaves the card with no
 node to follow, a table that stops painting, the bar switched off."""
 import math
 
-from fespp_on_trame.engine import legends
+from fesviz.engine import legends
 
 
 def test_the_card_s_table_holds_the_bar_when_it_paints():

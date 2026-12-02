@@ -1,5 +1,5 @@
 """
-Unit tests for fespp_on_trame.engine.tree.Tree.
+Unit tests for fesviz.engine.tree.Tree.
 
 The fixtures reproduce the data assembly contract of the FESPP plugin:
 
@@ -17,7 +17,7 @@ channel. The tests below lock that distinction in.
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine.tree import Tree
 
 
 # ---------------------------------------------------------------------------
@@ -235,7 +235,7 @@ class TestOptimizeTreeSelection:
     parent would silently drop the properties checked in the tree."""
 
     def _make_selector(self):
-        from fespp_on_trame.engine.selector import Selector
+        from fesviz.engine.selector import Selector
         return Selector(Tree(None))
 
     def test_selection_is_forwarded_verbatim(self):

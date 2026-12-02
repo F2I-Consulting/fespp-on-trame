@@ -1,9 +1,9 @@
 """What the loaded data holds, for the top bar's gates (engine/data_facts,
 app/views/top_gates): a panel whose data is not there is greyed, with why
 (the PO, 28/10)."""
-from fespp_on_trame.app.views import top_gates
-from fespp_on_trame.engine import data_facts
-from fespp_on_trame.engine.tree import Tree
+from fesviz.app.views import top_gates
+from fesviz.engine import data_facts
+from fesviz.engine.tree import Tree
 from tests.unit.fake_assembly import FakeDataAssembly
 
 

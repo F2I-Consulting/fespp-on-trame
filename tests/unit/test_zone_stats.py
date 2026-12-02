@@ -1,7 +1,7 @@
 """Per-zone statistics, pay cutoffs and absent-log reasons on the well-log payload.
 
 Covers the statistics per stratigraphic zone
-(fespp_on_trame.engine.welllog_dispatch.zone_stats / zone_intervals), the
+(fesviz.engine.welllog_dispatch.zone_stats / zone_intervals), the
 cutoffs that flag the pay (pay_intervals / with_cutoffs), and why a rule's
 log is absent from a well (absent_why, fed by build_payload's `absent`).
 
@@ -11,9 +11,9 @@ assembly with the block reads stubbed.
 """
 import pytest
 
-from fespp_on_trame.engine import welllog_dispatch
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.engine.welllog_dispatch import (
+from fesviz.engine import welllog_dispatch
+from fesviz.engine.tree import Tree
+from fesviz.engine.welllog_dispatch import (
     _percentile, absent_why, build_payload, missing_rule_curves,
     pay_intervals, summation_curves, with_cutoffs, zone_intervals,
     zone_stats,
@@ -536,7 +536,7 @@ class TestFullResolution:
 
 def test_zones_csv_payload_names_wells_source_cutoffs_and_reads():
     import re
-    from fespp_on_trame.engine import welllog_dispatch as wd
+    from fesviz.engine import welllog_dispatch as wd
     payload = {"wells": [
         {"name": "W1", "depthRef": "MD",
          "zones": [{"name": "A", "source": "frame"}],
@@ -752,7 +752,7 @@ def test_zone_bounds_carry_both_depths(monkeypatch, well60):
     assert all(tp["tvd"] == tp["depth"] / 2.0 for tp in well60["tops"])
     # From the column source: the band is laid onto the drawn axis, and each
     # bound is mapped back to the vertical through the well's own samples.
-    from fespp_on_trame.engine import stratigraphy
+    from fesviz.engine import stratigraphy
     monkeypatch.setattr(stratigraphy, "intervals_for_tops",
                         lambda columns, tops: {"rock": [
                             {"name": "Fm", "kind": "f", "parent": None,
@@ -848,7 +848,7 @@ def test_a_cutoff_can_be_an_equality_on_a_discrete_log():
 
     For a facies code, pay is where the log equals the code, and ≠ is its
     complement; a rule with an unknown operator is skipped."""
-    from fespp_on_trame.engine.welllog_dispatch import _rules
+    from fesviz.engine.welllog_dispatch import _rules
     rules = _rules([{"curve": "FACIES", "op": "=", "value": 3},
                     {"curve": "FACIES", "op": "≠", "value": 3},
                     {"curve": "FACIES", "op": "?", "value": 3}])
@@ -860,7 +860,7 @@ def test_a_cutoff_can_be_an_equality_on_a_discrete_log():
 
 # ---- the band the marker frame STATES (2026-10-10) ------------------------
 def test_frame_bands_come_from_the_frame_s_own_assignment_only():
-    from fespp_on_trame.engine.welllog_dispatch import frame_bands, _md_to_tvd
+    from fesviz.engine.welllog_dispatch import frame_bands, _md_to_tvd
     fields = {"title": "Frame", "md": "1000;1100;1200;1300;1400",
               "marker.0": "m0|Top A", "marker.1": "m1|Top B", "marker.2": "m2|Top C",
               "unit.0": "u-a|Fm A", "unit.1": "u-b|Fm B",

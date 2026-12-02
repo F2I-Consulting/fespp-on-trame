@@ -1,7 +1,7 @@
 """The RESQML object behind a row of the tree — every shape of node name
 the plugin emits, and what the explorer must say when the row is not the
 object it opens."""
-from fespp_on_trame.engine import row_object as ro
+from fesviz.engine import row_object as ro
 
 UUID = "43338d80-4db2-54a6-9a3e-7be39e1310d1"
 TS = "b2c4e6f8-1a3b-4c5d-8e9f-0a1b2c3d4e5f"

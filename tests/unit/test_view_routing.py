@@ -6,7 +6,7 @@ The coercion must then name the 3D view the user last worked in, not the
 first one that happens to be open."""
 from types import SimpleNamespace
 
-from fespp_on_trame.engine import view_routing
+from fesviz.engine import view_routing
 
 
 def _state(active, last="", render=("view_1", "view_3")):

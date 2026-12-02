@@ -7,9 +7,9 @@ left out when the tree carries none, the component when the magnitude is
 shown.
 """
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import derived_props
-from fespp_on_trame.engine.property_values import display_label
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import derived_props
+from fesviz.engine.property_values import display_label
+from fesviz.engine.tree import Tree
 
 
 class _State:
@@ -99,7 +99,7 @@ def test_derived_property_carries_its_own_unit():
 def test_crossplot_axis_and_colour_bar_agree():
     """The cross-plot axis is the same text plus its own realization /
     time suffix: one rule, not two."""
-    from fespp_on_trame.engine import crossplot_dispatch
+    from fesviz.engine import crossplot_dispatch
     tree, p = _tree()
     st = _State(ui_vector_component={p["vel"]: 2})
     assert crossplot_dispatch._axis_title(st, tree, p["vel"]) == \
@@ -111,7 +111,7 @@ def test_crossplot_axis_and_colour_bar_agree():
 def test_a_value_readout_takes_the_name_and_the_unit_apart():
     # the pick and the cursor write "Temperature = 312 K": the unit once,
     # after the number it qualifies, so the name must come without it
-    from fespp_on_trame.engine.property_values import name_and_unit
+    from fesviz.engine.property_values import name_and_unit
     tree, p = _tree()
     assert name_and_unit(_State(), tree, p["temp"]) == ("Temperature", "K")
     assert name_and_unit(_State(), tree, p["poro"]) == ("Total_Porosity", "")

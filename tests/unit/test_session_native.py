@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from fespp_on_trame.app.features import session_api
-from fespp_on_trame.engine.io import session_endpoint
+from fesviz.app.features import session_api
+from fesviz.engine.io import session_endpoint
 
 U1 = "0eb751ef-219b-4e1f-8e4e-06187f16e61a"
 U2 = "5af3641f-5a55-43a9-bb31-d7f81ab0ba70"

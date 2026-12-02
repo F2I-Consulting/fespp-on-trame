@@ -1,5 +1,5 @@
 /*
- * Probe: a large read runs in steps (fespp_on_trame/engine/progressive_load.py).
+ * Probe: a large read runs in steps (fesviz/engine/progressive_load.py).
  * The pill at the bottom of the view counts the objects, Stop keeps what has
  * arrived and unticks the rest, a "clear all" mid-read supersedes the read,
  * and a read left to finish ends on the selection a one-shot read would have

@@ -4,7 +4,7 @@ the other one — a pause the server let pass left the button on "pause" for
 good (the PO, 20-23/11, the Time & Realizations card after another node was
 made active). A pause always pauses and says so, whatever the card holds by
 then."""
-from fespp_on_trame.app.features import slicer_card_host
+from fesviz.app.features import slicer_card_host
 
 
 class _State(dict):

@@ -7,7 +7,7 @@ loses the cell's own top, 58 in all."""
 import numpy as np
 import pytest
 
-from fespp_on_trame.engine import nan_mask
+from fesviz.engine import nan_mask
 
 TOP_CENTRE = 1 + 3 * 1 + 9 * 2          # (i, j, k) = (1, 1, 2)
 BOTTOM_CORNER = 0                       # (0, 0, 0)

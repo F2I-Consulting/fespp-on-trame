@@ -35,7 +35,7 @@ $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $site = "/deploy/server/venv/lib/python3.12/site-packages"
 $www = "/deploy/server/www"
 $treeSrc = Join-Path $root "widgets\tree\vue-components"
-$treePy = "fespp_on_trame/app/views/widgets/data_tree.py"
+$treePy = "fesviz/app/views/widgets/data_tree.py"
 $work = Join-Path $env:TEMP "fespp-smoke-fault"
 
 $running = docker inspect -f "{{.State.Running}}" $Name 2>$null
@@ -45,15 +45,15 @@ if ($running -ne "true") {
 }
 
 function Tree-Version {
-    $m = Select-String -Path (Join-Path $root "widgets\tree\trame_fespp_tree\__init__.py") -Pattern '__version__\s*=\s*"([^"]+)"'
+    $m = Select-String -Path (Join-Path $root "widgets\tree\fesviz_tree\__init__.py") -Pattern '__version__\s*=\s*"([^"]+)"'
     return $m.Matches[0].Groups[1].Value
 }
-$treeWww = "$www/__trame_fespp_tree_$(Tree-Version)"
+$treeWww = "$www/__fesviz_tree_$(Tree-Version)"
 
 if ($Restore) {
     # The bundle AND its stylesheet: the scoped-CSS hash of a rebuilt bundle
     # differs, so a stylesheet left behind would leave the tree unstyled.
-    docker cp (Join-Path $root "widgets\tree\trame_fespp_tree\module\serve\.") "${Name}:$treeWww/" | Out-Null
+    docker cp (Join-Path $root "widgets\tree\fesviz_tree\module\serve\.") "${Name}:$treeWww/" | Out-Null
     docker cp (Join-Path $root ($treePy -replace '/', '\')) "${Name}:$site/$treePy" | Out-Null
     Write-Host "Restored: local tree bundle and data_tree.py in $Name" -ForegroundColor Green
     exit 0
@@ -72,7 +72,7 @@ switch ($Fault) {
         $copy = Join-Path $work "vue-components"
         # robocopy: node_modules is big and deep; /NFL /NDL /NJH /NJS keep it quiet.
         robocopy $treeSrc $copy /E /NFL /NDL /NJH /NJS /NP | Out-Null
-        New-Item -ItemType Directory -Force (Join-Path $work "trame_fespp_tree\module\serve") | Out-Null
+        New-Item -ItemType Directory -Force (Join-Path $work "fesviz_tree\module\serve") | Out-Null
         $vue = Join-Path $copy "src\DataExplorerTree.vue"
         $src = Get-Content $vue -Raw -Encoding UTF8
         # The rename: `parsedRoots` becomes `parsedNodes` everywhere but in
@@ -91,7 +91,7 @@ switch ($Fault) {
         $built = $LASTEXITCODE
         Pop-Location
         if ($built -ne 0) { Write-Host "[ERROR] vite build failed" -ForegroundColor Red; exit 1 }
-        docker cp (Join-Path $work "trame_fespp_tree\module\serve\.") "${Name}:$treeWww/" | Out-Null
+        docker cp (Join-Path $work "fesviz_tree\module\serve\.") "${Name}:$treeWww/" | Out-Null
         Write-Host "Injected: tree bundle with an undefined reference (parsedRoots) into $Name" -ForegroundColor Yellow
     }
     "menu-attribute" {
@@ -99,8 +99,8 @@ switch ($Fault) {
         $src = Get-Content (Join-Path $root ($treePy -replace '/', '\')) -Raw -Encoding UTF8
         $broken = $src -replace 'context_actions=\(_CONTEXT_ACTIONS_VAR,\),',
                                 'context_actions=(json.dumps(_CONTEXT_ACTIONS),),'
-        $broken = $broken -replace '(?m)^from trame_fespp_tree\.widgets\.tree import DataExplorerTree',
-                                   "import json`nfrom trame_fespp_tree.widgets.tree import DataExplorerTree"
+        $broken = $broken -replace '(?m)^from fesviz_tree\.widgets\.tree import DataExplorerTree',
+                                   "import json`nfrom fesviz_tree.widgets.tree import DataExplorerTree"
         if ($broken -eq $src) { Write-Host "[ERROR] the attribute rewrite found nothing to break" -ForegroundColor Red; exit 1 }
         [IO.File]::WriteAllText($py, $broken, (New-Object Text.UTF8Encoding $false))
         docker cp $py "${Name}:$site/$treePy" | Out-Null

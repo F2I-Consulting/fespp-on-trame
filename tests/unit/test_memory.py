@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from fespp_on_trame.engine import memory
+from fesviz.engine import memory
 
 pytestmark = pytest.mark.skipif(memory._LIBC is None or not sys.platform.startswith("linux"),
                                 reason="glibc's mallinfo2 only")

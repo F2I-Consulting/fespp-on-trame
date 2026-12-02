@@ -2,7 +2,7 @@
 drawn size brought under the cap, a new cap applied live to the views shown."""
 import pytest
 
-from fespp_on_trame.app.views import render_cap
+from fesviz.app.views import render_cap
 
 
 class _Proxy:

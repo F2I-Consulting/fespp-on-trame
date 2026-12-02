@@ -24,10 +24,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "widgets" / "session"))
 
-from fespp_on_trame.app.session_host import FesppSessionHost  # noqa: E402
+from fesviz.app.session_host import FesppSessionHost  # noqa: E402
 sys.path.insert(0, str(ROOT / "tests" / "visual" / "runner"))  # the driver lives with the tests (Q9)
 import scenario  # noqa: E402
-from fespp_on_trame.ia.nlu import catalogue  # noqa: E402
+from fesviz.ia.nlu import catalogue  # noqa: E402
 from tests.unit.fake_assembly import FakeDataAssembly  # noqa: E402
 
 
@@ -295,7 +295,7 @@ def test_a_document_places_a_view_beside_the_one_before_it():
 
 # ------------------------------------------------------------ the panel
 def test_the_view_kind_is_a_singleton_named_like_its_door():
-    tree = ast.parse((ROOT / "fespp_on_trame/app/views/views_config.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "fesviz/app/views/views_config.py").read_text(encoding="utf-8"))
     kinds = next(n.value for n in tree.body if isinstance(n, ast.Assign)
                  and any(getattr(t, "id", None) == "VIEW_KINDS" for t in n.targets))
     entry = next(v for k, v in zip(kinds.keys, kinds.values) if k.value == "assistant")
@@ -307,7 +307,7 @@ def test_the_view_kind_is_a_singleton_named_like_its_door():
     build = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_build_assistant")
     imports = [n for n in ast.walk(build) if isinstance(n, ast.ImportFrom)]
     assert [(i.module, [a.name for a in i.names]) for i in imports] == [
-        ("fespp_on_trame.app.views.assistant_panel", ["AssistantPanel"])]
+        ("fesviz.app.views.assistant_panel", ["AssistantPanel"])]
 
 
 def test_the_panel_binds_the_four_gestures(monkeypatch):
@@ -317,22 +317,22 @@ def test_the_panel_binds_the_four_gestures(monkeypatch):
         def __init__(self, **kw):
             seen.update(kw)
 
-    pkg = types.ModuleType("trame_fespp_assistant")
-    widgets = types.ModuleType("trame_fespp_assistant.widgets")
+    pkg = types.ModuleType("fesviz_assistant")
+    widgets = types.ModuleType("fesviz_assistant.widgets")
     widgets.AssistantPanel = Widget
     pkg.widgets = widgets
-    monkeypatch.setitem(sys.modules, "trame_fespp_assistant", pkg)
-    monkeypatch.setitem(sys.modules, "trame_fespp_assistant.widgets", widgets)
-    sys.modules.pop("fespp_on_trame.app.views.assistant_panel", None)
+    monkeypatch.setitem(sys.modules, "fesviz_assistant", pkg)
+    monkeypatch.setitem(sys.modules, "fesviz_assistant.widgets", widgets)
+    sys.modules.pop("fesviz.app.views.assistant_panel", None)
     try:
-        assistant_panel = importlib.import_module("fespp_on_trame.app.views.assistant_panel")
+        assistant_panel = importlib.import_module("fesviz.app.views.assistant_panel")
         ctrl = types.SimpleNamespace(assistant_ask=object(), assistant_choose=object(),
                                      assistant_undo=object(), assistant_clear=object())
         panel = assistant_panel.AssistantPanel(types.SimpleNamespace(controller=ctrl), "view_7")
     finally:
         # The panel module was imported against the fake widget: unload it
         # so later tests import the real one.
-        sys.modules.pop("fespp_on_trame.app.views.assistant_panel", None)
+        sys.modules.pop("fesviz.app.views.assistant_panel", None)
     assert seen == {
         "data": ("ui_assistant", {}),
         "ask": (ctrl.assistant_ask, "[$event]"),
@@ -344,7 +344,7 @@ def test_the_panel_binds_the_four_gestures(monkeypatch):
 
 
 # ------------------------------------------------------------ __main__
-_MAIN = ROOT / "fespp_on_trame" / "__main__.py"
+_MAIN = ROOT / "fesviz" / "__main__.py"
 
 
 def _main_functions(*names):
@@ -383,16 +383,16 @@ def _fake_assistant_packages(monkeypatch, host_raises=False):
             if host_raises:
                 raise RuntimeError("no tree")
 
-    pkg = types.ModuleType("trame_fespp_assistant")
-    pkg.module = types.ModuleType("trame_fespp_assistant.module")
-    ctl_mod = types.ModuleType("trame_fespp_assistant.controller")
+    pkg = types.ModuleType("fesviz_assistant")
+    pkg.module = types.ModuleType("fesviz_assistant.module")
+    ctl_mod = types.ModuleType("fesviz_assistant.controller")
     ctl_mod.AssistantController = AssistantController
-    host_mod = types.ModuleType("fespp_on_trame.app.assistant_host")
+    host_mod = types.ModuleType("fesviz.app.assistant_host")
     host_mod.FesppAssistantHost = FesppAssistantHost
-    monkeypatch.setitem(sys.modules, "trame_fespp_assistant", pkg)
-    monkeypatch.setitem(sys.modules, "trame_fespp_assistant.module", pkg.module)
-    monkeypatch.setitem(sys.modules, "trame_fespp_assistant.controller", ctl_mod)
-    monkeypatch.setitem(sys.modules, "fespp_on_trame.app.assistant_host", host_mod)
+    monkeypatch.setitem(sys.modules, "fesviz_assistant", pkg)
+    monkeypatch.setitem(sys.modules, "fesviz_assistant.module", pkg.module)
+    monkeypatch.setitem(sys.modules, "fesviz_assistant.controller", ctl_mod)
+    monkeypatch.setitem(sys.modules, "fesviz.app.assistant_host", host_mod)
     return pkg, built
 
 
@@ -418,7 +418,7 @@ def test_the_assistant_is_on_only_with_its_switch_and_its_package(monkeypatch):
     monkeypatch.setenv("FESPP_ASSISTANT", "0")
     assert bundle() is None
     monkeypatch.setenv("FESPP_ASSISTANT", "1")
-    monkeypatch.setitem(sys.modules, "trame_fespp_assistant", None)
+    monkeypatch.setitem(sys.modules, "fesviz_assistant", None)
     assert bundle() is None
 
 
@@ -483,11 +483,11 @@ def test_every_widget_module_enabled_is_baked_into_the_www():
     The places a widget is registered must agree: a module enabled in
     `__main__` and absent from `setup/apps.yml` renders as a blank panel
     with `... is not defined` in the browser, and nothing on the server."""
-    enabled = set(re.findall(r"from (trame_fespp_\w+|trame_welllog) import module",
+    enabled = set(re.findall(r"from (fesviz_\w+|fesviz_welllog) import module",
                              _MAIN.read_text(encoding="utf-8")))
     baked = set(re.findall(r"^\s*-\s*(\w+)\.module\s*$",
                            (ROOT / "setup" / "apps.yml").read_text(encoding="utf-8"), re.M))
-    assert "trame_fespp_assistant" in enabled
+    assert "fesviz_assistant" in enabled
     assert enabled <= baked, sorted(enabled - baked)
 
 
@@ -790,7 +790,7 @@ def test_the_scenario_sentences_are_read_as_it_expects():
     Checked on the drogon dataset's titles and kinds: a sentence the engine
     reads otherwise would fail the headless run for a reason unrelated to
     the wiring."""
-    from fespp_on_trame.ia.nlu.engine import parse
+    from fesviz.ia.nlu.engine import parse
     g = "/Geogrid/SolidColor"
     objects = [
         {"path": g, "title": "Geogrid", "type": "IjkGrid", "kind": "", "parent": None},

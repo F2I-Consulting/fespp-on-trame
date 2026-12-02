@@ -1,9 +1,9 @@
-# trame-fespp-assistant
+# fesviz-assistant
 
 The **Assistant**: a chat panel in which a sentence, in French or in English,
 becomes one command of the host application — "montre la porosité de
 Geogrid", "filter porosity above 0.2", "annule". The panel draws the
-conversation and the field; the controller (`trame_fespp_assistant/controller.py`)
+conversation and the field; the controller (`fesviz_assistant/controller.py`)
 holds the conversation — what to ask back, what runs, what can be undone —
 and a HOST adapter, the only place that knows the application, parses the
 sentence and carries the command out. Nothing leaves the server: the host's
@@ -47,7 +47,7 @@ the hold lifts by itself after 2 s if the controller ignored the gesture.
 ## The controller
 
 ```python
-from trame_fespp_assistant.controller import AssistantController, detect_language
+from fesviz_assistant.controller import AssistantController, detect_language
 
 ctl = AssistantController(server, host)          # state var "ui_assistant"
 AssistantPanel(data=(ctl.data_var,), ask=(ctl.ask, "[$event]"),
@@ -155,5 +155,5 @@ The conversation lives on the server for the session and is not saved.
 
 ```
 cd vue-components && npm install && npm run build
-# -> trame_fespp_assistant/module/serve/{*.umd.js, style.css}
+# -> fesviz_assistant/module/serve/{*.umd.js, style.css}
 ```

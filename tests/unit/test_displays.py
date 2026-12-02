@@ -1,7 +1,7 @@
 """app/scene/displays: the off-composite displays of the 3D views, in one
 registry walked by the vertical exaggeration, Represent By and the closing
 of a view (slice 2 of the overhaul)."""
-from fespp_on_trame.app.scene.displays import Displays
+from fesviz.app.scene.displays import Displays
 
 
 class _Disp:

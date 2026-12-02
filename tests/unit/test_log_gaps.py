@@ -19,11 +19,11 @@ from vtkmodules.vtkCommonCore import vtkIdTypeArray, vtkPoints  # noqa: E402
 from vtkmodules.vtkCommonDataModel import vtkPolyData  # noqa: E402
 
 from tests.unit.fake_assembly import FakeDataAssembly  # noqa: E402
-from fespp_on_trame.engine import cell_weights  # noqa: E402
-from fespp_on_trame.engine import compare_dispatch as cd  # noqa: E402
-from fespp_on_trame.engine import ranges  # noqa: E402
-from fespp_on_trame.engine import welllog_dispatch as wd  # noqa: E402
-from fespp_on_trame.engine.tree import Tree  # noqa: E402
+from fesviz.engine import cell_weights  # noqa: E402
+from fesviz.engine import compare_dispatch as cd  # noqa: E402
+from fesviz.engine import ranges  # noqa: E402
+from fesviz.engine import welllog_dispatch as wd  # noqa: E402
+from fesviz.engine.tree import Tree  # noqa: E402
 
 
 def _channel(name, values, gaps=None):

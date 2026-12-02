@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from fespp_on_trame.engine.utils import csv_export as ce
+from fesviz.engine.utils import csv_export as ce
 
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -46,7 +46,7 @@ def test_header_lines_first_and_last():
     lines = ce.header_lines("volumetrics", [("representation", "Geogrid"),
                                             ("skipped", None),
                                             ("note", "two\nlines  here")])
-    assert lines[0].startswith("# fespp-on-trame ") and lines[0].endswith(" - volumetrics")
+    assert lines[0].startswith("# FESVIZ ") and lines[0].endswith(" - volumetrics")
     assert lines[1].startswith("# date: ") and DATE.search(lines[1])
     assert lines[2] == "# representation: Geogrid"
     assert lines[3] == "# note: two lines here"
@@ -74,8 +74,8 @@ def test_slug_and_file_name():
 
 def test_rep_title_of_a_derived_property_names_the_grid_not_its_geometry_leaf():
     from tests.unit.fake_assembly import FakeDataAssembly
-    from fespp_on_trame.engine.tree import Tree
-    from fespp_on_trame.engine import derived_props, stats_dispatch
+    from fesviz.engine.tree import Tree
+    from fesviz.engine import derived_props, stats_dispatch
     asm = FakeDataAssembly()
     cont = asm.add_node_with_attrs("_cont", 0, label="Grid", title="Geogrid",
                                    type="GridContainer", typeCode="2")

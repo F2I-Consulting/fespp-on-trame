@@ -1,6 +1,6 @@
-# trame-fespp-colormap
+# fesviz-colormap
 
-A **decoupled** Trame widget: the fespp-on-trame **per-view colormap
+A **decoupled** widget: the FESVIZ **per-view colormap
 controls** (custom Vue, no Vuetify): preset, min/max (auto-apply
 on Enter/blur), log scale, below/above-range colours, NaN colour + opacity,
 colour-bar toggle — plus the rescales: **data range**, **all time steps**,
@@ -132,13 +132,13 @@ every row; Enter or Space presses them.
 ```bash
 cd vue-components
 npm install
-npm run build   # -> trame_fespp_colormap/module/serve/{*.umd.js, style.css}
+npm run build   # -> fesviz_colormap/module/serve/{*.umd.js, style.css}
 ```
 
 ## Use (in a Trame app)
 
 ```python
-from trame_fespp_colormap.widgets import ColormapPanel
+from fesviz_colormap.widgets import ColormapPanel
 
 ColormapPanel(
     view_id="view-1",
@@ -150,7 +150,7 @@ ColormapPanel(
     ...
 )
 
-from trame_fespp_colormap.widgets import LegendsPanel
+from fesviz_colormap.widgets import LegendsPanel
 
 # inside the view's render container (position:relative), beside the
 # VtkRemoteView: the component places itself top right

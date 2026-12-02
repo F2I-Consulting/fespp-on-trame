@@ -4,7 +4,7 @@ Closed by default — except while the panel is empty, where the tree is the
 only door in. It opens once, on that first opening, and never by itself
 again: a reader who closed it keeps it closed even after emptying the panel.
 """
-from fespp_on_trame.app.views.widgets import docked_tree
+from fesviz.app.views.widgets import docked_tree
 
 
 class FakeState:

@@ -1,5 +1,5 @@
 """app/scene/selection: the per-view selection state and its only writers."""
-from fespp_on_trame.app.scene.selection import Selection
+from fesviz.app.scene.selection import Selection
 
 
 def test_a_pick_holds_the_cells_and_the_navigation_target():

@@ -1,4 +1,4 @@
-# Browser smoke test for fespp-on-trame.
+# Browser smoke test for FESVIZ.
 # Usage:
 #   .\test-browser.ps1                      -> run every scenario against a fresh container
 #   .\test-browser.ps1 -Scenario tree       -> run one scenario (file name fragment)
@@ -25,7 +25,7 @@ param(
     [switch]$Reuse,
     [int]$Port = 8095,
     [string]$Name = "fespp_smoke",
-    [string]$Image = "fespp_on_trame:local",
+    [string]$Image = "fesviz:local",
     # Optional: open a file at startup instead of going through Import data.
     # The scenarios import the file themselves, so this is for hand-driving.
     [string]$Epc = ""

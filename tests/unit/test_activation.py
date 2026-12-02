@@ -1,6 +1,6 @@
 """app/scene/activation: one writer for the active nodes of the 3D views,
 and one rule for the representation a grid-scoped card acts on."""
-from fespp_on_trame.app.scene.activation import Activation, SLICERS, THRESHOLDS
+from fesviz.app.scene.activation import Activation, SLICERS, THRESHOLDS
 
 
 class _State(dict):
@@ -63,8 +63,8 @@ def test_the_view_s_active_node_comes_first_a_surface_included():
 
 def test_a_container_is_filed_by_the_geometry_it_wraps():
     # 27/10: a surface laid out like a grid goes to the Surface tab
-    from fespp_on_trame.engine import node_kinds
-    from fespp_on_trame.engine.tree import Tree
+    from fesviz.engine import node_kinds
+    from fesviz.engine.tree import Tree
     from tests.unit.fake_assembly import FakeDataAssembly
     asm = FakeDataAssembly()
     for uuid, kind in (("g1", "IjkGrid"), ("s1", "TriangulatedSet")):
@@ -82,7 +82,7 @@ def test_a_container_is_filed_by_the_geometry_it_wraps():
 def test_a_point_set_s_property_resolves_to_its_geometry():
     # 27/10 evening, the PO: a property of a point set ticked no geometry
     # and coloured nothing — the up-walk knew the grids only
-    from fespp_on_trame.engine.tree import Tree
+    from fesviz.engine.tree import Tree
     from tests.unit.fake_assembly import FakeDataAssembly
     asm = FakeDataAssembly()
     cont = asm.add_node_with_attrs("_gridfolder_p1", 0, type="GridContainer", title="events")
@@ -175,7 +175,7 @@ def test_a_node_made_active_takes_over_from_an_object_picked_in_a_card():
 
 def test_a_node_made_active_takes_over_from_the_whole_scene_too():
     # the PO, 23/11: Whole scene picked by hand, then anything highlighted: the card goes to it
-    from fespp_on_trame.engine.blockscope.scene_crop import SCENE
+    from fesviz.engine.blockscope.scene_crop import SCENE
     act, state = _act()
     act.pin("v1", SLICERS, SCENE)
     act.pin("v1", THRESHOLDS, "/ijk")
@@ -215,7 +215,7 @@ def _views_state(last="v2", **by_tab):
 
 
 def test_a_log_tree_opens_on_the_well_node_of_the_3d_view_used_last():
-    from fespp_on_trame.app.scene.activation import well_node_to_open
+    from fesviz.app.scene.activation import well_node_to_open
     state = _views_state(v1={"well": "/w1/log"}, v2={"well": "/w2/log", "reservoir": "/ijk"})
     assert well_node_to_open(state) == "/w2/log"
     state["fespp_last_render_panel_id"] = "v1"
@@ -223,7 +223,7 @@ def test_a_log_tree_opens_on_the_well_node_of_the_3d_view_used_last():
 
 
 def test_a_log_tree_opens_on_another_3d_view_s_well_node_when_the_last_has_none():
-    from fespp_on_trame.app.scene.activation import well_node_to_open
+    from fesviz.app.scene.activation import well_node_to_open
     assert well_node_to_open(_views_state(v1={"well": "/w1"}, v2={"reservoir": "/ijk"})) == "/w1"
     # the Globe has no Well card of the data, a view closed is no longer read
     assert well_node_to_open(_views_state(last="g", g={"well": "/wg"})) == ""

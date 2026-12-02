@@ -1,10 +1,10 @@
 """The 3D view's right-click "Show in tree": the object's node made the
 view's active one and its family's tree card opened, as a click on its row
 does — the same gesture as a row of the Data health table."""
-from fespp_on_trame.app.scene.activation import Activation
-from fespp_on_trame.app.scene.cards import Cards
-from fespp_on_trame.app.scene.tree_reveal import show_in_tree
-from fespp_on_trame.app.ui import action_icons
+from fesviz.app.scene.activation import Activation
+from fesviz.app.scene.cards import Cards
+from fesviz.app.scene.tree_reveal import show_in_tree
+from fesviz.app.ui import action_icons
 
 XML = ('<root type="Root">'
        '<Geogrid type="GridContainer"><geo type="IjkGrid"/></Geogrid>'
@@ -81,7 +81,7 @@ def test_the_entry_has_the_tree_icon_and_follows_the_camera_moves():
 
 
 def test_each_object_under_the_pointer_has_its_own_entry_property_first():
-    from fespp_on_trame.app.scene.tree_reveal import targets
+    from fesviz.app.scene.tree_reveal import targets
     assert targets("/root/Grid/props/GasBulkVolume", "/root/Grid/geo") == [
         "/root/Grid/props/GasBulkVolume", "/root/Grid/geo"]
     # another object under the same pixel comes after, the object never twice

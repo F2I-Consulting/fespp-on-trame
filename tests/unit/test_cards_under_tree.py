@@ -1,7 +1,7 @@
 """The Time & Realizations card and the two slicer cards open docked under
 the tree card of the view's active node, split below its panel; with no tree
 card open, where the dock places any card."""
-from fespp_on_trame.app.views.widgets.card_dock import (
+from fesviz.app.views.widgets.card_dock import (
     UNDER_TREE, anchored_specs, card_spec, tree_anchor)
 
 
@@ -52,7 +52,7 @@ def test_a_card_without_a_spec_is_left_alone():
 
 
 def test_the_two_slicers_open_as_tabs_of_one_another():
-    from fespp_on_trame.app.views.widgets.card_dock import tab_mate
+    from fesviz.app.views.widgets.card_dock import tab_mate
     assert tab_mate("thresholds", ["tree", "slicers", "thresholds"]) == "slicers"
     assert tab_mate("slicers", ["tree", "thresholds", "slicers"]) == "thresholds"
     # the first one open opens under the tree, as before

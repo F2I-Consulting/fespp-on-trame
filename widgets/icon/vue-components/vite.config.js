@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_icon",
+      name: "fesviz_icon",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_icon.${format}.js`,
+      fileName: (format) => `fesviz_icon.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_icon/module/serve",
+    outDir: "../fesviz_icon/module/serve",
     assetsDir: ".",
   },
 });

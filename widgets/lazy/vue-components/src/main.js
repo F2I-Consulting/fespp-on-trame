@@ -1,5 +1,5 @@
 /*
- * trame_fespp_lazy — the widget bundles the page loads on demand, at the first
+ * fesviz_lazy — the widget bundles the page loads on demand, at the first
  * opening of their view, instead of at the page (S2, 21/10).
  *
  * The server hands this plugin a table, as its options:

@@ -19,9 +19,9 @@ time, not a verdict on any single site.
 import os
 import re
 
-import fespp_on_trame
+import fesviz
 
-_ROOT = os.path.dirname(fespp_on_trame.__file__)
+_ROOT = os.path.dirname(fesviz.__file__)
 _EXCEPT = re.compile(r"^(\s*)except(\s+[A-Za-z_.,() ]+)?(\s+as\s+\w+)?\s*:\s*(#.*)?$")
 _SPEAKS = re.compile(
     r"print\(|_log\(|logging|logger|warn|state\.|_state\.|note|message|raise |flag"

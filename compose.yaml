@@ -1,11 +1,11 @@
-# fespp_on_trame and its local AI service, in one command (docker compose v2).
+# fesviz and its local AI service, in one command (docker compose v2).
 #
 #   docker compose up -d                                       -> the app on :8080, the AI on the CPU
 #   docker compose -f compose.yaml -f compose.gpu.yaml up -d   -> the same, both on an NVIDIA GPU
 #   docker compose down                                        -> stop and remove both
 #
 # Nothing here builds or downloads anything. Before the first start:
-#   - the images: the app's (fespp_on_trame:local, from the Dockerfile at the
+#   - the images: the app's (fesviz:local, from the Dockerfile at the
 #     root of the repository) and the AI's (fespp_ia:cpu, or fespp_ia:cuda
 #     for compose.gpu.yaml: see ia/Dockerfile and ia/build.ps1);
 #   - in ia/models: the chat model (ia/get-model.ps1), the embedding model
@@ -19,7 +19,7 @@
 # and FESPP_IA_CHAT_MODEL (a .gguf file of ia/models).
 services:
   app:
-    image: ${FESPP_APP_IMAGE:-fespp_on_trame:local}
+    image: ${FESPP_APP_IMAGE:-fesviz:local}
     ports:
       - "${FESPP_APP_PORT:-8080}:80"
     environment:

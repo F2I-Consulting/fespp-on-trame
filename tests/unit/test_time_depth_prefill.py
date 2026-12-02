@@ -3,7 +3,7 @@ extent out of the representations' fields, the columns out of the wells'
 time logs, both pure over what the query channel answers."""
 import math
 
-from fespp_on_trame.engine import time_depth_prefill as pf
+from fesviz.engine import time_depth_prefill as pf
 
 
 def test_the_extent_is_the_union_of_what_answered_a_little_wider():

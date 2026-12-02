@@ -22,7 +22,7 @@ from trame.app import get_server
 from trame.ui.html import DivLayout
 from trame.widgets import html
 
-from trame_fespp_tree.widgets.tree import DataExplorerTree
+from fesviz_tree.widgets.tree import DataExplorerTree
 
 server = get_server(client_type="vue3")
 state, ctrl = server.state, server.controller

@@ -4,7 +4,7 @@ from stderr (the only place fetpapi says it).
 A server may close the socket some time after a read and refuse fetpapi's
 reconnection; every request then fails, and without this count nothing
 tells the reader the session is lost."""
-from fespp_on_trame.engine import vtk_log
+from fesviz.engine import vtk_log
 
 
 def _count(line):

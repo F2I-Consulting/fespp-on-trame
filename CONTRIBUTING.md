@@ -1,4 +1,4 @@
-# Contributing to fesppOnTrame
+# Contributing to FESVIZ
 
 The conventions the code is written in, for people and for coding agents
 alike. What a tool already checks is only pointed at here: run the tool. The
@@ -8,11 +8,11 @@ architecture and the per-file reference are in the developer wiki
 
 ## Where code goes
 
-- **`fespp_on_trame/engine/`** holds the rules: pure Python and numpy, no
+- **`fesviz/engine/`** holds the rules: pure Python and numpy, no
   Trame, no ParaView where it can be avoided. A decision ("which rows does
   Hide NaN leave out", "which node does a tree open on") is a function here,
   with its unit tests.
-- **`fespp_on_trame/app/`** wires them:
+- **`fesviz/app/`** wires them:
   - `boot.py` is wiring only, no logic;
   - `features/` has one feature per module, a `register(core, ...)` that sets
     its controllers and state watchers and hands back what the rest calls;
@@ -20,8 +20,8 @@ architecture and the per-file reference are in the developer wiki
     one writer per piece of state;
   - `views/` mounts the panels and their widgets.
 - **`widgets/<name>/`** is one Vue widget package each: its source in
-  `vue-components/src`, its Python wrapper in `trame_<pkg>/`, its built bundle
-  in `trame_<pkg>/module/serve` (committed). `widgets/_shared` is the kit every
+  `vue-components/src`, its Python wrapper in `fesviz_<pkg>/`, its built bundle
+  in `fesviz_<pkg>/module/serve` (committed). `widgets/_shared` is the kit every
   widget is written with.
 - **No duplication.** A piece used twice becomes a shared helper. A kind of
   card is ONE widget, shaped by its host, never a copy: search every variant
@@ -50,7 +50,7 @@ architecture and the per-file reference are in the developer wiki
   widget charter R1–R18 (`doc/wiki/UI-Drawer-Toolbar-Shared.md`, §3). ESLint
   holds what it can: `widgets/lint.sh`.
 - After a change in a widget's source: `npm run build` in its
-  `vue-components`, AND bump `__version__` in `trame_<pkg>/__init__.py`. The
+  `vue-components`, AND bump `__version__` in `fesviz_<pkg>/__init__.py`. The
   version is in the served URL; without the bump a browser keeps the old
   bundle.
 - A new component of a lazily loaded bundle needs its tag in `__main__`'s lazy

@@ -4,8 +4,8 @@ vertical, the conversion both ways, the columns drawn in a view."""
 import pytest
 
 
-from fespp_on_trame.engine.time_depth import Law
-from fespp_on_trame.engine import velocity_model as vc
+from fesviz.engine.time_depth import Law
+from fesviz.engine import velocity_model as vc
 
 LAW = Law([(1000.0, 1000.0), (3000.0, 2000.0)])      # 2 000 m/s, then 4 000 m/s
 

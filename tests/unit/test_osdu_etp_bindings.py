@@ -3,7 +3,7 @@ ETP / OSDU forms share, written once — each binds the state key or the
 controller of its own name."""
 from types import SimpleNamespace
 
-from fespp_on_trame.app.features.osdu_etp import widget_bindings
+from fesviz.app.features.osdu_etp import widget_bindings
 
 TRIGGERS = ("etp_connect", "etp_select", "etp_disconnect",
             "osdu_scan", "osdu_search", "osdu_find", "osdu_kinds")

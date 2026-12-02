@@ -130,7 +130,7 @@ class FakeIndex:
         self.queries = []
         self.chunks = [{"title": "AbstractIjkGridRepresentation: pillars", "source": "fesapi", "path": "a.h",
                         "text": "A pillar is a line of the grid along K joining the corner points of a column."},
-                       {"title": "Glossary", "source": "fespp_on_trame", "path": "doc/wiki/Glossary.md",
+                       {"title": "Glossary", "source": "fesviz", "path": "doc/wiki/Glossary.md",
                         "text": "A channel is a sinuous sand body."}]
 
     def search(self, query, k=6, sources=None, min_score=0.0):

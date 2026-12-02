@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <title>view-tools — demo (ViewToolbar)</title>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-  <link rel="stylesheet" href="./trame_fespp_view_tools/module/serve/style.css" />
-  <script src="./trame_fespp_view_tools/module/serve/trame_fespp_view_tools.umd.js"></script>
+  <link rel="stylesheet" href="./fesviz_view_tools/module/serve/style.css" />
+  <script src="./fesviz_view_tools/module/serve/fesviz_view_tools.umd.js"></script>
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; }
     .views { display: flex; height: 100vh; gap: 3px; background: #333; }
@@ -21,7 +21,7 @@
   <div id="app"></div>
   <script>
     // The toolbar is the per-view PICKER. The actual tool windows are the
-    // FloatingCard widget — now its own repo (trame-fespp-view-card).
+    // FloatingCard widget — now its own repo (fesviz-view-card).
     const TOOLS = [
       { key: "tree", icon: "▤", title: "Data Explorer" },
       { key: "coe", icon: "🎨", title: "Color Editor (COE)" },
@@ -43,7 +43,7 @@
           <div class="view-area">
             <div class="view-label">VIEW 1</div>
             <div class="open">open: {{ open1.join(', ') || '—' }}
-              <span class="hint">(cards → trame-fespp-view-card)</span></div>
+              <span class="hint">(cards → fesviz-view-card)</span></div>
           </div>
         </div>
         <div class="view">
@@ -55,7 +55,7 @@
         </div>
       </div>`,
     });
-    app.use(window.trame_fespp_view_tools);
+    app.use(window.fesviz_view_tools);
     app.mount("#app");
   </script>
 </body>

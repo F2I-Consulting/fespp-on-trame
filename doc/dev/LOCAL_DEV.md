@@ -61,7 +61,7 @@ ParaView's embedded Python is slightly stripped: it lacks `_ssl.pyd`,
 6. **pyproj**, for the Globe view (projected CRS to latitude / longitude):
    `& $pvpy -m pip install pyproj`. Without it, `engine/geo.py` falls back to a
    built-in UTM inverse. The Earth textures are
-   `fespp_on_trame/assets/earth-{2k,4k,8k,16k}.jpg` (NASA Blue Marble, public
+   `fesviz/assets/earth-{2k,4k,8k,16k}.jpg` (NASA Blue Marble, public
    domain); the Globe card picks the level, and `geo.earth_texture_path`
    falls back to the finest one present below the one asked for.
 
@@ -85,7 +85,7 @@ $env:PYTHONPATH = ($repo + ";" + ((Get-ChildItem "$repo\widgets" -Directory | Fo
 # silently.
 $env:FESPP_BLOCKSCOPE = "1"
 $fespp = (Get-Item "$env:PARAVIEW_HOME\bin\paraview-*\plugins\Fespp\Fespp.dll").FullName
-& $pvpy -m fespp_on_trame `
+& $pvpy -m fesviz `
     --fespp-plugin-path $fespp `
     --local-epc-file-path "<file>.epc" `
     --server --port 8766 --timeout 0
@@ -101,7 +101,7 @@ no client; drop `--server` to open a browser.
 ## Widget changes & browser cache
 
 Each widget bundle is served under a **version-pinned URL**
-(`__trame_fespp_<widget>_<version>/...`). After rebuilding a widget (`npm run
+(`__fesviz_<widget>_<version>/...`). After rebuilding a widget (`npm run
 build`), a plain refresh may keep serving the OLD JS/CSS from browser cache,
 which looks like "my fix didn't work". To pick up changes, do one of:
 - keep DevTools open with **Network → Disable cache**, then refresh (best for dev),
@@ -110,7 +110,7 @@ which looks like "my fix didn't work". To pick up changes, do one of:
 
 ## In a container
 
-`.\build.ps1 <fespp-sources>` builds the image `fespp_on_trame:local` and
+`.\build.ps1 <fespp-sources>` builds the image `fesviz:local` and
 `.\run.ps1 8080:80` serves it on <http://localhost:8080/>; the header of each
 script lists its options, and `doc/wiki/Build-and-Run.md` describes the image.
 

@@ -1,5 +1,5 @@
 """The reply of the plugin's lazy fetch (FESPP lazy leaves, 2026-10-14)."""
-from fespp_on_trame.engine import repo_query
+from fesviz.engine import repo_query
 
 
 def test_parse_lazy_reply_reads_remaining_fetched_seconds():

@@ -33,7 +33,7 @@ the O(N²) marker churn become **structurally unreachable**, not mitigated.
 | **AssemblyIndex** (new, ~150 lines) | Wraps `GetDataInformation().GetHierarchy()`. Bidirectional maps rep_path ↔ assembly selector (`/Root/...`) ↔ flat composite index (picking). Rebuilt once per Selectors commit. Replaces source_registry tree-walks. |
 | **LutManager** (new) | Wraps `vtkSMTransferFunctionManager` under the existing `"array__viewId"` keys; refcounted per (view, array); view_scene.py seeding logic ported verbatim. Exports RGBPoints/annotations as JSON for the DOM legend. |
 | **ExtractPool** (new) | Refcounted + LRU-capped (default 4) shared per-grid `EnergisticsExtractor`s — created only when a grid needs a concrete ESG (IJK crop) or numpy access; controller-registered. |
-| **PV plugin** `pv_plugins/fespp_trame_filters.py` | `@smproxy` **MarkerCategorizer** (marker names → categorical int array + Annotations). Superseded by the C++ `MarkerNameId` array when that ticket lands. |
+| **PV plugin** `pv_plugins/fesviz_filters.py` | `@smproxy` **MarkerCategorizer** (marker names → categorical int array + Annotations). Superseded by the C++ `MarkerNameId` array when that ticket lands. |
 | **RenderScheduler + StateBatcher** (`app/wire/`) | Dirty-view set drained once per trame transaction — exactly ONE `Render(view)`+`html_view.update()` per dirty view; hold-commit/debounce for continuous controls; `load_generation` counter stamps deferred callbacks/caches. |
 
 ### Layer V — VIEW (one **PdcScene** per dockview render panel; scene_registry facade kept)

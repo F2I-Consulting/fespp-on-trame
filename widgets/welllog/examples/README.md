@@ -10,7 +10,7 @@ the static `demo.html`).
 ```powershell
 Set-Location vue-components
 npm install
-npm run build          # -> trame_welllog/module/serve/trame_welllog.umd.js
+npm run build          # -> fesviz_welllog/module/serve/fesviz_welllog.umd.js
 Set-Location ..
 ```
 

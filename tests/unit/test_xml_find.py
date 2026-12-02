@@ -1,6 +1,6 @@
 """The XML explorer's search (engine/repo_query): the repository index the
 plugin answers to the type name "*", and the search over it."""
-from fespp_on_trame.engine import repo_query as rq
+from fesviz.engine import repo_query as rq
 
 
 def _index():

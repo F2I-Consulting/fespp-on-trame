@@ -1,7 +1,7 @@
 """What a drag frame is made of, per backend, and that nothing about it is
 silent: the choice is said once, a forced value is said, a bad one is said
 and ignored."""
-import fespp_on_trame.app.views.frames as frames
+import fesviz.app.views.frames as frames
 
 
 def _fresh(monkeypatch):

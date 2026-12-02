@@ -4,8 +4,8 @@ flat on its axis; a crop chains a Threshold for each axis its box narrows
 (29/10)."""
 import pytest
 
-from fespp_on_trame.engine import slicer_card as sc
-from fespp_on_trame.engine.sources import xyz_crop
+from fesviz.engine import slicer_card as sc
+from fesviz.engine.sources import xyz_crop
 
 EXT = {"x": [0.0, 1000.0], "y": [5000.0, 7000.0], "z": [-3000.0, -2500.0]}
 XYZ = ("x", "y", "z")
@@ -24,7 +24,7 @@ def test_coordinate_boxes_keep_the_values_and_a_cut_is_flat_on_its_axis():
 def test_the_scene_is_cut_by_the_boxes_that_narrow_it():
     # the Geometry slicer on the whole scene (29/10): one mark for all the
     # boxes; a box holding the whole scene holds it for the union
-    from fespp_on_trame.engine.blockscope import scene_crop as cut
+    from fesviz.engine.blockscope import scene_crop as cut
     whole = [[0.0, 1000.0], [5000.0, 7000.0], [-3000.0, -2500.0]]
     box = [[200.0, 1000.0], [6000.0, 6000.0], [-3000.0, -2600.0]]
     assert cut.cutting_boxes([box], BOUNDS) == [box]
@@ -38,7 +38,7 @@ def test_the_scene_cut_keeps_the_cells_a_box_meets():
     # the cut's rule (scene_crop.mask_of), on cells given by their extents
     # (field data, axis-major)
     import numpy as np
-    from fespp_on_trame.engine.blockscope import scene_crop as cut
+    from fesviz.engine.blockscope import scene_crop as cut
 
     class _Arr:
         def __init__(self, a):
@@ -81,7 +81,7 @@ def test_a_horizon_and_an_ijk_grid_are_cut_by_the_scene():
     np = pytest.importorskip("numpy")
     dm = pytest.importorskip("vtkmodules.vtkCommonDataModel")
     from vtkmodules.vtkCommonCore import vtkPoints
-    from fespp_on_trame.engine.blockscope import scene_crop as cut
+    from fesviz.engine.blockscope import scene_crop as cut
     # the horizon: 3 x 2 points at z 0, two quads, x 0..1 and 1..2
     sg = dm.vtkStructuredGrid()
     sg.SetDimensions(3, 2, 1)
@@ -218,7 +218,7 @@ def test_one_object_cut_alone_takes_the_class_of_what_the_cut_makes():
     pytest.importorskip("numpy")
     dm = pytest.importorskip("vtkmodules.vtkCommonDataModel")
     from vtkmodules.vtkCommonCore import vtkPoints
-    from fespp_on_trame.engine.blockscope import scene_crop as cut
+    from fesviz.engine.blockscope import scene_crop as cut
     assert cut.output_class("cut", "vtkStructuredGrid") == "vtkPolyData"
     assert cut.output_class("prep", "vtkExplicitStructuredGrid") == "vtkUnstructuredGrid"
     assert cut.output_class("cut", "vtkUnstructuredGrid") == "vtkUnstructuredGrid"

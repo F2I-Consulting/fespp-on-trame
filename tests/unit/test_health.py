@@ -3,10 +3,10 @@ sanity check, and property values against their kind (over a fake assembly)."""
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import health_dispatch as hd
-from fespp_on_trame.engine import pwls_kinds as pk
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.engine.utils.numfmt import DASH
+from fesviz.engine import health_dispatch as hd
+from fesviz.engine import pwls_kinds as pk
+from fesviz.engine.tree import Tree
+from fesviz.engine.utils.numfmt import DASH
 
 
 class _Tree:
@@ -287,7 +287,7 @@ def test_csv_payload_names_the_files_the_session_holds():
 
 def test_the_upload_endpoint_records_each_file_once():
     from types import SimpleNamespace
-    from fespp_on_trame.engine.io import upload_endpoint as ue
+    from fesviz.engine.io import upload_endpoint as ue
     st = SimpleNamespace(ui_loaded_files=[])
     ue.record_file(st, "a.epc", 1.26, 12, None)
     ue.record_file(st, "b.epc", 0.0, 0, "not an EPC")
@@ -300,7 +300,7 @@ def test_the_upload_endpoint_records_each_file_once():
 
 
 def test_empty_geometry_findings_one_error_per_object_named_and_linked():
-    from fespp_on_trame.engine import health_dispatch as hd
+    from fesviz.engine import health_dispatch as hd
     found = hd.empty_geometry_findings({"/data/_b/_grid": "Volve_SGrid", "/data/_a/_x": ""})
     assert [f["object"] for f in found] == ["_x", "Volve_SGrid"]
     assert all(f["severity"] == "error" and f["category"] == "data" for f in found)

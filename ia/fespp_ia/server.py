@@ -104,12 +104,12 @@ GLOSSARY_SOURCES = ["docs", "pwls"]
 GLOSSARY_CHARS = 250
 
 _ASK_SYSTEM = {
-    "fr": ("Tu es l'assistant de fespp_on_trame, un visualiseur de données de réservoir RESQML "
+    "fr": ("Tu es l'assistant de fesviz, un visualiseur de données de réservoir RESQML "
            "(grilles, puits, propriétés) bâti sur ParaView et le plugin FESPP (fesapi). Réponds en "
            "français, brièvement et précisément, UNIQUEMENT à partir des extraits fournis. Si les "
            "extraits ne répondent pas, dis-le en une phrase plutôt que d'inventer. Cite le titre de "
            "l'extrait utilisé entre crochets."),
-    "en": ("You are the assistant of fespp_on_trame, a viewer of RESQML reservoir data (grids, wells, "
+    "en": ("You are the assistant of fesviz, a viewer of RESQML reservoir data (grids, wells, "
            "properties) built on ParaView and the FESPP plugin (fesapi). Answer in English, briefly and "
            "precisely, ONLY from the extracts given. When the extracts do not answer, say so in one "
            "sentence rather than invent. Cite the title of the extract used in brackets."),
@@ -853,9 +853,9 @@ def command_prompt(req, glossary):
     only, a new sentence its glossary only."""
     fr = req.lang == "fr"
     vocab = _vocab(req.vocab)
-    lines = ["Tu traduis UNE phrase d'utilisateur en UNE commande du visualiseur fespp_on_trame. "
+    lines = ["Tu traduis UNE phrase d'utilisateur en UNE commande du visualiseur fesviz. "
              "Réponds uniquement par le JSON demandé." if fr else
-             "You turn ONE user sentence into ONE command of the fespp_on_trame viewer. "
+             "You turn ONE user sentence into ONE command of the fesviz viewer. "
              "Answer only with the JSON asked for."]
     lines.append("Commandes :" if fr else "Commands:")
     for c in req.catalogue:

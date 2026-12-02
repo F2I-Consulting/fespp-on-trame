@@ -1,6 +1,6 @@
-# trame-fespp-attributes
+# fesviz-attributes
 
-A **decoupled** Trame widget: the fespp-on-trame **per-view attributes panel**
+A **decoupled** widget: the FESVIZ **per-view attributes panel**
 (custom Vue, no Vuetify). Read-only, scoped to a single view:
 
 - the active node's title,
@@ -46,7 +46,7 @@ bindings (`"[$event, 'view-1']"`), as in the example below.
 ```bash
 cd vue-components
 npm install
-npm run build   # -> trame_fespp_attributes/module/serve/{*.umd.js, style.css}
+npm run build   # -> fesviz_attributes/module/serve/{*.umd.js, style.css}
 ```
 
 Then open `demo.html` to see the panel with mock data.
@@ -54,7 +54,7 @@ Then open `demo.html` to see the panel with mock data.
 ## Use (in a Trame app)
 
 ```python
-from trame_fespp_attributes.widgets.attributes import AttributesPanel
+from fesviz_attributes.widgets.attributes import AttributesPanel
 
 AttributesPanel(
     active_node=("ui_active_node_by_view['view-1']",),

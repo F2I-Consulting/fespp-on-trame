@@ -22,9 +22,9 @@ them into a trial image built from the working tree.
 
 ```powershell
 # a trial image from the working tree, started with the pool, two sessions waiting
-.\deploy\caddy\run.ps1 -Port 8082 -Name fespp_new -Image fespp_on_trame:deploy-<date>-s<n> -Pool -PoolSize 2
+.\deploy\caddy\run.ps1 -Port 8082 -Name fespp_new -Image fesviz:deploy-<date>-s<n> -Pool -PoolSize 2
 # the same image with wslink's launcher
-.\deploy\caddy\run.ps1 -NoBuild -Port 8082 -Name fespp_new -Image fespp_on_trame:deploy-<date>-s<n>
+.\deploy\caddy\run.ps1 -NoBuild -Port 8082 -Name fespp_new -Image fesviz:deploy-<date>-s<n>
 ```
 
 `FESPP_POOL_SIZE` is how many sessions wait, `FESPP_POOL_MAX_AGE` (seconds,

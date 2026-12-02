@@ -2,7 +2,7 @@
 time for the integer kinds, a sliding window for a continuous property."""
 import pytest
 
-from fespp_on_trame.engine import value_sweep as vs
+from fesviz.engine import value_sweep as vs
 
 
 def test_a_discrete_entry_steps_through_its_values_one_at_a_time():

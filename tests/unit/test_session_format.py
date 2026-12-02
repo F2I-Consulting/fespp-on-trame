@@ -1,4 +1,4 @@
-"""trame_fespp_session.format: the `.fespp.json` session file — reading it,
+"""fesviz_session.format: the `.fespp.json` session file — reading it,
 the files it expects, what changed in the data since the save, and the
 renaming of the views' ids in a new session."""
 import sys
@@ -8,7 +8,7 @@ import pytest
 
 # Import the widget package from the source tree, not an installed copy that may be older.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "session"))
-from trame_fespp_session import format as sf  # noqa: E402
+from fesviz_session import format as sf  # noqa: E402
 
 
 def test_a_saved_document_reads_back():
@@ -19,7 +19,7 @@ def test_a_saved_document_reads_back():
 
 @pytest.mark.parametrize("text, words", [
     ("not json", "not JSON"),
-    ('{"a": 1}', "not a fespp-on-trame session"),
+    ('{"a": 1}', "not a FESVIZ session"),
     ('{"schema": 99, "views": []}', "newer version"),
 ])
 def test_what_cannot_be_read_says_why(text, words):

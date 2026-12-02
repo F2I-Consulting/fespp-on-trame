@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-icon"
+name = "fesviz-icon"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: the application's own icon, for the layout it builds itself"
+description = "Decoupled widget: the application's own icon, for the layout it builds itself"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_icon/**/*.py",
-    "/trame_fespp_icon/**/*.js",
-    "/trame_fespp_icon/**/*.css",
+    "/fesviz_icon/**/*.py",
+    "/fesviz_icon/**/*.js",
+    "/fesviz_icon/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_icon"]
+packages = ["fesviz_icon"]
 artifacts = [
-    "trame_fespp_icon/module/serve/*.js",
-    "trame_fespp_icon/module/serve/*.css",
+    "fesviz_icon/module/serve/*.js",
+    "fesviz_icon/module/serve/*.css",
 ]

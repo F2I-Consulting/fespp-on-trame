@@ -1,7 +1,7 @@
 """app/scene/occupancy: who draws a grid in a view, decided in one place —
 an extract or a formula's copy, else the isolate while needed and seen,
 else the composite (slice 3 of the overhaul; 04-verification D7, N8)."""
-from fespp_on_trame.app.scene.occupancy import (
+from fesviz.app.scene.occupancy import (
     COMPOSITE, HIDDEN, ISOLATE, REPLACED, Occupancy)
 
 G = "/data/_g"

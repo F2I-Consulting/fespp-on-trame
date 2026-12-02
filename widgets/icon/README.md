@@ -1,4 +1,4 @@
-# trame-fespp-icon
+# fesviz-icon
 
 The one exception to the rule written in `widgets/_shared/README.md` — "there
 is no runtime-shared package on purpose".

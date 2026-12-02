@@ -7,8 +7,8 @@ returns.
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.engine import cell_weights, stats_dispatch as sd
+from fesviz.engine.tree import Tree
+from fesviz.engine import cell_weights, stats_dispatch as sd
 
 np = pytest.importorskip("numpy")
 
@@ -282,7 +282,7 @@ def test_the_row_carries_the_cell_percentiles_and_the_moments():
     assert row["M2"] == pytest.approx(99 * row["Variance"])
     assert row["M3"] == pytest.approx(0.0, abs=1e-6)
     assert row["M4"] == pytest.approx(sum((v - 50.5) ** 4 for v in values))
-    from fespp_on_trame.engine import compare_matrix
+    from fesviz.engine import compare_matrix
     assert set(compare_matrix._METRIC_KEYS) >= {"P10", "P90", "M2", "M3", "M4"}
 
 

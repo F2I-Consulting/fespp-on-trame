@@ -278,7 +278,7 @@ const PHASES =["idle", "waiting", "ready", "restoring", "done", "error"];
 const OK_NAME = /\.json$/i;
 
 // where this browser keeps the last autosave
-const STORE_KEY = "fespp-on-trame:session-autosave";
+const STORE_KEY = "fesviz:session-autosave";
 
 function readStore() {
   try {

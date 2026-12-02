@@ -1,4 +1,4 @@
-"""The door to the local AI service (fespp_on_trame/ia/llm.py): off without
+"""The door to the local AI service (fesviz/ia/llm.py): off without
 FESPP_IA_URL, plain HTTP with the service's contract, None when it fails."""
 import io
 import json
@@ -6,7 +6,7 @@ import urllib.error
 
 import pytest
 
-from fespp_on_trame.ia.llm import LocalIA
+from fesviz.ia.llm import LocalIA
 
 
 class FakeResponse(io.BytesIO):

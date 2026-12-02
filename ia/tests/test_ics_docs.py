@@ -1,7 +1,7 @@
 """The ICS chart document for the RAG: the French names, one unit's span and
 duration, and the file the generator writes, with one "### " heading per
 unit (one chunk per unit). The tests on the chart itself need
-fespp_on_trame/engine/ics_chart.py beside the package (in the repository,
+fesviz/engine/ics_chart.py beside the package (in the repository,
 or mounted there) and are skipped otherwise."""
 import os
 

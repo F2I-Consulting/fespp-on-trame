@@ -7,10 +7,10 @@ across reconciles, and the reasons a discrete property is still painted
 with a ramp. The LUT is a fake proxy; the preset table is patched."""
 import pytest
 
-from fespp_on_trame.engine import categorical_palette as cp
-from fespp_on_trame.engine.sources import chain_domain
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.engine.utils import categories as cat
+from fesviz.engine import categorical_palette as cp
+from fesviz.engine.sources import chain_domain
+from fesviz.engine.tree import Tree
+from fesviz.engine.utils import categories as cat
 from tests.unit.fake_assembly import FakeDataAssembly
 
 

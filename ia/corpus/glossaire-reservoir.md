@@ -1,6 +1,6 @@
 # Glossaire du réservoir et de RESQML (glossary of reservoir modelling and RESQML)
 
-Notions que les utilisateurs de fespp_on_trame nomment, en français et en anglais, avec ce qu'elles sont dans un modèle RESQML et dans l'application. Rédigé le 28/09/2026 pour l'assistant ; à faire relire par un géologue : ce sont des définitions générales, pas la doctrine d'un projet.
+Notions que les utilisateurs de fesviz nomment, en français et en anglais, avec ce qu'elles sont dans un modèle RESQML et dans l'application. Rédigé le 28/09/2026 pour l'assistant ; à faire relire par un géologue : ce sont des définitions générales, pas la doctrine d'un projet.
 
 ## Grille et géométrie (grid and geometry)
 
@@ -17,7 +17,7 @@ L'ensemble des mailles d'une grille IJK qui ont les mêmes indices I et J, du to
 Les mailles d'une grille IJK qui ont le même indice K : une tranche horizontale du modèle, souvent une unité stratigraphique ou une subdivision de celle-ci.
 
 ### Maille, cellule (cell)
-L'élément de volume élémentaire d'une grille : dans une grille IJK, un hexaèdre à huit coins ; dans une grille non structurée, un polyèdre quelconque. Une propriété de grille porte une valeur par maille. Une maille « morte » ou inactive (dead cell, inactive cell) est exclue du calcul ; fespp_on_trame la masque via vtkGhostType.
+L'élément de volume élémentaire d'une grille : dans une grille IJK, un hexaèdre à huit coins ; dans une grille non structurée, un polyèdre quelconque. Une propriété de grille porte une valeur par maille. Une maille « morte » ou inactive (dead cell, inactive cell) est exclue du calcul ; fesviz la masque via vtkGhostType.
 
 ### Grille non structurée (unstructured grid, UnstructuredGridRepresentation)
 Une grille dont les mailles sont des polyèdres décrits par leurs faces et leurs nœuds, sans indices I J K : maillages tétraédriques, prismatiques, ou hybrides.
@@ -58,7 +58,7 @@ La nature de la roche : grès (sandstone), argile (shale), silt (siltstone), cal
 Une subdivision du réservoir, en général un intervalle de couches K, ou un volume défini par une valeur (la « zone à huile » : les mailles où le fluide est l'huile). Dans RESQML une zone peut être une sous-représentation (SubRepresentation) qui liste les mailles concernées.
 
 ### Contact (fluid contact)
-La surface qui sépare deux fluides dans le réservoir : contact huile–eau (OWC, oil-water contact), contact gaz–huile (GOC), contact gaz–eau (GWC). Une profondeur, souvent plane ; l'outil Volumetrics de fespp_on_trame l'utilise pour compter les volumes au-dessus et au-dessous.
+La surface qui sépare deux fluides dans le réservoir : contact huile–eau (OWC, oil-water contact), contact gaz–huile (GOC), contact gaz–eau (GWC). Une profondeur, souvent plane ; l'outil Volumetrics de fesviz l'utilise pour compter les volumes au-dessus et au-dessous.
 
 ### Réservoir (reservoir)
 La roche poreuse et perméable qui contient les hydrocarbures. Aquifère (aquifer) : la zone à eau sous le contact.
@@ -75,13 +75,13 @@ Le trou foré. Dans RESQML/WITSML un WellboreFeature avec ses représentations :
 Le chemin du puits dans l'espace, une polyligne de points (x, y, z) repérés par la profondeur mesurée (MD, measured depth) le long du trou. Une trajectoire verticale, déviée ou horizontale.
 
 ### Log, diagraphie (well log, channel)
-Une mesure le long du puits en fonction de la profondeur : gamma ray (GR), résistivité, densité (RHOB), porosité neutron, sonique… Dans WITSML un « channel » d'un ChannelSet ; dans RESQML un WellboreFrameRepresentation portant des propriétés. La vue Log de fespp_on_trame les trace.
+Une mesure le long du puits en fonction de la profondeur : gamma ray (GR), résistivité, densité (RHOB), porosité neutron, sonique… Dans WITSML un « channel » d'un ChannelSet ; dans RESQML un WellboreFrameRepresentation portant des propriétés. La vue Log de fesviz les trace.
 
 ### Marqueur (wellbore marker)
 Un pointé le long du puits, à une profondeur MD : le passage d'un horizon ou d'une faille (« top Hugin à 3 200 m »). Un WellboreMarkerFrameRepresentation en porte plusieurs.
 
 ### Blocked wellbore, puits bloqué (BlockedWellboreRepresentation)
-La liste des mailles de la grille traversées par la trajectoire, avec les entrées et sorties : le lien entre le puits et le modèle. Quand le fichier n'en a pas, fespp_on_trame calcule cette intersection par la géométrie (« les mailles traversées par les puits »).
+La liste des mailles de la grille traversées par la trajectoire, avec les entrées et sorties : le lien entre le puits et le modèle. Quand le fichier n'en a pas, fesviz calcule cette intersection par la géométrie (« les mailles traversées par les puits »).
 
 ### Complétion, perforation (completion, perforation)
 L'équipement du puits et les intervalles ouverts à la production.
@@ -116,13 +116,13 @@ La masse volumique de la roche mesurée dans le puits, en g/cm³.
 La fraction d'argile de la roche, déduite du gamma ray.
 
 ### Série temporelle (time series)
-Une propriété qui a une valeur par pas de temps (time step) : les saturations d'une simulation au fil de la production. Dans fespp_on_trame, la carte Temps/Réalisations choisit le pas de temps affiché.
+Une propriété qui a une valeur par pas de temps (time step) : les saturations d'une simulation au fil de la production. Dans fesviz, la carte Temps/Réalisations choisit le pas de temps affiché.
 
 ### Réalisation (realization)
 Une version d'une propriété issue d'une simulation stochastique : plusieurs réalisations d'un même faciès ou d'une porosité, également probables ; une propriété multi-réalisations en porte plusieurs.
 
 ### Propriété dérivée (derived property)
-Dans fespp_on_trame, une propriété calculée par la Calculatrice à partir d'autres (« OilSat__t5 - OilSat__t0 ») : elle sert aux statistiques et aux graphiques, elle n'est pas dessinée dans la vue 3D.
+Dans fesviz, une propriété calculée par la Calculatrice à partir d'autres (« OilSat__t5 - OilSat__t0 ») : elle sert aux statistiques et aux graphiques, elle n'est pas dessinée dans la vue 3D.
 
 ### Genre de propriété (property kind, PWLS)
 Le sens d'une propriété (porosity, permeability, saturation…) pris dans le dictionnaire PWLS d'Energistics, organisé en arbre : « total porosity » est une porosité.
@@ -151,10 +151,10 @@ Chaque objet a un identifiant unique (UUID) et une citation (titre, auteur, date
 Les standards frères d'Energistics : WITSML pour les puits (trajectoires, logs, marqueurs), PRODML pour la production.
 
 ### ETP (Energistics Transfer Protocol)
-Le protocole d'échange en direct avec un serveur (WebSocket) : lire un dataspace sans passer par un fichier EPC. fespp_on_trame s'y connecte par l'onglet OSDU/ETP.
+Le protocole d'échange en direct avec un serveur (WebSocket) : lire un dataspace sans passer par un fichier EPC. fesviz s'y connecte par l'onglet OSDU/ETP.
 
 ### fesapi, fetpapi, FESPP
-fesapi : la bibliothèque C++ qui lit et écrit RESQML ; fetpapi : sa jumelle pour ETP ; FESPP : le plugin ParaView qui, avec fesapi, transforme les objets en données VTK. fespp_on_trame : l'application web (trame) bâtie sur ParaView et FESPP.
+fesapi : la bibliothèque C++ qui lit et écrit RESQML ; fetpapi : sa jumelle pour ETP ; FESPP : le plugin ParaView qui, avec fesapi, transforme les objets en données VTK. fesviz : l'application web (trame) bâtie sur ParaView et FESPP.
 
 ## L'application (the application)
 

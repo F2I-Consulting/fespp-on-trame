@@ -2,7 +2,7 @@
 of steps for the whole session, the union of every time series read; a view
 steps through those at which what it colours by changes — a series of one
 step among 21 makes no player of 21 steps that change nothing."""
-from fespp_on_trame.engine import time_realization as tr
+from fesviz.engine import time_realization as tr
 
 TS = "11111111-2222-3333-4444-555555555555"
 

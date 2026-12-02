@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_lazy",
+      name: "fesviz_lazy",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_lazy.${format}.js`,
+      fileName: (format) => `fesviz_lazy.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_lazy/module/serve",
+    outDir: "../fesviz_lazy/module/serve",
     assetsDir: ".",
   },
 });

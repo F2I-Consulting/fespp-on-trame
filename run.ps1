@@ -1,9 +1,9 @@
 # Runs the application in a container on the given port, with the host's GPU
 # when it is reachable.
 #
-#   .\run.ps1 8080:80                  -> fespp_on_trame:local (the build.ps1 image) on http://localhost:8080/
+#   .\run.ps1 8080:80                  -> fesviz:local (the build.ps1 image) on http://localhost:8080/
 #   .\run.ps1 8080                     -> the same (the container port defaults to 80)
-#   .\run.ps1 8080:80 -Image fespp_on_trame:pv6.1
+#   .\run.ps1 8080:80 -Image fesviz:pv6.1
 #   .\run.ps1 8080:80 -NoGpu           -> software rendering (to compare a slowdown)
 #   .\run.ps1 8080:80 -Stop            -> stop and remove this container
 #
@@ -14,7 +14,7 @@
 param(
     [Parameter(Position = 0)]
     [string]$Ports = "8080:80",
-    [string]$Image = "fespp_on_trame:local",
+    [string]$Image = "fesviz:local",
     [string]$Name = "",
     [switch]$NoGpu,
     [switch]$Restart,
@@ -74,7 +74,7 @@ if (-not $NoGpu) {
     $gpuArgs = Get-FesppGpuArgs -Root $root
 }
 $restartArgs = if ($Restart) { @("--restart", "unless-stopped") } else { @() }
-# The Assistant's dialogue log (fespp_on_trame/ia/journal.py) is written to a
+# The Assistant's dialogue log (fesviz/ia/journal.py) is written to a
 # host folder: it outlives the container, and .\scripts\assistant-log.ps1
 # reads it from the default folder. The path is made absolute, since docker
 # takes a relative one for the name of a volume.

@@ -32,8 +32,8 @@ ROOT = Path(__file__).resolve().parents[2]
 WIDGETS = ROOT / "widgets"
 ATTRIBUTES = WIDGETS / "attributes"
 COMPARE = WIDGETS / "compare"
-COMPARE_BUNDLE = (COMPARE / "trame_fespp_compare" / "module" / "serve"
-                  / "trame_fespp_compare.umd.js")
+COMPARE_BUNDLE = (COMPARE / "fesviz_compare" / "module" / "serve"
+                  / "fesviz_compare.umd.js")
 
 
 def _version(init):
@@ -68,7 +68,7 @@ def _attributes_widget():
     pytest.importorskip("trame_client.widgets.core")
     if str(ATTRIBUTES) not in sys.path:
         sys.path.insert(0, str(ATTRIBUTES))
-    path = ATTRIBUTES / "trame_fespp_attributes" / "widgets" / "attributes.py"
+    path = ATTRIBUTES / "fesviz_attributes" / "widgets" / "attributes.py"
     spec = importlib.util.spec_from_file_location("_repo_attributes_widget", path)
     widget = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(widget)
@@ -106,8 +106,8 @@ def test_the_rendered_tag_binds_highlight():
 
 def test_the_attributes_bundle_emits_highlight():
     """The other half of the binding: the built panel emits the event."""
-    bundle = (ATTRIBUTES / "trame_fespp_attributes" / "module" / "serve"
-              / "trame_fespp_attributes.umd.js")
+    bundle = (ATTRIBUTES / "fesviz_attributes" / "module" / "serve"
+              / "fesviz_attributes.umd.js")
     if not bundle.exists():
         pytest.skip("the widget is not built here (npm run build in vue-components)")
     text = bundle.read_text(encoding="utf-8")
@@ -115,8 +115,8 @@ def test_the_attributes_bundle_emits_highlight():
 
 
 @pytest.mark.parametrize("init,floor", [
-    (ATTRIBUTES / "trame_fespp_attributes" / "__init__.py", (0, 10, 1)),
-    (COMPARE / "trame_fespp_compare" / "__init__.py", (0, 1, 1)),
+    (ATTRIBUTES / "fesviz_attributes" / "__init__.py", (0, 10, 1)),
+    (COMPARE / "fesviz_compare" / "__init__.py", (0, 1, 1)),
 ], ids=["attributes", "compare"])
 def test_the_widget_version_names_the_fixed_bundle(init, floor):
     """The served path `__<package>_<version>` is the cache-busting the
@@ -157,7 +157,7 @@ def test_every_compare_metric_has_a_csv_column_name():
 def test_the_compare_csv_names_each_metric_in_the_order_of_the_engine():
     """Each metric under its own column name, in the canonical order of the
     engine (compare_matrix._METRIC_KEYS) that the widget mirrors."""
-    from fespp_on_trame.engine import compare_matrix
+    from fesviz.engine import compare_matrix
 
     keys, names = _compare_bundle_csv()
     assert keys == list(compare_matrix._METRIC_KEYS)
@@ -221,11 +221,11 @@ def _patterns(gitignore):
 def test_the_matcher_sees_a_rule_that_hides_the_bundle():
     """The check below is not vacuous: a rule naming the serve folder, and
     looser ones, are seen to hide the bundle; rules aimed elsewhere are not."""
-    rel = "trame_fespp_tree/module/serve/trame_fespp_tree.umd.js"
-    for pattern in ("trame_fespp_tree/module/serve/", "/trame_fespp_tree/module/serve",
-                    "serve/", "module/", "trame_*/", "*.umd.js", "**/serve"):
+    rel = "fesviz_tree/module/serve/fesviz_tree.umd.js"
+    for pattern in ("fesviz_tree/module/serve/", "/fesviz_tree/module/serve",
+                    "serve/", "module/", "fesviz_*/", "*.umd.js", "**/serve"):
         assert _ignores(pattern, rel), pattern
-    for pattern in ("trame_fespp_attributes/module/serve/", "vue-components/node_modules/",
+    for pattern in ("fesviz_attributes/module/serve/", "vue-components/node_modules/",
                     "__pycache__/", "*.py[cod]", "dist/", "!serve/"):
         assert not _ignores(pattern, rel), pattern
 

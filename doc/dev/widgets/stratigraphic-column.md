@@ -3,7 +3,7 @@
 The stratigraphic column of the loaded data set — units in stratigraphic
 order, each a coloured band, with the chronostratigraphic bracket the file
 declares. Packaged widget — `widgets/stratigraphy`
-(`trame_fespp_stratigraphy`), plain HTML + scoped CSS.
+(`fesviz_stratigraphy`), plain HTML + scoped CSS.
 
 **Index 0 is the TOP of the column** — the shallowest, youngest unit. A
 vertical flex box lays the first child out at the top, so the file order is

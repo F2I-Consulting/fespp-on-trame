@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-globe"
+name = "fesviz-globe"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: the Globe card of a 3D view (the Earth switch, the CRS, the imagery)"
+description = "Decoupled widget: the Globe card of a 3D view (the Earth switch, the CRS, the imagery)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_globe/**/*.py",
-    "/trame_fespp_globe/**/*.js",
-    "/trame_fespp_globe/**/*.css",
+    "/fesviz_globe/**/*.py",
+    "/fesviz_globe/**/*.js",
+    "/fesviz_globe/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_globe"]
+packages = ["fesviz_globe"]
 artifacts = [
-    "trame_fespp_globe/module/serve/*.js",
-    "trame_fespp_globe/module/serve/*.css",
+    "fesviz_globe/module/serve/*.js",
+    "fesviz_globe/module/serve/*.css",
 ]

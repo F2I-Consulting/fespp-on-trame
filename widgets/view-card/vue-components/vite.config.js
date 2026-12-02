@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_view_card",
+      name: "fesviz_view_card",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_view_card.${format}.js`,
+      fileName: (format) => `fesviz_view_card.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_view_card/module/serve",
+    outDir: "../fesviz_view_card/module/serve",
     assetsDir: ".",
   },
 });

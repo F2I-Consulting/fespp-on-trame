@@ -1,4 +1,4 @@
-# trame-fespp-title3dview
+# fesviz-title3dview
 
 The camera strip of a 3D view's **title bar**: interaction mode (3D / 2D),
 the view's vertical exaggeration, how every block is drawn, shading on or off,
@@ -55,7 +55,7 @@ so this strip and the Navigation card drive the same code.
 
 ```
 cd vue-components && npm install && npm run build
-# -> trame_fespp_title3dview/module/serve/{*.umd.js, style.css}
+# -> fesviz_title3dview/module/serve/{*.umd.js, style.css}
 ```
 
 ## A view drawing one thing on its own (`bare`)

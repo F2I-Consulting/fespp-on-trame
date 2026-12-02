@@ -21,7 +21,7 @@ import { test, expect, APP_URL, faults, M } from '../lib/app.mjs';
 const note = (line) => process.stdout.write('    · ' + line + '\n');
 
 const SERVE = path.resolve(import.meta.dirname, '..', '..', '..', 'widgets', 'compare',
-  'trame_fespp_compare', 'module', 'serve');
+  'fesviz_compare', 'module', 'serve');
 const SANDBOX = new URL('smoke-compare.html', APP_URL).toString();
 const SANDBOX_HTML = '<!doctype html><html><head><meta charset="utf-8">'
   + '<script src="vue.global.js"></script>'
@@ -31,7 +31,7 @@ const SANDBOX_HTML = '<!doctype html><html><head><meta charset="utf-8">'
 
 const CSV = {
   name: 'statistics_2026-09-11.csv',
-  header: ['# fespp-on-trame 0.1.0 - statistics', '# date: 2026-09-11 14:03', '# baseline: PHIF',
+  header: ['# FESVIZ 0.1.0 - statistics', '# date: 2026-09-11 14:03', '# baseline: PHIF',
     '# items: 3', '# n/a = not available'],
 };
 function payload() {
@@ -129,7 +129,7 @@ async function sandbox(browser) {
   });
   page.on('pageerror', (e) => messages.push({ kind: 'uncaught', text: String(e.message) }));
 
-  const bundle = path.join(SERVE, 'trame_fespp_compare.umd.js');
+  const bundle = path.join(SERVE, 'fesviz_compare.umd.js');
   expect(fs.existsSync(bundle), 'the compare bundle is built: ' + bundle).toBe(true);
   await page.route(SANDBOX, (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: SANDBOX_HTML }));
   await page.route('**/smoke-compare.umd.js', (r) => r.fulfill({
@@ -155,7 +155,7 @@ test('the matrix names its units, writes its cells by the rule and exports raw m
       data: () => p,
       template: '<compare-panel :chips="chips" :blocks="blocks" :rows="rows" :deltas="deltas"'
         + ' :visible-metrics="visibleMetrics" :csv="csv" tab="porosity" baseline="a" />',
-    }).use(window.trame_fespp_compare).mount('#host');
+    }).use(window.fesviz_compare).mount('#host');
   }, payload());
   const blocks = page.locator('.fcp-block');
   await expect(blocks, 'one block per kind').toHaveCount(2, { timeout: 15000 });
@@ -235,7 +235,7 @@ test('the rows of a block differ: a Sum, a pin and a date say so row by row', as
       template: '<compare-panel :chips="chips" :blocks="blocks" :rows="rows" :annotations="annotations"'
         + ' :deltas="deltas" :visible-metrics="visibleMetrics" :csv="csv" tab="no kind"'
         + ' :baseline="baseline" @set="said" />',
-    }).use(window.trame_fespp_compare).mount('#host');
+    }).use(window.fesviz_compare).mount('#host');
   }, differentRowsPayload());
   const items = page.locator(M.compareItem);
   await expect(items, 'one row per item').toHaveCount(5, { timeout: 15000 });
@@ -318,7 +318,7 @@ test('the rows that follow an item: where they read, no picker, no pin, a menu t
       methods: { said(e) { window.gestures.push(e); } },
       template: '<compare-panel :chips="chips" :blocks="blocks" :rows="rows"'
         + ' :visible-metrics="visibleMetrics" :csv="csv" tab="porosity" baseline="a" @set="said" />',
-    }).use(window.trame_fespp_compare).mount('#host');
+    }).use(window.fesviz_compare).mount('#host');
   }, followingPayload());
   const items = page.locator(M.compareItem);
   await expect(items, 'the item and its two rows').toHaveCount(3, { timeout: 15000 });

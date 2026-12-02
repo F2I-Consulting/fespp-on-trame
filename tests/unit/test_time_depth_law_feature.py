@@ -8,9 +8,9 @@ import types
 
 import pytest
 
-from fespp_on_trame.app.features import time_depth_law as feature
-from fespp_on_trame.engine.blockscope import domain_convert
-from fespp_on_trame.engine.time_depth import DEFAULT_CELLS as N
+from fesviz.app.features import time_depth_law as feature
+from fesviz.engine.blockscope import domain_convert
+from fesviz.engine.time_depth import DEFAULT_CELLS as N
 
 
 class _Controller:
@@ -504,7 +504,7 @@ def test_a_store_says_it_at_the_pick_and_a_deviated_well_makes_no_law_even_where
 
 
 def test_extent_says_a_well_is_vertical():
-    from fespp_on_trame.engine import time_depth_prefill as prefill
+    from fesviz.engine import time_depth_prefill as prefill
     assert prefill.extent_vertical({"extent_xy": "10;11;20;21"}) is True
     assert prefill.extent_vertical({"extent_xy": "10;110;20;20"}) is False
     assert prefill.extent_vertical({}) is True, "nothing says otherwise"
@@ -737,7 +737,7 @@ def test_the_lattice_grids_are_the_rows_use_as_velocity_model_is_offered_on():
 
 
 def test_the_tree_counts_its_2d_grids_by_domain():
-    from fespp_on_trame.engine import crs_reference
+    from fesviz.engine import crs_reference
     tree = _Tree({1: ("Grid2d", "/a/_g1", "time"), 2: ("Grid2dRepresentation", "/b/_g1", "time"),
                   3: ("Grid2d", "/a/_g2", "depth"), 4: ("Grid2d", "/a/_g3", None),
                   5: ("TriangulatedSet", "/a/_t", "time")})

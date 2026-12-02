@@ -1,8 +1,12 @@
-# fespp-on-trame
+# FESVIZ
+
+FESVIZ is the visualizer of the F2I-Consulting Energistics stack: RESQML files
+read with **fesapi**, ETP / OSDU stores reached with **fetpapi**, both drawn by
+the **FESPP** ParaView plugin, in a web page.
 
 ## Overview
 
-This project creates a Kitware Trame-based Docker image that embeds ParaView for remote visualization with the FESPP plugin. FESPP (F2I Energistics Standard ParaView Plugin) is a specialized plugin for visualizing Energistics data.
+This project creates a Docker image that embeds ParaView for remote visualization with the FESPP plugin, served as a web application built with Kitware's Trame. FESPP (F2I Energistics Standard ParaView Plugin) is a specialized plugin for visualizing Energistics data.
 
 📦 **Pre-built image on Docker Hub:** [`f2iconsulting/fesppontrame`](https://hub.docker.com/r/f2iconsulting/fesppontrame) — pull and run it directly (see [Usage](#usage)), no build required.
 
@@ -40,7 +44,7 @@ format — copy into the repo's wiki, or browse the `.md` files directly):
 The project requires a two-step build process:
 
 1. **Build the ParaView Builder Image** (prerequisite)
-2. **Build the FESPP-on-Trame Image**
+2. **Build the FESVIZ Image**
 
 ### Step 1: Build ParaView Builder Image
 
@@ -50,16 +54,16 @@ docker build -t paraview:6.0.x -f Dockerfile.paraview .
 
 This image is the toolchain only (compilers, CMake, a clone of paraview-superbuild); its name predates ParaView 6.1. ParaView itself (6.1.1) is compiled in step 2, rendering through EGL — see `doc/wiki/Build-and-Run.md`.
 
-### Step 2: Build FESPP-on-Trame Image
+### Step 2: Build FESVIZ Image
 
 After successfully building the ParaView builder image, return to the project root directory and build the main application image.
 
 
 ```bash
-docker build -f Dockerfile -t fespp_on_trame:local .
+docker build -f Dockerfile -t fesviz:local .
 ```
 
-This compiles FESPP from GitHub at the ref pinned in the `Dockerfile` (`FESPP_GIT_TAG`). To compile a local FESPP checkout instead, run `.\build.ps1 <path-to-fespp-sources>` from the project root (Windows): it builds the same `fespp_on_trame:local` image.
+This compiles FESPP from GitHub at the ref pinned in the `Dockerfile` (`FESPP_GIT_TAG`). To compile a local FESPP checkout instead, run `.\build.ps1 <path-to-fespp-sources>` from the project root (Windows): it builds the same `fesviz:local` image.
 
 ## Usage
 
@@ -68,18 +72,18 @@ This compiles FESPP from GitHub at the ref pinned in the `Dockerfile` (`FESPP_GI
 #### CPU Mode
 
 ```bash
-docker run -p 8080:80 fespp_on_trame:local
+docker run -p 8080:80 fesviz:local
 ```
 
 #### GPU Mode
 
 ```bash
-docker run --gpus all -p 8080:80 fespp_on_trame:local
+docker run --gpus all -p 8080:80 fesviz:local
 ```
 
 #### On Windows
 
-`.\run.ps1 8080` starts `fespp_on_trame:local` in a container named `fespp_8080`, with the host's GPU when one is reachable (`-NoGpu` for software rendering, `-Stop` to remove the container).
+`.\run.ps1 8080` starts `fesviz:local` in a container named `fespp_8080`, with the host's GPU when one is reachable (`-NoGpu` for software rendering, `-Stop` to remove the container).
 
 #### On Linux, behind Apache (public site)
 
@@ -152,7 +156,7 @@ scenarios name.
 
 ## License
 
-fesppOnTrame is free software, Copyright F2I-CONSULTING, under the GNU Affero
+FESVIZ is free software, Copyright F2I-CONSULTING, under the GNU Affero
 General Public License, version 3 or (at your option) any later version
 (`AGPL-3.0-or-later`): see [LICENSE](LICENSE) and [NOTICE](NOTICE). Whoever
 offers the application to users over a network must offer them its source

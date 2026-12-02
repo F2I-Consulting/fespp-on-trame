@@ -9,15 +9,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_volumetrics",
+      name: "fesviz_volumetrics",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_volumetrics.${format}.js`,
+      fileName: (format) => `fesviz_volumetrics.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_volumetrics/module/serve",
+    outDir: "../fesviz_volumetrics/module/serve",
     assetsDir: ".",
   },
 });

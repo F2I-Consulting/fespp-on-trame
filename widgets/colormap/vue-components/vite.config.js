@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_colormap",
+      name: "fesviz_colormap",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_colormap.${format}.js`,
+      fileName: (format) => `fesviz_colormap.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_colormap/module/serve",
+    outDir: "../fesviz_colormap/module/serve",
     assetsDir: ".",
   },
 });

@@ -2,7 +2,7 @@
 ceiling is 30), FESPP_MAX_FPS forcing another."""
 import pytest
 
-from fespp_on_trame.app.views import frames
+from fesviz.app.views import frames
 
 
 class Delivery:

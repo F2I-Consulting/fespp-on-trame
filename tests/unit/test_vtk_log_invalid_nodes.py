@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import pytest
 
 from trame.app import get_server
-from fespp_on_trame.engine import vtk_log
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import vtk_log
+from fesviz.engine.tree import Tree
 from tests.unit.fake_assembly import FakeDataAssembly
 
 UUID = "c2be50b6-08d2-461b-81a4-73dbb04ba605"

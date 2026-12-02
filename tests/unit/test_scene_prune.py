@@ -2,7 +2,7 @@
 row still read: a log shown is the row of its channel, under its frame's —
 pruned to the representations read, it went, and the log's eye stayed open
 over nothing (a node read from the Values view, 20/11)."""
-from fespp_on_trame.engine.blockscope.pdc_scene import PdcScene
+from fesviz.engine.blockscope.pdc_scene import PdcScene
 
 FRAME, LOG, GRID, OTHER = "/data/w/_frame", "/data/w/_frame/_log", "/data/g/_grid", "/data/w2/_frame/_log"
 

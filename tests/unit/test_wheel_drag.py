@@ -2,7 +2,7 @@
 first notch to the end of the interaction, then the view is at rest again (engine/wheel_burst)."""
 import pytest
 
-from fespp_on_trame.app.views import camera, frames
+from fesviz.app.views import camera, frames
 
 
 class FakeObservable:

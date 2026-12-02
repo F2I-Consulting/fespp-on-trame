@@ -143,7 +143,7 @@ the wells and their channels read as before. ADME demo/Volve: **4.8 and
 
 **Opt-in in FESPP** (`FESPP_ETP_LAZY_LEAVES=1`, off by default): in
 ParaView itself nothing reads the deferred objects in the background, so
-a ParaView user keeps the load as it was. The fespp_on_trame image sets
+a ParaView user keeps the load as it was. The fesviz image sets
 the variable (Dockerfile). `FESPP_ETP_LAZY_SKELETON=0` keeps the skeleton
 loaded (leaves only).
 

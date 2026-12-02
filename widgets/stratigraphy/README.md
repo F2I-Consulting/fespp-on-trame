@@ -1,4 +1,4 @@
-# trame-fespp-stratigraphy
+# fesviz-stratigraphy
 
 The stratigraphic column of a loaded data set: units in stratigraphic
 order, each a coloured band, with the chronostratigraphic bracket the

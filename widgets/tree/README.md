@@ -1,6 +1,6 @@
-# trame-fespp-tree
+# fesviz-tree
 
-A **decoupled** Trame widget: the fespp-on-trame **data-explorer tree** (Reservoir
+A **decoupled** widget: the FESVIZ **data-explorer tree** (Reservoir
 / Surface / Well tabs), as a **custom Vue component** (no Vuetify — full UI
 control, no `VTreeview` quirks). Part of the widget-first architecture: the
 app composes widgets and binds their props/events; the widget knows nothing about
@@ -59,7 +59,7 @@ of it can reach the 3D view until the grid's own EPC is imported.
 |------|------|
 | `vue-components/src/DataExplorerTree.vue` | tabs + roots, emits events |
 | `vue-components/src/TreeNode.vue` | recursive node row (expand / checkbox / eye) |
-| `trame_fespp_tree/` | python package: module + `DataExplorerTree` widget |
+| `fesviz_tree/` | python package: module + `DataExplorerTree` widget |
 | `demo.html` | standalone visual (Vue CDN + built bundle + mock data) |
 
 ## Build
@@ -67,7 +67,7 @@ of it can reach the 3D view until the grid's own EPC is imported.
 ```bash
 cd vue-components
 npm install
-npm run build      # -> trame_fespp_tree/module/serve/{trame_fespp_tree.umd.js, style.css}
+npm run build      # -> fesviz_tree/module/serve/{fesviz_tree.umd.js, style.css}
 cd ..
 pip install -e .
 ```
@@ -77,7 +77,7 @@ Then open `demo.html` in a browser to see the tree with mock data.
 ## Use (in a Trame app)
 
 ```python
-from trame_fespp_tree.widgets.tree import DataExplorerTree
+from fesviz_tree.widgets.tree import DataExplorerTree
 
 DataExplorerTree(
     reservoir=("ui_subtree_reservoir",),

@@ -12,11 +12,11 @@ package: a tree key added anywhere has to be inventoried.
 import re
 from pathlib import Path
 
-import fespp_on_trame
-from fespp_on_trame.app.views import per_view_state
+import fesviz
+from fesviz.app.views import per_view_state
 
 _PREFIXES = {prefix for prefix, _factory in per_view_state.SUFFIXED_VARS}
-_PACKAGE = Path(fespp_on_trame.__file__).resolve().parent
+_PACKAGE = Path(fesviz.__file__).resolve().parent
 # a docked tree's key: `<panel>_tree_<what>__<view id>`, built as an f-string
 _TREE_KEY = re.compile(r"""f["']([a-z]+_tree_[a-z_]+__)\{""")
 # any key built with a view's or a panel's id, as an f-string

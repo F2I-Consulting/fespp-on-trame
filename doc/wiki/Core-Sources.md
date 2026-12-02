@@ -2,13 +2,13 @@
 
 > **19/10/2026 — the per-representation model is gone (overhaul, decision Q2 bis).** `RepInScene`, `ViewScene`, `SceneRegistry`, the activator, the legacy visibility and active-array dispatch, the slice / clip planes and the `FESPP_BLOCKSCOPE` flag were removed: each view draws through its composite scene (`engine/blockscope`), a cut or filtered grid through its `GridIsolate`. A passage below that still names them describes removed code.
 
-> **Read this first (2026-09-16).** The package is `fespp_on_trame/engine/sources/` today. The per-view model below (`ViewScene`, `RepInScene`, the clone, slice / clip planes) is the **legacy path**, live only with `FESPP_BLOCKSCOPE` unset; the production image runs the BlockScope scene of `engine/blockscope` (one composite representation per view — [[Architecture]] §2). What this page says of `Collector`, `ActiveSource`, the ETP connector, `IjkGrid` (the per-view isolates of the Slicers and Thresholds cards) and `threshold_chain` still holds on both paths.
+> **Read this first (2026-09-16).** The package is `fesviz/engine/sources/` today. The per-view model below (`ViewScene`, `RepInScene`, the clone, slice / clip planes) is the **legacy path**, live only with `FESPP_BLOCKSCOPE` unset; the production image runs the BlockScope scene of `engine/blockscope` (one composite representation per view — [[Architecture]] §2). What this page says of `Collector`, `ActiveSource`, the ETP connector, `IjkGrid` (the per-view isolates of the Slicers and Thresholds cards) and `threshold_chain` still holds on both paths.
 
-This subsystem (`fespp_on_trame/engine/sources/`) is the architectural heart of the app: it owns every ParaView ServerManager (SM) proxy that turns a loaded RESQML/EPC dataset into visible geometry, and it does so through **two coexisting generations of pipeline** that you must understand before touching anything.
+This subsystem (`fesviz/engine/sources/`) is the architectural heart of the app: it owns every ParaView ServerManager (SM) proxy that turns a loaded RESQML/EPC dataset into visible geometry, and it does so through **two coexisting generations of pipeline** that you must understand before touching anything.
 
 **The legacy generation** is keyed by `rep_path` only — one source per representation, shared across all render views. It lives in `SourceRegistry` (the dict-of-instances manager), `ExtractBlockRepresentation` (non-IjkGrid reps), and `IjkGrid` (the modal I/J/K-slicer pipeline). **The per-view generation** is keyed by `(rep_path, view_id)` — one source *per render panel* — and lives in `SceneRegistry` → `ViewScene` → `RepInScene`. The migration from legacy to per-view happens in numbered "Phases" referenced all over the docstrings (1.b, 2, 3a, 3b, 3c, 4, 5); at the current state of the branch, non-IjkGrid reps are fully per-view (Phase 3a), IjkGrid reps run a per-view pipeline that *mirrors* a still-authoritative legacy `IjkGrid` (Phase 3b), and the legacy `ExtractBlockRepresentation` / `SourceRegistry` slice/clip/threshold methods are deprecated fallbacks (Phase 4) that only fire when the `vtkEPCCollectorClone` plugin proxy is unavailable.
 
-The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the EPC/RESQML file into a single multiblock assembly. Each `ViewScene` chains a `vtkEPCCollectorClone` (a zero-copy ShallowCopy passthrough) on the collector as its per-view structural anchor. `RepInScene` then chains a per-(rep, view) `EnergisticsExtractor` (set `ExtractPath = rep_path`) on that clone, and slice/clip/threshold filters chain on the extractor. The per-kind *behaviour* (which extractor to build, what to show/hide, how children render) has been factored OUT of `RepInScene` into the `fespp_on_trame.app.core.element_type` hierarchy (`Representation`, `IjkGridRep`, `ChannelFrameRep`, `MarkerFrameRep`, …) via a strategy pattern: `RepInScene` keeps the per-(rep, view) *state*, the `ElementType` subclass supplies the *policy*, receiving `RepInScene` as `ris`.
+The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the EPC/RESQML file into a single multiblock assembly. Each `ViewScene` chains a `vtkEPCCollectorClone` (a zero-copy ShallowCopy passthrough) on the collector as its per-view structural anchor. `RepInScene` then chains a per-(rep, view) `EnergisticsExtractor` (set `ExtractPath = rep_path`) on that clone, and slice/clip/threshold filters chain on the extractor. The per-kind *behaviour* (which extractor to build, what to show/hide, how children render) has been factored OUT of `RepInScene` into the `fesviz.app.core.element_type` hierarchy (`Representation`, `IjkGridRep`, `ChannelFrameRep`, `MarkerFrameRep`, …) via a strategy pattern: `RepInScene` keeps the per-(rep, view) *state*, the `ElementType` subclass supplies the *policy*, receiving `RepInScene` as `ris`.
 
 > Note on read scope: this page documents the files under `core/sources/`. To describe `rep_in_scene.py` accurately I also read its delegation target `core/element_type/{representation,frames}.py`; those are documented in their own pages but referenced here where the real logic lives.
 
@@ -21,7 +21,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/ijkgrid.py`
+### `fesviz/engine/sources/ijkgrid.py`
 
 **Responsibility.** The modal I/J/K slicer + volume-crop + threshold pipeline for ONE IJK reservoir grid. Used in two modes from a single class: **legacy shared-instance** (no view args; `Show/Hide` track the active view) and **per-view** (Phase 3b: pass `view_id`/`clone`/`pv_view`; rep_data is an `EnergisticsExtractor` on the clone and all rendering targets the captured `pv_view`).
 
@@ -58,7 +58,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/xyz_crop.py`
+### `fesviz/engine/sources/xyz_crop.py`
 
 **Responsibility.** The X / Y / Z crop of an isolated representation that has no I/J/K — a surface, a polyline or point set, an unstructured grid, a sub-representation (the Geometry slicer in coordinates). Since 30/10 it is the scene cut's two filters on the object alone (`engine/blockscope/scene_cut_filters`): `FesppScenePrep` once (each cell's extent in numpy, a polyline's segments and a point set's points made cells), `FesppSceneCut` at each step (the cells whose extent meets the box) — one code for the scene and the object. It replaced a chain of ParaView Thresholds (a `Calculator` of the coordinates, one Threshold per narrowed axis with *Use Continuous Cell Range*): VTK starts a cell's maximum at DBL_MIN, the smallest positive double, so on negative values (every elevation of ALK) the lower bound was never applied (the PO, 30/10: "the min does not work"; a column at −30..0 cut at [−5, −5] kept its three cells), and the chain was 4–5 times slower — on ALK's 75 460 cells a step 33–40 ms against 6–8 ms (scenario `xyz_bench`, the same cells kept both ways), for 24–32 ms of preparation once. Extract Cells By Region and the crinkle Clip keep a cell when one of its points is in the box: a range thinner than a cell keeps almost nothing.
 
@@ -68,7 +68,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/blockscope/scene_crop.py`
+### `fesviz/engine/blockscope/scene_crop.py`
 
 **Responsibility.** The X / Y / Z cut of a whole 3D view — the Geometry slicer on the scene (29/10), the object slicer's rule (a cell kept when it meets a box). ONE pipeline per view whatever the number of boxes, on the shared display source, keeping its structure (its blocks, their flat indices, its assembly): `FesppScenePrep` (`prep_into`, run again when the source changes, each grid's geometry prepared once — a cache by its cells' and points' address and mtime, so a property loaded or a log ticked costs its own leaf: each cell's id `vtkOriginalCellIds` for picking, an IJK grid made unstructured, lines and points made cells of their own, each cell's extent as the field array `__fespp_cellbox` (axis-major), a 2D grid's — a horizon, `vtkStructuredGrid` — read off its point grid, and an IJK grid's FACE TABLE: which faces between I, J, K neighbours are one face, which are lone — the outside, the faults' split nodes, a hidden neighbour; a leaf with cells and no points passed untouched), `FesppSceneCut` (`cut_into`, the boxes as its `Boxes` property: the cells a box meets, `mask_of`, numpy; an IJK grid drawn as the POLYDATA OF ITS EXPOSED FACES straight from the table, on the points they use; a polydata's and a horizon's kept cells in numpy; a Threshold inside the filter for any other leaf). The two filters are Python VTK algorithms loaded once as a ParaView plugin (`scene_cut_filters.py`). Measured on drogon (930 000 cells, 270 000 hidden): an explicit structured grid's shallow copy 30–45 ms (an unstructured grid's 0.1 ms), a ProgrammableFilter run 33 ms of `gc.collect` over the app's heap, a `TrivialProducer` fed by hand forced `UpdatePipeline` in the middle of a read, a face table hashed over every face 2 s to build and 60 ms a step to read (the IJK structure gives the neighbours for nothing), ParaView's Threshold then the representation's surface filter 40–80 ms a step, the mapper's upload of the grid's million shared points 20 ms more than the faces' own — hence what is there; a step 66–86 ms in all (the cut itself 13–25 ms), against 98–179 ms with the Threshold. No `ExtractBlock` of the drawn blocks: it renumbers them, and a log ticked while the scene was cut (ADME) shifted the flat indices under the representation — the render after crashed the session (SIGSEGV, 29/10; scenario `etp_scene_cut_logs`, traced by the file named in `FESPP_SCENE_CUT_TRACE`).
 
@@ -78,7 +78,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/extract_block.py`
+### `fesviz/engine/sources/extract_block.py`
 
 **Responsibility.** The per-rep DATA source for NON-IjkGrid representations (UnstructuredGrid, Trajectory, Grid2d, PointSet, Polyline(Set), TriangulatedSet, …): one `EnergisticsExtractor` proxy chained on the collector source, whose `ExtractPath` selects the rep's block, read for array introspection and the values the statistics read. It is never shown: each view's composite is the one visible representation (engine/blockscope). Its threshold chain and display helpers went with the per-representation model (Q2 bis); a view's thresholds live in its grid isolate (`_IjkChainEntry`).
 
@@ -100,7 +100,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/source_registry.py`
+### `fesviz/engine/sources/source_registry.py`
 
 **Responsibility.** The legacy unified per-`rep_path` registry: one entry per loaded rep regardless of type, holding two internal dicts (`_extract_blocks`, `_ijk_grids`) keyed differently (rep path vs property node id lifecycle) but presenting a single compat surface to the engine. Drives data-load sync (selector → rep mapping), and remains the authority for IjkGrid property selection (`ensure_ijk_grid`) which fans out to per-view IjkGrids.
 
@@ -134,7 +134,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/merged_source.py` and `ActiveSource`
+### `fesviz/engine/sources/merged_source.py` and `ActiveSource`
 
 **Responsibility.** A session reads files (the `EPCCollector`) and a store (the `ETP12Store`) TOGETHER, each reader with its own repository: a working file may hold the very objects of the dataspace it is compared with. What displays, picks, lists or extracts still wants ONE collection and ONE assembly: `merged_source` is the ProgrammableFilter `fespp_sources` that joins the readers holding data, and `source_registry.ActiveSource` is the session's source in front of it (`server.context.active_data_source`).
 
@@ -159,7 +159,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/collector.py`
+### `fesviz/engine/sources/collector.py`
 
 **Responsibility.** Thin wrapper around the FESPP `EPCCollector` ParaView source — the single root that parses an EPC/RESQML file into the multiblock assembly every downstream filter chains on.
 
@@ -183,7 +183,7 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/etp_connector.py`
+### `fesviz/engine/sources/etp_connector.py`
 
 **Responsibility.** Wrapper around the FESPP `ETP12Store` ParaView reader for OSDU RDDMS (RESQML over ETP 1.2). Handles authentication, optional proxy, dataspace selection — an alternative data root to `Collector` exposing the same `get_source()` contract so the rest of the engine drives it identically.
 
@@ -214,6 +214,6 @@ The data flow is: a C++ `EPCCollector` source (wrapped by `Collector`) reads the
 
 ---
 
-### `fespp_on_trame/engine/sources/__init__.py`
+### `fesviz/engine/sources/__init__.py`
 
 Empty package marker (skipped per the documentation rules).

@@ -10,9 +10,9 @@ cross-plot, the Statistics view and the reconciliation.
 import numpy as np
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import derived_props
-from fespp_on_trame.engine import property_values
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import derived_props
+from fesviz.engine import property_values
+from fesviz.engine.tree import Tree
 
 
 # one vector property, three cells, three values per cell

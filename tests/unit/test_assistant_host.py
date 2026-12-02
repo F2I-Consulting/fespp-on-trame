@@ -19,11 +19,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "session"))
 
 from tests.unit.fake_assembly import FakeDataAssembly  # noqa: E402
-from fespp_on_trame.engine.tree import Tree  # noqa: E402
-from fespp_on_trame.ia.nlu import catalogue  # noqa: E402
-from fespp_on_trame.engine.utils.naming import make_valid_vtk_name  # noqa: E402
-from fespp_on_trame.engine.utils import numfmt  # noqa: E402
-from fespp_on_trame.app.assistant_host import FesppAssistantHost, LABELS  # noqa: E402
+from fesviz.engine.tree import Tree  # noqa: E402
+from fesviz.ia.nlu import catalogue  # noqa: E402
+from fesviz.engine.utils.naming import make_valid_vtk_name  # noqa: E402
+from fesviz.engine.utils import numfmt  # noqa: E402
+from fesviz.app.assistant_host import FesppAssistantHost, LABELS  # noqa: E402
 
 VID = "view_1"
 PORO_VTK = make_valid_vtk_name("Total Porosity")      # the VTK array name: "TotalPorosity"
@@ -1410,7 +1410,7 @@ def test_data_health(host, app):
 
 # ------------------------------------------------------------------ questions
 def test_value_reads_hidden_then_gives_the_statistics_card_figures(host, app, monkeypatch):
-    from fespp_on_trame.engine import property_values
+    from fesviz.engine import property_values
     seen = {}
 
     def values_for(state, tree, reg, path, rep, *a, **k):
@@ -1438,7 +1438,7 @@ def test_value_answers_for_the_realization_the_view_shows(host, app, monkeypatch
     With realization 3 picked in the Time & Realizations card, the figures
     are realization 3's (like the colours, a filter or a highlight), and
     the reply says so."""
-    from fespp_on_trame.engine import property_values, realization_dispatch
+    from fesviz.engine import property_values, realization_dispatch
     seen = {}
 
     def values_for(state, tree, reg, path, rep, real_idx=None, **k):
@@ -1458,7 +1458,7 @@ def test_value_answers_for_the_time_step_the_view_shows(host, app, monkeypatch):
     """A property that varies in time is read at the step of the view's
     Time card, not at whatever step the reader last ran, and the reply
     names the step."""
-    from fespp_on_trame.engine import property_values
+    from fesviz.engine import property_values
     seen = {}
 
     def values_for(state, tree, reg, path, rep, real_idx=None, ts_idx=None, **k):
@@ -1482,7 +1482,7 @@ def test_value_answers_for_the_time_step_the_view_shows(host, app, monkeypatch):
 
 
 def test_describe_reads_the_citation(host, app, monkeypatch):
-    from fespp_on_trame.engine import repo_query
+    from fesviz.engine import repo_query
     asked = []
 
     def object_xml(src, uuid, *a, **k):
@@ -1831,7 +1831,7 @@ def test_without_the_service_a_question_is_answered_from_the_glossary(app):
     # the shipped copy never drifts from the corpus's glossary
     root = Path(__file__).resolve().parents[2]
     assert ((root / "ia" / "corpus" / "glossaire-reservoir.md").read_text(encoding="utf-8")
-            == (root / "fespp_on_trame" / "assets" / "glossaire-reservoir.md").read_text(encoding="utf-8"))
+            == (root / "fesviz" / "assets" / "glossaire-reservoir.md").read_text(encoding="utf-8"))
 
 
 def test_the_local_ai_s_reading_becomes_a_command_in_the_engine_s_shape(app, fluids):
@@ -1863,7 +1863,7 @@ def test_the_model_is_told_what_it_confuses_but_the_help_keeps_the_short_words(h
     assert "rien ne disparaît" in by["highlight"]["fr"] and "keep_crossing" in by["isolate"]["en"]
     assert by["save_session"]["fr"] == catalogue.INTENTS["save_session"]["fr"]   # no hint: unchanged
     assert by["colormap"]["fr"] == catalogue.INTENTS["colormap"]["fr"]           # said by color_range already
-    from fespp_on_trame.ia.llm import LLM_HINTS
+    from fesviz.ia.llm import LLM_HINTS
     assert set(LLM_HINTS) <= set(catalogue.INTENTS) and "ask" not in by
     _, r = _run(host, "aide")
     texts = [row[1] for row in r["rows"]]
@@ -1905,7 +1905,7 @@ def test_a_statistic_is_found_whatever_its_accents_or_capitals(host, app, monkey
 
     "médiane", "écart-type" or "Minimum" are read in the normalised text,
     as the engine reads them; a statistic not said gives the mean."""
-    from fespp_on_trame.engine import property_values
+    from fesviz.engine import property_values
     monkeypatch.setattr(property_values, "values_for", lambda *a, **k: np.array([0.1, 0.2, 0.3, np.nan]))
     _, r = _run(host, text)
     assert r["ok"] and r["text"].startswith(f"Total Porosity de Geogrid : {lead}"), r["text"]
@@ -1915,7 +1915,7 @@ def test_a_statistic_is_found_whatever_its_accents_or_capitals(host, app, monkey
 def _panel(app, host):
     """The real conversation controller (widgets/assistant) on the adapter."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "assistant"))
-    from trame_fespp_assistant.controller import AssistantController
+    from fesviz_assistant.controller import AssistantController
     return AssistantController(app.server, host)
 
 
@@ -2094,8 +2094,8 @@ def test_showing_the_missing_values_through_the_local_ai_shows_them(app):
 def test_what_the_local_ai_is_told(app):
     """The vocabulary of the slots and a reading time go with the sentence;
     the session's objects carry their parent and come ranked."""
-    from fespp_on_trame.ia import llm
-    from fespp_on_trame.ia.nlu import lexicon
+    from fesviz.ia import llm
+    from fesviz.ia.nlu import lexicon
     _load(app, "kh")
     host, ia = _ai_host(app, intent="show", objects=["Geogrid"])
     host.llm_command("montre Geogrid")
@@ -2132,7 +2132,7 @@ def test_a_failed_call_says_why_and_the_service_is_left_alone_for_a_while(app, m
     """A call that failed comes back as an error with its reason, not as "no
     command"; the service is then taken as down until its health is asked
     again, a minute later."""
-    import fespp_on_trame.app.assistant_host as mod
+    import fesviz.app.assistant_host as mod
     now = [1000.0]
     monkeypatch.setattr(mod.time, "monotonic", lambda: now[0])
     ia = FakeIA(command=None, error="timed out")
@@ -2149,7 +2149,7 @@ def test_a_failed_call_says_why_and_the_service_is_left_alone_for_a_while(app, m
 
 @pytest.mark.parametrize("status,why", [("loading", "loading"), (None, "connection refused")])
 def test_a_service_down_is_seen_by_its_health_at_most_once_a_minute(app, monkeypatch, status, why):
-    import fespp_on_trame.app.assistant_host as mod
+    import fesviz.app.assistant_host as mod
     now = [1000.0]
     monkeypatch.setattr(mod.time, "monotonic", lambda: now[0])
     ia = FakeIA(status=status)
@@ -2275,7 +2275,7 @@ def test_the_client_sends_the_vocabulary_and_waits_a_command_s_time(monkeypatch)
     is a question's."""
     import io
     import json
-    from fespp_on_trame.ia import llm
+    from fesviz.ia import llm
     seen = []
 
     class Reply(io.BytesIO):
@@ -2525,7 +2525,7 @@ def test_the_local_ai_s_failures_are_said_in_the_reader_s_words(app):
     """Why a call failed or the service is out is said in words — a
     timeout, a refused connection, a full queue, a model loading — never as
     the client's raw English; a reason it does not know comes as it is."""
-    from fespp_on_trame.ia import llm
+    from fesviz.ia import llm
     host = FesppAssistantHost(app.server, ia=FakeIA(command=None, error="<urlopen error timed out>"))
     assert host.llm_wait_s == llm.COMMAND_TIMEOUT_S
     refused = ("connexion refusée, le service n'est pas lancé", "connection refused, the service is not running")
@@ -2562,7 +2562,7 @@ def test_the_client_keeps_the_service_s_reason_for_an_http_error(monkeypatch):
     import io
     import json
     import urllib.error
-    from fespp_on_trame.ia import llm
+    from fesviz.ia import llm
 
     def urlopen(req, timeout=None):
         body = io.BytesIO(json.dumps({"detail": "busy: every slot is taken, try again"}).encode("utf-8"))
@@ -2780,8 +2780,8 @@ def test_the_local_ai_s_hiding_adds_up_as_the_engine_s_does(app, fluids):
 def test_the_showing_words_are_the_engine_s_list_and_the_seeing_again_it_lacks():
     """One list of showing words with the engine: its own first, then the
     words of seeing again it does not have — each once."""
-    from fespp_on_trame.app import assistant_host as ah
-    from fespp_on_trame.ia.nlu import engine
+    from fesviz.app import assistant_host as ah
+    from fesviz.ia.nlu import engine
     words = tuple(getattr(engine, "SHOW_WORDS", None) or getattr(engine, "_SHOW_WORDS", ()))
     assert words and ah._SHOW_SAID[:len(words)] == words
     assert all(w in ah._SHOW_SAID for w in ah._AGAIN) and len(set(ah._SHOW_SAID)) == len(ah._SHOW_SAID)
@@ -3041,7 +3041,7 @@ def test_the_wells_zone_bound_is_a_fraction_on_the_fraction_in_view(host, app):
 def test_a_connection_lost_during_a_call_is_said_in_words(raw):
     """The service restarted or stopped during the call: "connection lost",
     never the client's raw English in a French reply."""
-    from fespp_on_trame.ia import llm
+    from fesviz.ia import llm
     assert (llm.reason_words(raw, "fr"), llm.reason_words(raw, "en")) == ("connexion interrompue", "connection lost")
 
 
@@ -3404,7 +3404,7 @@ def test_the_filter_taken_off_under_another_comes_back_above_it_on_undo(host, ap
     ("Expecting value: line 1 column 1 (char 0)", "sa réponse est illisible (ce n'est pas du JSON)",
      "its reply cannot be read (it is not JSON)")])
 def test_an_http_or_json_failure_of_the_local_ai_is_said_in_words(raw, fr, en):
-    from fespp_on_trame.ia import llm
+    from fesviz.ia import llm
     assert (llm.reason_words(raw, "fr"), llm.reason_words(raw, "en")) == (fr, en)
 
 

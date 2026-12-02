@@ -1,4 +1,4 @@
-"""The assistant's dialogue journal (fespp_on_trame/ia/journal.py) and the
+"""The assistant's dialogue journal (fesviz/ia/journal.py) and the
 report scripts/assistant_log_report.py builds from it.
 
 Every sentence is kept with what it was taken for and what the reader did
@@ -8,12 +8,12 @@ import os
 import sys
 from pathlib import Path
 
-from fespp_on_trame.ia import journal as jr
+from fesviz.ia import journal as jr
 from tests.unit.test_assistant_controller import PORO, FakeHost, FakeServer, _cmd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "assistant"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from trame_fespp_assistant.controller import AssistantController  # noqa: E402
+from fesviz_assistant.controller import AssistantController  # noqa: E402
 import assistant_log_report as report  # noqa: E402
 
 

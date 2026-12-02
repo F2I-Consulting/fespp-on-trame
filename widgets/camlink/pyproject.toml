@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-camlink"
+name = "fesviz-camlink"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: the Link cameras card of a 3D view"
+description = "Decoupled widget: the Link cameras card of a 3D view"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_camlink/**/*.py",
-    "/trame_fespp_camlink/**/*.js",
-    "/trame_fespp_camlink/**/*.css",
+    "/fesviz_camlink/**/*.py",
+    "/fesviz_camlink/**/*.js",
+    "/fesviz_camlink/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_camlink"]
+packages = ["fesviz_camlink"]
 artifacts = [
-    "trame_fespp_camlink/module/serve/*.js",
-    "trame_fespp_camlink/module/serve/*.css",
+    "fesviz_camlink/module/serve/*.js",
+    "fesviz_camlink/module/serve/*.css",
 ]

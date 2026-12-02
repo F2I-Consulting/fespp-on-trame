@@ -1,4 +1,4 @@
-# trame-fespp-health
+# fesviz-health
 
 The Data health panel: what is wrong with the loaded data — partial
 objects, unreadable datasets, kinds, units, CRS, declared bounds — as one

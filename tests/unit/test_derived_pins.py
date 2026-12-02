@@ -1,7 +1,7 @@
 """engine/derived_props — pinned identifiers (A − B between two
 realizations or two time steps of one property)."""
-from fespp_on_trame.engine import derived_expr
-from fespp_on_trame.engine.derived_props import split_pin
+from fesviz.engine import derived_expr
+from fesviz.engine.derived_props import split_pin
 
 
 def test_split_pin_reads_realization_and_time_step():

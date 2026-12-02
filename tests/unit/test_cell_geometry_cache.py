@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from fespp_on_trame.engine import cell_weights, volumetrics_dispatch as vd
+from fesviz.engine import cell_weights, volumetrics_dispatch as vd
 
 
 class _Dataset:

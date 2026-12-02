@@ -1,7 +1,7 @@
 """engine/render_cap: the most pixels a 3D view is drawn at, its proportions kept."""
 import pytest
 
-from fespp_on_trame.engine import render_cap as rc
+from fesviz.engine import render_cap as rc
 
 
 def test_a_view_larger_than_the_cap_is_drawn_at_it_with_its_proportions():

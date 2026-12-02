@@ -108,7 +108,7 @@
  *                (osdu-search({text}) is declared so that a binding naming
  *                it stays valid; the widget never emits it)
  * Basic: the server side turns user + password into the base64 token FESPP
- * sends after "Basic " (fespp_on_trame.engine.etp.credentials). The
+ * sends after "Basic " (fesviz.engine.etp.credentials). The
  * credentials go out in the event only, never into the shared state.
  *
  * PREFILL. A session file read from OSDU keeps the server URL and the data

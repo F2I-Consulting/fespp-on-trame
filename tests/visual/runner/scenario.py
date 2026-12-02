@@ -38,7 +38,7 @@ import time
 
 from paraview import servermanager
 from paraview import simple as pvsimple
-from fespp_on_trame.engine import node_facts
+from fesviz.engine import node_facts
 
 # label -> MiB malloc held at a `memory` step
 _MEMORY_MARKS = {}
@@ -300,7 +300,7 @@ async def _assistant_probe(server, state, controller, tree, step, out):
     seconds: a read, or a debounced commit (the Z scale), lands after the
     call returns. The first expectation not met raises."""
     import re
-    from fespp_on_trame.engine.view_routing import resolve_active_render_panel
+    from fesviz.engine.view_routing import resolve_active_render_panel
 
     say = step["say"]
     wait = float(step.get("expect_wait", 10.0))
@@ -365,7 +365,7 @@ async def _assistant_probe(server, state, controller, tree, step, out):
         when it cannot be read."""
         ads = getattr(server.context, "active_data_source", None)
         try:
-            from fespp_on_trame.engine.derived_arrays import display_source_of as _dsrc
+            from fesviz.engine.derived_arrays import display_source_of as _dsrc
             src = _dsrc(ads)
             if src is None:
                 _log(out, "  -- no active source: the drawn selection cannot be read")
@@ -811,7 +811,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                         raise RuntimeError(f"welllog_expect: {n_!r} is drawn: {drawn_}")
                 if step.get("all_under"):
                     # every log of a node drawn: {"all_under": {"title": "WIRE_GM", "under": "<well>"}}
-                    from fespp_on_trame.engine import node_facts as _nf
+                    from fesviz.engine import node_facts as _nf
                     nid_ = _find_node(tree, step["all_under"])
                     if nid_ is None:
                         raise RuntimeError(f"welllog_expect: no node {step['all_under']!r}")
@@ -933,7 +933,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # on its kind, the view's eye set holds it or not, the
                 # assembly index knows its datasets, the view's composite
                 # shows its block or not ({"visible": true | false})
-                from fespp_on_trame.app.views.widgets import data_tree as _dt
+                from fesviz.app.views.widgets import data_tree as _dt
                 kind = step.get("type", "Sub")
                 want = bool(step.get("visible", True))
                 nid = _find_node(tree, {"type": kind})
@@ -1078,7 +1078,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # label) and "max_growth" (MiB) the step fails when what
                 # malloc holds grew by more since then — a leak over cycles:
                 # {"op":"memory","label":"cycle 4","since":"cycle 2","max_growth":25}
-                from fespp_on_trame.engine import memory as _memory
+                from fesviz.engine import memory as _memory
                 _memory.give_back()
                 held_, proc_ = _memory.held_mib(), _memory.process_mib()
                 if held_ is None or proc_ is None:
@@ -1184,7 +1184,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # along in view): the view's well symbols filter as it is, then a filter of its graphs that face
                 # the screen alone. {"op":"symbols_cost"}
                 import time as _time
-                from fespp_on_trame.engine.sources.representation import _create_plugin_filter_proxy
+                from fesviz.engine.sources.representation import _create_plugin_filter_proxy
                 vid_ = _render_vid(server, state)
                 flt_ = pvsimple.FindSource(f"fesppWellGraphs_{vid_}")
                 if flt_ is None:
@@ -1441,7 +1441,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
             elif op == "welllog_kind_eye":
                 # An eye on a property kind's folder in the log view's tree ("Prop. kind" layout): the logs of that
                 # kind the session holds, as the widget sends them. {"op":"welllog_kind_eye","kind":"Rock Impedance"}
-                from fespp_on_trame.engine import node_facts as _nf
+                from fesviz.engine import node_facts as _nf
                 pids_ = list(mv.panel_ids_of_kind("welllog")) if mv is not None else []
                 if not pids_:
                     raise RuntimeError("welllog_kind_eye: no log view")
@@ -1585,9 +1585,9 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # pose a second question over the first, and Cancel would run
                 # the second one's callbacks, leaving every box ticked and
                 # every property held.
-                from fespp_on_trame.engine import compare_dispatch as _cd
-                from fespp_on_trame.engine import compare_tree as _ct
-                from fespp_on_trame.engine import tick_confirm as _tc
+                from fesviz.engine import compare_dispatch as _cd
+                from fesviz.engine import compare_tree as _ct
+                from fesviz.engine import tick_confirm as _tc
                 was_read = list(getattr(state, "selected_paths", None) or [])
                 folders = {}
                 for syn_, real_ in controller.compare_tree_map().items():
@@ -1942,7 +1942,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # a render view's per-view seed, and stays empty. Going through
                 # the dispatcher is what this probe is for anyway: it reports
                 # what the panel WOULD carry.
-                from fespp_on_trame.engine import welllog_dispatch
+                from fesviz.engine import welllog_dispatch
                 sr = getattr(server.context, "source_registry", None)
                 # WHAT THE PANEL DRAWS, not what the session holds: a log
                 # builds its payload from the read paths LESS the ones its
@@ -2004,7 +2004,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # the synthetic log: the first LOADED grid property sampled
                 # along this well's trajectory, then admitted to the payload
                 if step.get("synth"):
-                    from fespp_on_trame.engine import trajectory_sampling
+                    from fesviz.engine import trajectory_sampling
                     choices = snap.get("welllog_synth_choices") or {}
                     props = list(choices.get("props") or [])
                     _log(out, f"synth choices: wells={len(choices.get('wells') or [])}"
@@ -2591,7 +2591,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # calculator's A − B row ends in the same create — then
                 # evaluated: {"op":"derived_probe","grid":"Geogrid",
                 # "name":"dSOIL","expr":"OilSat__t5 - OilSat__t0"}
-                from fespp_on_trame.engine import derived_props
+                from fesviz.engine import derived_props
                 # the grid by its title, or through one of its properties
                 gid = _find_node_by_title(tree, step.get("grid") or step.get("prop"),
                                           step.get("under"))
@@ -2629,9 +2629,9 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # and asserted: {"op":"compare_probe","grid":"Geogrid",
                 # "props":["Total Porosity","Water Saturation"],
                 # "baseline":"Total Porosity","dup":"Water Saturation"}.
-                from fespp_on_trame.engine import compare_dispatch as cd
-                from fespp_on_trame.engine import compare_tree as ct
-                from fespp_on_trame.engine import tick_confirm
+                from fesviz.engine import compare_dispatch as cd
+                from fesviz.engine import compare_tree as ct
+                from fesviz.engine import tick_confirm
                 gid = _find_node_by_title(tree, step.get("grid"), step.get("under"))
                 if gid is None:
                     raise RuntimeError(f"node not found: {step.get('grid')!r}")
@@ -3072,7 +3072,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 from vtkmodules.vtkCommonCore import vtkIdList, vtkPoints
                 from vtkmodules.vtkCommonDataModel import vtkTetra
                 from vtkmodules.vtkFiltersVerdict import vtkCellSizeFilter
-                from fespp_on_trame.engine import volumetrics_dispatch as vd
+                from fesviz.engine import volumetrics_dispatch as vd
                 gid = _find_node_by_title(tree, step["grid"], step.get("under"))
                 rid = tree.find_representation_node(gid) if gid is not None else None
                 rep_path = tree.find_path(rid) if rid is not None else None
@@ -3116,7 +3116,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # contacts placed at a third and two thirds of the grid's
                 # depth range, then the table is computed and its totals
                 # logged — the numbers are the assertion.
-                from fespp_on_trame.engine import volumetrics_dispatch as vd
+                from fesviz.engine import volumetrics_dispatch as vd
                 gid = _find_node_by_title(tree, step.get("grid") or step.get("prop"),
                                           step.get("under"))
                 if gid is None:
@@ -3127,7 +3127,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # a lazy ETP load left the grid's properties on the store: their
                 # kinds come with them, in one request (a no-op on a file)
                 try:
-                    from fespp_on_trame.engine import repo_query as _rq
+                    from fesviz.engine import repo_query as _rq
                     _reg = getattr(server.context, "source_registry", None)
                     _src = _reg.shared_source() if _reg is not None else None
                     _leaf = (rep_path or "").rsplit("/", 1)[-1]
@@ -3163,8 +3163,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # what the arithmetic will index: the dataset the values
                 # point at, and the values themselves, must agree in length
                 try:
-                    from fespp_on_trame.engine import trajectory_sampling as _ts
-                    from fespp_on_trame.engine.property_values import values_for as _vf
+                    from fesviz.engine import trajectory_sampling as _ts
+                    from fesviz.engine.property_values import values_for as _vf
                     ds = None
                     for k, v in picks.items():
                         if not v:
@@ -3274,9 +3274,9 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # "Mean (PV)": the very cell volumes the Volumetrics card
                 # cubes. The three means of one property, side by side, and
                 # the count of cells that carried a usable weight.
-                from fespp_on_trame.engine import cell_weights
-                from fespp_on_trame.engine import stats_dispatch as _sd
-                from fespp_on_trame.engine.property_values import values_for as _vf
+                from fesviz.engine import cell_weights
+                from fesviz.engine import stats_dispatch as _sd
+                from fesviz.engine.property_values import values_for as _vf
 
                 def _expect(cond, what):
                     if not cond:
@@ -3489,8 +3489,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # the DATA. The probe asks the same way the readout does, and
                 # TIMES it — a road that does not come back is the defect
                 # this scenario exists for.
-                from fespp_on_trame.app.views import camera as _cam
-                from fespp_on_trame.engine import geo as _geo
+                from fesviz.app.views import camera as _cam
+                from fesviz.engine import geo as _geo
                 _globe = bool(getattr(state, f"ui_globe_mode__{cvid}", False))
                 t0 = time.monotonic()
                 if _globe:
@@ -3645,7 +3645,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # pairs the kinds give, the first rows. `list_grid_props`
                 # also names every grid-hosted property of the tree, loaded
                 # or not, so a scenario can pick what to tick.
-                from fespp_on_trame.engine import reconcile_dispatch
+                from fesviz.engine import reconcile_dispatch
                 sr = getattr(server.context, "source_registry", None)
                 if step.get("list_grid_props"):
                     asm = tree._data_assembly
@@ -3673,7 +3673,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 _log(out, f"reconcile: rows={len(res.get('rows') or [])} note={res.get('note')!r}")
                 # why a pair gives no row: the sampled curve itself, and the
                 # well's depth axis against the zones
-                from fespp_on_trame.engine import trajectory_sampling, welllog_dispatch
+                from fesviz.engine import trajectory_sampling, welllog_dispatch
                 wells = list(getattr(state, "ui_welllog_wells", None) or [])
                 for pr in (res.get("pairs") or [])[:4]:
                     for w in wells[:2]:
@@ -3782,8 +3782,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # Every loaded array as the app reads it: the VTK shape, what
                 # the value seam hands back, and the assembly's component
                 # count — the three must agree for a vector property.
-                from fespp_on_trame.engine import stats_dispatch as sd
-                from fespp_on_trame.engine.property_values import (
+                from fesviz.engine import stats_dispatch as sd
+                from fesviz.engine.property_values import (
                     _named_and_ghost, values_for,
                 )
                 sr = getattr(server.context, "source_registry", None)
@@ -3907,11 +3907,11 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # shows. {"op":"vector_component_probe","grid":"Grid",
                 #  "prop":"velocity","name":"twice","expr":"2 * velocity",
                 #  "components":["magnitude",0,1,2]}
-                from fespp_on_trame.engine import compare_dispatch as _cd
-                from fespp_on_trame.engine import crossplot_dispatch as _xd
-                from fespp_on_trame.engine import derived_props as _dp
-                from fespp_on_trame.engine import property_values as _pv
-                from fespp_on_trame.engine import stats_dispatch as _sd
+                from fesviz.engine import compare_dispatch as _cd
+                from fesviz.engine import crossplot_dispatch as _xd
+                from fesviz.engine import derived_props as _dp
+                from fesviz.engine import property_values as _pv
+                from fesviz.engine import stats_dispatch as _sd
                 gid = _find_node_by_title(tree, step.get("grid") or step["prop"],
                                           step.get("under"))
                 if gid is None:
@@ -4300,8 +4300,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # and uids are new: they are compared without them).
                 # {"op":"session_roundtrip_panels"}
                 import json as _json
-                from fespp_on_trame.app.session_host import FesppSessionHost
-                from fespp_on_trame.engine import derived_props as _dp
+                from fesviz.app.session_host import FesppSessionHost
+                from fesviz.engine import derived_props as _dp
                 host_ = FesppSessionHost(server)
 
                 def _norm(kind_, p_):
@@ -4418,7 +4418,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # "alpha": 0} is the slider of the card's first code, without
                 # "index" its "Opacity" row (every code); a check with
                 # "index" reads that code alone, in the table and on the card
-                from fespp_on_trame.engine import categorical_palette as _cp
+                from fesviz.engine import categorical_palette as _cp
                 vid = _render_vid(server, state)
                 cmap = dict(getattr(state, f"ui_colormap__{vid}", None) or {})
                 name = cmap.get("array") or ""
@@ -4524,7 +4524,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # with their colours; a continuous property is not.
                 # {"op":"categorical_probe","codes":6,"expect":true,
                 #  "labels":["1","2"]}
-                from fespp_on_trame.engine import categorical_palette as _cp
+                from fesviz.engine import categorical_palette as _cp
                 vid = _render_vid(server, state)
                 snap = state.to_dict()
                 cmap = snap.get(f"ui_colormap__{vid}") or {}
@@ -4888,7 +4888,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # ProjectedAxisOrder, carried by the CRS object through the
                 # query channel); the EPSG registry only answers when the
                 # file says nothing. {"op":"crs_axes_probe"}
-                from fespp_on_trame.engine import geo as _geo
+                from fesviz.engine import geo as _geo
                 crs = controller.detect_crs() if controller.detect_crs.exists() else None
                 nx, ny, src = _geo.axis_names_of(crs)
                 _log(out, f"CRS: epsg={(crs or {}).get('epsg')!r}"
@@ -4906,8 +4906,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # Every local CRS the reader holds, as the app reads it
                 # (geo.crs_info_from_fields): code, domain, axis order, units.
                 # {"op":"crs_dump"}
-                from fespp_on_trame.engine import geo as _geo
-                from fespp_on_trame.engine import repo_query as _rq
+                from fesviz.engine import geo as _geo
+                from fesviz.engine import repo_query as _rq
                 src_ = server.context.active_data_source.get_source()
                 tag_ = _rq.tag(src_)
                 for u_ in list(_rq.object_uuids(src_, "AbstractLocal3dCrs", cache_tag=tag_))[:12]:
@@ -5042,7 +5042,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 from vtkmodules.util.numpy_support import vtk_to_numpy as _v2n
                 from vtkmodules.vtkCommonCore import vtkUnsignedCharArray
                 from paraview.modules.vtkRemotingServerManager import vtkSMPropertyHelper
-                from fespp_on_trame.engine.sources.representation import (
+                from fesviz.engine.sources.representation import (
                     _create_plugin_filter_proxy,
                 )
                 vid = _render_vid(server, state)
@@ -5193,8 +5193,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # the blocks the sweep must name, each at least once.
                 # {"op":"cursor_sweep","n":7,"selection":true,"titles":["Drilled trajectory"]}
                 import math
-                from fespp_on_trame.engine import ray_pick as _ray_pick
-                from fespp_on_trame.engine.state_defaults import z_scale_of as _z_scale_of
+                from fesviz.engine import ray_pick as _ray_pick
+                from fesviz.engine.state_defaults import z_scale_of as _z_scale_of
                 cvid = _render_vid(server, state)
                 pvv = mv.get_pv_view(cvid)
                 if pvv is None:
@@ -5277,7 +5277,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # {"op":"log_track_probe","count":1,"lines":1,"on_hole":true,"tube":true,"tubes":0,"markers_ge":1}
                 import numpy as np
                 from vtkmodules.util.numpy_support import vtk_to_numpy as _to_np
-                from fespp_on_trame.engine import log_track as _log_track
+                from fesviz.engine import log_track as _log_track
                 vid_ = _render_vid(server, state)
                 pvv_ = mv.get_pv_view(vid_)
                 scene_ = (getattr(server.context, "blockscope_scenes", None) or {}).get(vid_)
@@ -5408,7 +5408,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                         flat_ = hole_[:, :2]
                         run_ = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(flat_, axis=0), axis=1))])
                         wide_ = float(np.linalg.norm(curve_ - hole_, axis=1).max())
-                        from fespp_on_trame.engine import log_track as _lt
+                        from fesviz.engine import log_track as _lt
                         half_ = _lt.EASE * wide_ / 2.0
                         # a well plumb all along: the filter says its graph faces the screen
                         plumb_well_ = data_.GetFieldData().GetArray("LogFacesScreen") is not None
@@ -5555,7 +5555,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                     raise RuntimeError(f"log_track_probe: {gaps_} log(s) with stretches without a value, not {step['gaps']}")
                 if step.get("colours_of_2d"):
                     # each curve drawn here wears the colour the 2D log view gives the curve of its log
-                    from fespp_on_trame.engine.utils.naming import make_valid_vtk_name as _vtk_name
+                    from fesviz.engine.utils.naming import make_valid_vtk_name as _vtk_name
                     two_d_ = {}
                     for pid_ in mv.panel_ids_of_kind("welllog"):
                         for well_ in (getattr(state, f"welllog_data__{pid_}", None) or {}).get("wells") or ():
@@ -5973,7 +5973,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # its own block, the view's table of that array indexed — as
                 # a discrete property is, a well log's channel included.
                 # {"op":"block_codes_probe","array":"Zone","codes_ge":2}
-                from fespp_on_trame.engine import categorical_palette as _cp
+                from fesviz.engine import categorical_palette as _cp
                 vid_ = _render_vid(server, state)
                 scene_ = (getattr(server.context, "blockscope_scenes", None) or {}).get(vid_)
                 if scene_ is None:
@@ -6838,7 +6838,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                               f" crops={crops} volumes={snap['volumes']}")
                     # what the preparation made of the object (its cells'
                     # extents, the scene cut's filters)
-                    from fespp_on_trame.engine.blockscope import scene_crop as _sc
+                    from fesviz.engine.blockscope import scene_crop as _sc
                     for crop_ in getattr(iso, "_xyz_crops", []):
                         prep_ = getattr(crop_, "_prep", None)
                         if prep_ is None:
@@ -6879,7 +6879,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # {"op":"render_timing","label":"cut","frames":5,"drag":0.5}
                 import time as _time
                 import statistics as _stats
-                from fespp_on_trame.app.features import log_tracks as _log_tracks
+                from fesviz.app.features import log_tracks as _log_tracks
                 vid_ = _render_vid(server, state)
                 pvv_ = mv.get_pv_view(vid_)
                 cam_ = pvv_.GetActiveCamera()
@@ -7017,7 +7017,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # block by block and step by step, each step logged BEFORE
                 # it runs: the last line before a crash names the call that
                 # died. {"op":"cut_chain_bisect"}
-                from fespp_on_trame.engine.blockscope import scene_crop as _sc
+                from fesviz.engine.blockscope import scene_crop as _sc
                 vid_ = _render_vid(server, state)
                 scene_ = (getattr(server.context, "blockscope_scenes", None) or {}).get(vid_)
                 sels_ = sorted(scene_.shown_selectors() - scene_.isolated)
@@ -7065,7 +7065,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                     raise RuntimeError("scene_cut_step_timing: the scene is not cut")
                 pvv_ = mv.get_pv_view(vid_)
                 rows_ = []
-                from fespp_on_trame.engine.blockscope import scene_crop as _sc
+                from fesviz.engine.blockscope import scene_crop as _sc
                 for k_ in range(int(step.get("steps", 3))):
                     d_ = 1.0 if k_ % 2 == 0 else -1.0
                     crop_._boxes = [[[lo + d_, hi + d_] for lo, hi in box_] for box_ in crop_._boxes]
@@ -7170,8 +7170,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # (engine/blockscope/scene_crop, numpy on the cells' extents).
                 # {"op":"xyz_vs_scene_bench","fraction":0.6,"steps":5}
                 import time as _time
-                from fespp_on_trame.engine.sources import xyz_crop as _xc
-                from fespp_on_trame.engine.blockscope.scene_crop import SceneCrop as _SC
+                from fesviz.engine.sources import xyz_crop as _xc
+                from fesviz.engine.blockscope.scene_crop import SceneCrop as _SC
                 vid_ = _render_vid(server, state)
                 isos_ = [v_ for k_, v_ in (getattr(server.context, "grid_isolates", None) or {}).items() if k_[0] == vid_]
                 if not isos_:
@@ -7286,7 +7286,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                         except Exception:
                             data_ = None
                         if data_ is not None and data_.IsA("vtkCompositeDataSet"):
-                            from fespp_on_trame.engine.blockscope.scene_crop import _leaves as _lv
+                            from fesviz.engine.blockscope.scene_crop import _leaves as _lv
                             try:
                                 sel_ = list(rep_.BlockSelectors)
                             except Exception:
@@ -7451,7 +7451,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                         # stage by stage: the cells prepared, their extents,
                         # the cells the boxes meet
                         try:
-                            from fespp_on_trame.engine.blockscope import scene_crop as _sc
+                            from fesviz.engine.blockscope import scene_crop as _sc
                             bd_ = base_.GetClientSideObject().GetOutputDataObject(0)
                             pd_ = crop_._stages[0].GetClientSideObject().GetOutputDataObject(0)
                             cb_ = pd_.GetFieldData().GetArray(_sc.CELLBOX)
@@ -7475,7 +7475,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # cut's own prepared grid. {"op":"scene_cut_faces_check"}
                 import numpy as _np
                 from vtkmodules.util.numpy_support import vtk_to_numpy as _v2n
-                from fespp_on_trame.engine.blockscope import scene_crop as _sc
+                from fesviz.engine.blockscope import scene_crop as _sc
                 vid_ = _render_vid(server, state)
                 crop_ = getattr((getattr(server.context, "blockscope_scenes", None) or {}).get(vid_), "crop", None)
                 if crop_ is None or not crop_._stages:
@@ -8128,7 +8128,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # time step costs when the data has steps.
                 # {"op":"derived_filter_probe","grid":"Geogrid","prop":"Total Porosity"}
                 import numpy as _np
-                from fespp_on_trame.engine import node_facts as _nf
+                from fesviz.engine import node_facts as _nf
                 from vtkmodules.vtkCommonCore import vtkCollection as _vtkColl
                 ctx_ = server.context
                 gnid = _find_node_by_title(tree, step["grid"])
@@ -8305,8 +8305,8 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 #  "toggle":true, "expect_colour":true}
                 # "toggle": false only checks; "expect_colour": true wants the
                 # grid's block coloured by the formula's array, false not
-                from fespp_on_trame.engine import derived_props
-                from fespp_on_trame.engine.utils.naming import make_valid_vtk_name
+                from fesviz.engine import derived_props
+                from fesviz.engine.utils.naming import make_valid_vtk_name
                 gid_ = _find_node_by_title(tree, step["grid"], step.get("under"))
                 rid_ = tree.find_representation_node(gid_) if gid_ is not None else None
                 rep_ = tree.find_path(rid_) if rid_ is not None else ""
@@ -8508,7 +8508,7 @@ async def _run(server, state, controller, tree, view, scenario_path):
                 # the wall bracketing it judges the result, so the whole
                 # chain is under test and not just the arithmetic.
                 # {"op":"zoom_wall_probe","notches":80}
-                from fespp_on_trame.app.views import camera as _cam
+                from fesviz.app.views import camera as _cam
                 vid = _render_vid(server, state)
                 pvv = mv.get_pv_view(vid)
                 if pvv is None:

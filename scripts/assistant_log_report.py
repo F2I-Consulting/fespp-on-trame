@@ -2,7 +2,7 @@
 
     python scripts/assistant_log_report.py <journal folder> [--candidates out.jsonl]
 
-The journal is the one fespp_on_trame/ia/journal.py writes. Each exchange
+The journal is the one fesviz/ia/journal.py writes. Each exchange
 (a sentence, the command the engine read in it, the replies, what the
 reader did next) is sorted into one of these groups:
 
@@ -33,7 +33,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from fespp_on_trame.ia.journal import read  # noqa: E402
+from fesviz.ia.journal import read  # noqa: E402
 
 
 def _empty():

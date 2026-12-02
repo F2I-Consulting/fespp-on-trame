@@ -2,8 +2,8 @@
 grid properties, unit scaling, and the per-zone comparison rows."""
 import pytest
 
-from fespp_on_trame.engine import pwls_kinds as pk
-from fespp_on_trame.engine import reconcile_dispatch as rd
+from fesviz.engine import pwls_kinds as pk
+from fesviz.engine import reconcile_dispatch as rd
 
 
 @pytest.fixture
@@ -157,7 +157,7 @@ def test_rows_for_well_flags_a_zone_of_few_samples_and_keeps_it():
 
 def test_csv_payload_explains_the_columns():
     import re
-    from fespp_on_trame.engine import reconcile_dispatch as rd
+    from fesviz.engine import reconcile_dispatch as rd
     res = {"rows": [{"well": "W1"}], "pairs": [{"log": "PHI", "prop": "/p", "basis": "kind"}],
            "auto": True, "step": 0.5, "min_samples": rd.MIN_SAMPLES}
     pl = rd.csv_payload(res)

@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-view-tools"
+name = "fesviz-view-tools"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widgets: per-view toolbar + clamped floating tool cards (custom Vue)"
+description = "Decoupled widgets: per-view toolbar + clamped floating tool cards (custom Vue)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_view_tools/**/*.py",
-    "/trame_fespp_view_tools/**/*.js",
-    "/trame_fespp_view_tools/**/*.css",
+    "/fesviz_view_tools/**/*.py",
+    "/fesviz_view_tools/**/*.js",
+    "/fesviz_view_tools/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_view_tools"]
+packages = ["fesviz_view_tools"]
 artifacts = [
-    "trame_fespp_view_tools/module/serve/*.js",
-    "trame_fespp_view_tools/module/serve/*.css",
+    "fesviz_view_tools/module/serve/*.js",
+    "fesviz_view_tools/module/serve/*.css",
 ]

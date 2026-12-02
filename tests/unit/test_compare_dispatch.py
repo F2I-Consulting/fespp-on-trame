@@ -7,11 +7,11 @@ conftest stubs); the value reads are monkeypatched with numpy arrays.
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.engine import compare_dispatch as cd
-from fespp_on_trame.engine import compare_tree as ct
-from fespp_on_trame.engine import compare_matrix
-from fespp_on_trame.engine import derived_props
+from fesviz.engine.tree import Tree
+from fesviz.engine import compare_dispatch as cd
+from fesviz.engine import compare_tree as ct
+from fesviz.engine import compare_matrix
+from fesviz.engine import derived_props
 
 
 def _tree():
@@ -970,7 +970,7 @@ class TestMatrix:
 
         The rows are grouped by time step inside that batch: the session's
         time first, then the others."""
-        from fespp_on_trame.engine import property_values as pv
+        from fesviz.engine import property_values as pv
         tree, p = store
         seen = []
         real_batch = pv.time_batch
@@ -1107,7 +1107,7 @@ class TestDistFigure:
 
     def test_named_categories_name_the_axis(self, store, values, monkeypatch):
         pytest.importorskip("plotly")
-        from fespp_on_trame.engine.utils import categories
+        from fesviz.engine.utils import categories
         tree, p = store
         monkeypatch.setattr(categories, "labels_for",
                             lambda tree, path, vtk=None, reader=None:
@@ -1217,7 +1217,7 @@ class TestUnitsAndExport:
     def test_dist_figure_of_differences_is_diverging(self, store, values, monkeypatch):
         np = pytest.importorskip("numpy")
         pytest.importorskip("plotly")
-        from fespp_on_trame.engine.utils.color_palette import DIVERGING_NEG, DIVERGING_POS
+        from fesviz.engine.utils.color_palette import DIVERGING_NEG, DIVERGING_POS
         tree, p = store
         values["derived"][:] = np.linspace(-0.2, 0.3, len(values["derived"]))
         monkeypatch.setattr(derived_props, "is_difference",

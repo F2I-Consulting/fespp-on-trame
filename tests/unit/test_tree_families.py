@@ -1,6 +1,6 @@
 """engine/tree_families — the families a tree is cut into, the Seismic one
 filed by the rows of the lattice grids."""
-from fespp_on_trame.engine import tree_families as tf
+from fesviz.engine import tree_families as tf
 
 XML = ('<root type="Root">'
        '<Geogrid type="GridContainer"><props type="PropertiesFolder">'

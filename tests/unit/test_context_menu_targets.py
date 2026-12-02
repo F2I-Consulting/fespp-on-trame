@@ -7,8 +7,8 @@ the node's type), and the controllers also refuse a path that carries no
 values, since the 3D view builds its menu from a pick, not from a tree
 node.
 """
-from fespp_on_trame.app.views.widgets import data_tree
-from fespp_on_trame.engine import element_type, node_facts, node_kinds
+from fesviz.app.views.widgets import data_tree
+from fesviz.engine import element_type, node_facts, node_kinds
 
 
 ACTIONS = {a["key"]: a for a in data_tree._CONTEXT_ACTIONS}
@@ -182,7 +182,7 @@ class TestOneOrderForBothMenus:
         assert "distribute" not in keys and "crossplot" not in keys
 
     def test_the_view_menu_reads_the_same_order(self):
-        from fespp_on_trame.app.ui import action_icons
+        from fesviz.app.ui import action_icons
         view = [action_icons.entry(k, k) for k in
                 ("xml", "property-slicer", "add-to-stats", "calculator", "pivot", "zoom", "center")]
         assert [e["key"] for e in action_icons.ordered(view)] == [

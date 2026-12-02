@@ -16,7 +16,7 @@ from trame.app import get_server
 from trame.ui.vuetify3 import SinglePageLayout
 from trame.widgets import html
 
-from trame_welllog.widgets.welllog import WellLogCorrelation
+from fesviz_welllog.widgets.welllog import WellLogCorrelation
 
 from mock_data import mock_data
 

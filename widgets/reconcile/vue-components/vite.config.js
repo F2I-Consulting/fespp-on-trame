@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_reconcile",
+      name: "fesviz_reconcile",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_reconcile.${format}.js`,
+      fileName: (format) => `fesviz_reconcile.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_reconcile/module/serve",
+    outDir: "../fesviz_reconcile/module/serve",
     assetsDir: ".",
   },
 });

@@ -36,7 +36,7 @@ param(
     [string]$Fetpapi = $env:FETPAPI_SRC,
     [switch]$Developer,
     [string]$PwlsEpc = "",
-    [string]$AppImage = "fespp_on_trame:local",
+    [string]$AppImage = "fesviz:local",
     [string]$Image = "fespp_ia:cpu",
     [string]$Index = "index",
     [string]$Chunks = "chunks.jsonl",

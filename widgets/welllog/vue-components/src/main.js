@@ -7,7 +7,7 @@ const components = {
 };
 
 // Vue plugin entry: trame installs it through `vue_use` (see
-// trame_welllog/module), registering <well-log-correlation> and
+// fesviz_welllog/module), registering <well-log-correlation> and
 // <well-log-zones>.
 export function install(Vue) {
   Object.keys(components).forEach((name) => {

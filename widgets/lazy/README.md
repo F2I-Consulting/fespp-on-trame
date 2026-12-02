@@ -1,9 +1,9 @@
-# trame-fespp-lazy
+# fesviz-lazy
 
 The widget bundles the page loads on demand, at the first opening of their
 view, instead of at the page.
 
-The server (`fespp_on_trame/app/core/lazy_modules.py`) serves a lazy
+The server (`fesviz/app/core/lazy_modules.py`) serves a lazy
 module's files as before but keeps its scripts out of the page, and hands
 this plugin a table `{vue_use name: {scripts, styles, components}}`. The
 plugin registers every component tag of the table as a Vue async component:

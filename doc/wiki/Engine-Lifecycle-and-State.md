@@ -4,18 +4,18 @@
 
 ## Overview
 
-The `fespp_on_trame/engine/` package is the **server-side brain** of the app. It sits between the Vue/Trame UI (state variables, controller methods, server triggers) and the data layer (`SourceRegistry`, `SceneRegistry`, the FESPP C++ collector via `paraview.simple`). `boot.py` is the single entry point: `initialize_fespp_engine(server, *, fespp_plugin_path)` loads the FESPP ParaView plugin, constructs all long-lived objects (`Tree`, `Collector`, `ETPConnector`, `SourceRegistry`, `SceneRegistry`, `Selector`, `Activator`), seeds every Trame state variable, and registers ~50 `@state.change` / `@controller.set` / `@server.trigger` handlers. Each handler is a thin shim that captures the constructed objects in its closure and forwards to a focused **dispatch module** (`data_load`, `visibility`, `active_array`, `hierarchy`, `selection_dispatch`, `view_ops`, plus threshold/slice/clip/marker/realization/stats/distribution dispatchers documented elsewhere).
+The `fesviz/engine/` package is the **server-side brain** of the app. It sits between the Vue/Trame UI (state variables, controller methods, server triggers) and the data layer (`SourceRegistry`, `SceneRegistry`, the FESPP C++ collector via `paraview.simple`). `boot.py` is the single entry point: `initialize_fespp_engine(server, *, fespp_plugin_path)` loads the FESPP ParaView plugin, constructs all long-lived objects (`Tree`, `Collector`, `ETPConnector`, `SourceRegistry`, `SceneRegistry`, `Selector`, `Activator`), seeds every Trame state variable, and registers ~50 `@state.change` / `@controller.set` / `@server.trigger` handlers. Each handler is a thin shim that captures the constructed objects in its closure and forwards to a focused **dispatch module** (`data_load`, `visibility`, `active_array`, `hierarchy`, `selection_dispatch`, `view_ops`, plus threshold/slice/clip/marker/realization/stats/distribution dispatchers documented elsewhere).
 
 The package is mid-migration from a **legacy single-view model** (one shared `SourceRegistry`, flat state vars like `ui_active_array_by_rep` / `ui_hidden_rep_paths`) to a **per-view scene model** (`SceneRegistry` of `ViewScene`s, each owning per-`(view, rep)` `RepInScene` pipelines, with `*_by_view` maps as the source of truth). The two coexist: the flat vars are kept as live mirrors of the *active panel*'s bucket so legacy consumers keep working. Understanding this duality is the single most important thing for a forker — most "why are there two of these?" questions trace back to it. The files in this page cover lifecycle/wiring (`boot`, `state_defaults`), the load pipeline (`data_load`), input dispatch (`selection_dispatch`, `hierarchy`), output mutation (`visibility`, `active_array`), and the per-view resolution helpers (`source_resolver`, `panel_resolver`, `view_ops`).
 
 ---
 
-### `fespp_on_trame/engine/boot.py`
+### `fesviz/engine/boot.py`
 **GONE (2026-09-16).** The former wiring hub (`initialize_fespp_engine`, 1743 lines) had not been executed since the per-view architecture: the application boots through `app/boot.py` (`boot_engine`), which constructs the engine objects, seeds `state_defaults` and registers every handler. The one helper still in use, the ExplicitStructuredGrid plugin locator, lives in `engine/plugins.py` (`resolve_esg_plugin`). Deleted with it, for the same reason: `engine/clip_dispatch.py`, `engine/slice_dispatch.py`, `engine/selection_dispatch.py`, `engine/slicer_dispatch.py` (their live counterparts are the per-view `sources/slice_plane.py`, `sources/clip_plane.py`, the selection invariant of `app/boot.py` and `sources/ijkgrid.py` driven by the Slicers card), `app/ui/tree_views.py` (its one live function, the selection cascade, is now `app/ui/selection_deps.py`), the never-instantiated `widgets/stats`, and twenty state defaults nothing read any more (`animation_delay`, `load_mode`, `ui_slicers_tab`, `fespp_stats_panel_id`, `ui_stats_panel_minimized/maximized`, `ui_slice_enabled`, `ui_clip_enabled`, `ui_slices_*_active`, `ui_threshold_local_ranges`, `vtk_log_visible`…). `tests/unit/test_engine_package_imports.py` now walks every module of the package.
 
 ---
 
-### `fespp_on_trame/engine/state_defaults.py`
+### `fesviz/engine/state_defaults.py`
 
 **Responsibility.** Seed (via `state.setdefault`) every Trame state variable the engine and UI assume to exist, in one declarative place so `boot.py` stays focused on lifecycle. Grouped roughly by data-flow stage (selection → loaded → visible → coloured → threshold → diff → stats).
 
@@ -47,7 +47,7 @@ The package is mid-migration from a **legacy single-view model** (one shared `So
 
 ---
 
-### `fespp_on_trame/engine/data_load.py`
+### `fesviz/engine/data_load.py`
 
 **Responsibility.** The load-time pipeline driver. `run(...)` fires on every `fespp_data_selectors` change and performs the full sequence: push selectors to the active source, hide the parent multiblock, reserve chip colors, sync the registries, bump pipeline info, notify the activator, maintain all visibility/array/marker/active-array tracking state, refresh threshold + IJK UI, and do a single final Render. The order of operations is load-bearing and heavily commented.
 
@@ -72,14 +72,14 @@ The package is mid-migration from a **legacy single-view model** (one shared `So
 
 ---
 
-### `fespp_on_trame/engine/selection_dispatch.py`
+### `fesviz/engine/selection_dispatch.py`
 **GONE (2026-09-16)** — see `engine/boot.py` above. The per-tab checkbox arrays reach the reader through the selection invariant of `app/boot.py` (`_on_selectors`, `selection_deps._expand_selection_with_deps`); there is no manual load mode any more.
 
 ---
 
 ---
 
-### `fespp_on_trame/engine/source_resolver.py`
+### `fesviz/engine/source_resolver.py`
 
 **Responsibility.** Free-function helpers (extracted from boot closures) that resolve a rep path to its rendered/colorable PV sources, displays, and VTK array names, and that apply ColorBy / SolidColor with the PV6 workarounds and per-view scoped LUTs. Each takes its dependencies explicitly — no module-level state.
 
@@ -119,7 +119,7 @@ The package is mid-migration from a **legacy single-view model** (one shared `So
 
 ---
 
-### `fespp_on_trame/engine/panel_resolver.py`
+### `fesviz/engine/panel_resolver.py`
 
 **Responsibility.** Tiny per-panel resolution helpers shared by `visibility` and `active_array` dispatch: translate a panel id into the right PV view / HTML view, with a legacy active-view fallback.
 

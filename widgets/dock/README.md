@@ -1,4 +1,4 @@
-# trame-fespp-dock
+# fesviz-dock
 
 The application's dock: the views of the layout today, a view's cards next.
 One engine for both, so they share their gestures (tabs, drag and drop,

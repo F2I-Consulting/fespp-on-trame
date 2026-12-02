@@ -3,8 +3,8 @@ import math
 
 import pytest
 
-from fespp_on_trame.engine import pwls_kinds as pk
-from fespp_on_trame.engine import volumetrics_dispatch as vd
+from fesviz.engine import pwls_kinds as pk
+from fesviz.engine import volumetrics_dispatch as vd
 
 np = pytest.importorskip("numpy")
 
@@ -111,7 +111,7 @@ def test_csv_payload_states_terms_contacts_and_raw_cubic_metres():
     pl = vd.csv_payload(res)
     assert re.fullmatch(r"volumetrics_Geogrid_\d{4}-\d{2}-\d{2}\.csv", pl["name"])
     h = pl["header"]
-    assert h[0].startswith("# fespp-on-trame ") and h[0].endswith(" - volumetrics")
+    assert h[0].startswith("# FESVIZ ") and h[0].endswith(" - volumetrics")
     assert "# representation: Geogrid (IJK grid)" in h
     assert "# porosity: PHIF (m3/m3)" in h
     assert "# net to gross: none = 1" in h

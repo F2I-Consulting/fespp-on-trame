@@ -1,4 +1,4 @@
-"""Tests for trame_fespp_upload.widgets: the OSDU upload elements carry the
+"""Tests for fesviz_upload.widgets: the OSDU upload elements carry the
 dataspace explorer (the `osdu_explorer` prop and the `osdu_scan` /
 `osdu_find` / `osdu_search` events), on `UploadOsdu` and on the
 `UploadData` shell alike.
@@ -7,7 +7,7 @@ A name missing from `_attr_names` or `_event_names` is the one failure
 trame keeps quiet about: the kwarg is dropped with a line on stdout and the
 browser gets a widget with no such prop. The check runs on the element as
 trame builds it (its rendered tag), on the built bundle, and on the package
-version the served path is named after: `__trame_fespp_upload_<version>`
+version the served path is named after: `__fesviz_upload_<version>`
 is the cache-busting the application relies on.
 """
 import re
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WIDGET = ROOT / "widgets" / "upload"
 sys.path.insert(0, str(WIDGET))
 
-upload_data = pytest.importorskip("trame_fespp_upload.widgets.upload_data")
+upload_data = pytest.importorskip("fesviz_upload.widgets.upload_data")
 
 EXPLORER_PROP = "osdu_explorer"
 EXPLORER_EVENTS = ("osdu_scan", "osdu_find", "osdu_search", "osdu_kinds")
@@ -77,11 +77,11 @@ def test_the_rendered_tag_binds_them(cls, tag):
 
 def test_the_widget_version_is_past_the_served_build():
     """The package version stays at or above 0.4.0: the served path
-    `__trame_fespp_upload_<version>` is what makes a browser fetch the
+    `__fesviz_upload_<version>` is what makes a browser fetch the
     explorer's bundle instead of a cached one without it."""
-    text = (WIDGET / "trame_fespp_upload" / "__init__.py").read_text(encoding="utf-8")
+    text = (WIDGET / "fesviz_upload" / "__init__.py").read_text(encoding="utf-8")
     version = re.search(r'__version__\s*=\s*"(\d+)\.(\d+)\.(\d+)"', text)
-    assert version, "no __version__ in trame_fespp_upload/__init__.py"
+    assert version, "no __version__ in fesviz_upload/__init__.py"
     assert tuple(int(v) for v in version.groups()) >= (0, 4, 0)
 
 
@@ -93,7 +93,7 @@ def test_the_bundle_carries_the_explorer():
     catalogue is merged into the one box's results, since two boxes read as
     two searches. A failure either way means the bundle is older than its
     source."""
-    bundle = WIDGET / "trame_fespp_upload" / "module" / "serve" / "trame_fespp_upload.umd.js"
+    bundle = WIDGET / "fesviz_upload" / "module" / "serve" / "fesviz_upload.umd.js"
     if not bundle.exists():
         pytest.skip("the widget is not built here (npm run build in vue-components)")
     text = bundle.read_text(encoding="utf-8")
@@ -122,7 +122,7 @@ def test_the_clicked_load_becomes_a_bar_and_a_read_dataspace_says_loaded():
     a dataspace read in this session wears a green Loaded in place of Load,
     which reads it again when clicked (12/10, the PO's remark: the row
     turned green but the Load button stayed blue)."""
-    bundle = WIDGET / "trame_fespp_upload" / "module" / "serve" / "trame_fespp_upload.umd.js"
+    bundle = WIDGET / "fesviz_upload" / "module" / "serve" / "fesviz_upload.umd.js"
     if not bundle.exists():
         pytest.skip("the widget is not built here (npm run build in vue-components)")
     text = bundle.read_text(encoding="utf-8")
@@ -141,7 +141,7 @@ def test_the_loading_bar_counts_the_seconds_and_the_form_is_remembered():
     dataspace read before, fills at the pace of that read (`load_seconds`
     on the row); the form keeps the server, the partition, the method and
     the user in the browser's localStorage, never the token."""
-    bundle = WIDGET / "trame_fespp_upload" / "module" / "serve" / "trame_fespp_upload.umd.js"
+    bundle = WIDGET / "fesviz_upload" / "module" / "serve" / "fesviz_upload.umd.js"
     if not bundle.exists():
         pytest.skip("the widget is not built here (npm run build in vue-components)")
     text = bundle.read_text(encoding="utf-8")

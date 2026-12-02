@@ -1,4 +1,4 @@
-# trame-fespp-thresholds
+# fesviz-thresholds
 
 The Thresholds card of one 3D view: a chain of thresholds on the
 properties of the view's IJK grid — a new root is a union with the other

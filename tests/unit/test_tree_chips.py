@@ -1,7 +1,7 @@
 """The tree's colour chips (the PO, 20/10: which row is which object in 3D):
 a loaded representation's solid colour, its grid folder wearing its
 geometry's; an unloaded one keeps its reserved colour but no chip."""
-from fespp_on_trame.app.views.widgets.data_tree import chip_colours
+from fesviz.app.views.widgets.data_tree import chip_colours
 
 GEOM = "/data/_gridfolder_g/_propsfolder_g/_g"
 SURF = "/data/_s"

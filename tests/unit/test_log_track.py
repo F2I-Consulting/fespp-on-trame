@@ -10,7 +10,7 @@ from vtkmodules.util.numpy_support import numpy_to_vtk  # noqa: E402
 from vtkmodules.vtkCommonCore import vtkIdTypeArray, vtkPoints  # noqa: E402
 from vtkmodules.vtkCommonDataModel import vtkCellArray, vtkPolyData  # noqa: E402
 
-from fespp_on_trame.engine import log_track  # noqa: E402
+from fesviz.engine import log_track  # noqa: E402
 
 SIDES = 10
 
@@ -133,7 +133,7 @@ def test_a_station_of_the_trajectory_reads_as_its_nearest_sample():
 
 
 def test_graphs_face_the_screen_again_at_rest_only():
-    from fespp_on_trame.engine.log_track import faces_again
+    from fesviz.engine.log_track import faces_again
     east, north = ((1.0, 0.0, 0.0), (0.0, 0.0, -1.0)), ((0.0, 1.0, 0.0), (0.0, 0.0, -1.0))
     assert faces_again(True, east, north, False)            # turned, at rest: laid again
     assert not faces_again(True, east, north, True)         # a drag's frame: kept as laid

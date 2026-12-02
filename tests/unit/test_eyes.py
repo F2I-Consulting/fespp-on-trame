@@ -1,6 +1,6 @@
 """app/scene/eyes: one writer for the eye sets of the 3D views, and the
 state watcher no longer runs the pass a second time (04-verification W1)."""
-from fespp_on_trame.app.scene.eyes import Eyes
+from fesviz.app.scene.eyes import Eyes
 
 
 class _State(dict):

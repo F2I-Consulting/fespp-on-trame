@@ -1,4 +1,4 @@
-# trame-fespp-globe
+# fesviz-globe
 
 The card of the Globe view (the loaded data re-projected on the Earth): the
 projected CRS as the reader reports it or as typed (EPSG), the extent and its

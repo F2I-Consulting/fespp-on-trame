@@ -57,7 +57,7 @@ APP_TERMS = ("fespp", "application", "assistant", "volumetric", "volumetrie", "c
              "button", "bouton", "widget", "3d view", "vue 3d", "camera", "palette", "colormap", "slicer",
              "reload", "recharge")
 APP_BOOST = 0.15
-APP_SOURCES = ("fespp_on_trame", "docs")
+APP_SOURCES = ("fesviz", "docs")
 STOP = set("""
 a an the of in on at to for and or is are be what which how does do it its this that with from by as un une le la
 les des du de d l et ou est sont ce cette ces que qui quoi quel quelle quels quelles comment dans sur pour par avec

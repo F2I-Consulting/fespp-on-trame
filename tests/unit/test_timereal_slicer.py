@@ -1,8 +1,8 @@
 """The Time & Realizations card as the shared slicer card
 (app/features/timereal_slicer; the PO, 29/10): its helpers on the card
 model, no view."""
-from fespp_on_trame.app.features import timereal_slicer as ts
-from fespp_on_trame.engine import slicer_card as sc
+from fesviz.app.features import timereal_slicer as ts
+from fesviz.engine import slicer_card as sc
 
 
 def test_a_value_snaps_to_the_nearest_one_the_view_can_show():
@@ -29,8 +29,8 @@ def test_a_series_of_one_step_goes_by_unique_time_step():
 def test_the_time_card_bundle_reads_the_single_label():
     # the bundle the browser runs, built from the shared slicer card that draws it
     from pathlib import Path
-    bundle = (Path(__file__).resolve().parents[2] / "widgets" / "timereal" / "trame_fespp_timereal"
-              / "module" / "serve" / "trame_fespp_timereal.umd.js").read_text(encoding="utf-8")
+    bundle = (Path(__file__).resolve().parents[2] / "widgets" / "timereal" / "fesviz_timereal"
+              / "module" / "serve" / "fesviz_timereal.umd.js").read_text(encoding="utf-8")
     assert "single_label" in bundle
 
 

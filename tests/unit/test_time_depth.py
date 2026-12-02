@@ -2,7 +2,7 @@
 conversion both ways, what keeps a law from converting."""
 import pytest
 
-from fespp_on_trame.engine.time_depth import DEFAULT_CELLS, DEFAULT_LAYERS, DEPTH, TIME, ZERO, Column, Law, Model
+from fesviz.engine.time_depth import DEFAULT_CELLS, DEFAULT_LAYERS, DEPTH, TIME, ZERO, Column, Law, Model
 
 
 def test_a_new_law_has_no_point_and_says_so():

@@ -1,4 +1,4 @@
-"""Tests for trame_fespp_session.controller.
+"""Tests for fesviz_session.controller.
 
 Covers the phases of a saved session (open, wait for the expected files,
 restore with a report) and the autosave, which never keeps an empty
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "session"))
-from trame_fespp_session.controller import SessionController  # noqa: E402
+from fesviz_session.controller import SessionController  # noqa: E402
 
 
 class FakeState(dict):
@@ -116,7 +116,7 @@ def test_a_file_that_is_not_a_session_says_why():
     ctl, state, _ = _ctl()
     ctl.open({"name": "x.json", "text": "{}"})
     assert state["ui_session_status"]["phase"] == "error"
-    assert "not a fespp-on-trame session" in state["ui_session_status"]["error"]
+    assert "not a FESVIZ session" in state["ui_session_status"]["error"]
 
 
 def test_the_autosave_keeps_a_session_with_data_once_per_change():
@@ -233,7 +233,7 @@ def test_a_partial_document_reads_its_file_and_applies_by_itself():
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "session"))
-    from trame_fespp_session import format as sf
+    from fesviz_session import format as sf
     server, host = FakeServer(), FakeHostWithFiles()
     ctl = SessionController(server, host)
     doc = sf.document({"sources": {"files": [{"name": "a.epc", "path": "/deploy/data/a.epc"}]},
@@ -251,7 +251,7 @@ def test_a_partial_document_waiting_for_a_token_applies_once_connected():
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "widgets" / "session"))
-    from trame_fespp_session import format as sf
+    from fesviz_session import format as sf
     host.etp_state = lambda: {"connected": False, "loaded": []}
     host.etp_resume = lambda ds: None
     doc = sf.document({"sources": {"etp": {"url": "wss://x/", "dataspaces": ["d/s"]}}})

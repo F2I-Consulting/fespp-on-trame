@@ -1,4 +1,4 @@
-# Visual regression tests for fespp-on-trame.
+# Visual regression tests for FESVIZ.
 # Usage:
 #   .\test-visual.ps1                       -> run every scenario, compare to baselines
 #   .\test-visual.ps1 -Scenario eye_cycle   -> run one scenario
@@ -10,7 +10,7 @@
 # and well_layout out, and another rasteriser draws other pixels, so a
 # software run can only measure, never compare). -Gpu is still accepted.
 # Inject the working tree to test the code of the repository, not the image's
-# copy: -App (Resolve-Path .\fespp_on_trame).Path -Widgets
+# copy: -App (Resolve-Path .\fesviz).Path -Widgets
 #
 # Each scenario boots a throwaway container of $Image with the app in
 # headless scenario mode (FESPP_SCENARIO env ->
@@ -25,11 +25,11 @@ param(
     [switch]$UpdateBaselines,
     [switch]$Gpu,
     [switch]$Software,
-    [string]$Image = "fespp_on_trame:local",
-    # Optional: inject a LOCAL fespp_on_trame source tree over the image's
+    [string]$Image = "fesviz:local",
+    # Optional: inject a LOCAL fesviz source tree over the image's
     # copy before the run, to validate a change without rebuilding the image.
     [string]$App = "",
-    # Optional: inject the LOCAL widget packages (widgets/*/trame_*) into the
+    # Optional: inject the LOCAL widget packages (widgets/*/fesviz_*) into the
     # image's venv too, to test a new or changed widget without rebuilding
     # the image (the Dockerfile copies the same directories at build time).
     [switch]$Widgets,
@@ -89,7 +89,7 @@ foreach ($sc in $scenarios) {
         . (Join-Path $root "scripts\gpu-args.ps1")
         $gpuArgs = Get-FesppGpuArgs -Root $root
     }
-    # The strict mode is ALWAYS on (fespp_on_trame/engine/strict.py): every
+    # The strict mode is ALWAYS on (fesviz/engine/strict.py): every
     # exception of a bug type raised inside the app during the run is listed
     # in app.log and fails the scenario below, swallowed or not.
     # FESPP_STRICT=all on the host widens it to every exception,
@@ -117,7 +117,7 @@ foreach ($sc in $scenarios) {
         -e FESPP_SCENARIO_OUT=/tmp/visual_out `
         -v "${dataDir}:/tmp/testdata:ro" `
         --entrypoint /opt/paraview/bin/pvpython $Image `
-        /deploy/fespp_on_trame --server --host 127.0.0.1 --port 9600 --timeout 0 `
+        /deploy/fesviz --server --host 127.0.0.1 --port 9600 --timeout 0 `
         --fespp-plugin-path $plugin `
         --local-epc-file-path /deploy/data/empty.epc | Out-Null
     docker cp "$($sc.FullName)" "${cname}:/tmp/scenario.json" | Out-Null
@@ -132,7 +132,7 @@ foreach ($sc in $scenarios) {
     }
     if ($Widgets) {
         foreach ($w in Get-ChildItem (Join-Path $root "widgets") -Directory) {
-            foreach ($p in Get-ChildItem $w.FullName -Directory -Filter "trame_*") {
+            foreach ($p in Get-ChildItem $w.FullName -Directory -Filter "fesviz_*") {
                 docker cp $p.FullName "${cname}:/deploy/server/venv/lib/python3.12/site-packages/" | Out-Null
             }
         }

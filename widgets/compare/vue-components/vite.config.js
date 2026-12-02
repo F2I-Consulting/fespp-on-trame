@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_compare",
+      name: "fesviz_compare",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_compare.${format}.js`,
+      fileName: (format) => `fesviz_compare.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_compare/module/serve",
+    outDir: "../fesviz_compare/module/serve",
     assetsDir: ".",
   },
 });

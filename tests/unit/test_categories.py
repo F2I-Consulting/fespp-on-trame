@@ -4,9 +4,9 @@ and the reader's query channel patched."""
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import repo_query
-from fespp_on_trame.engine.tree import Tree
-from fespp_on_trame.engine.utils import categories as cat
+from fesviz.engine import repo_query
+from fesviz.engine.tree import Tree
+from fesviz.engine.utils import categories as cat
 
 PROP_UUID = "11111111-2222-3333-4444-555555555555"
 LOOKUP_UUID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"

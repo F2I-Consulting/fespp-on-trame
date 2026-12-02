@@ -1,7 +1,7 @@
 """engine/blockscope/assembly_index: the assembly of the reader's collection,
 asked in one place — datasets of a path, their flat indices, the path owning
 a picked flat index (slice 2 of the overhaul)."""
-from fespp_on_trame.engine.blockscope.assembly_index import AssemblyIndex
+from fesviz.engine.blockscope.assembly_index import AssemblyIndex
 
 
 class _DS:
@@ -129,7 +129,7 @@ def _vtk_collection():
 
 
 def test_the_leaves_of_a_collection_in_the_index_numbering():
-    from fespp_on_trame.engine.blockscope.assembly_index import leaves
+    from fesviz.engine.blockscope.assembly_index import leaves
     pdc = _vtk_collection()
     every = dict(leaves(pdc, skip_empty=False))
     assert sorted(every) == [2, 3, 5]
@@ -143,7 +143,7 @@ def test_the_leaves_of_a_collection_in_the_index_numbering():
 def test_the_inner_dataset_of_a_collection():
     from vtkmodules.vtkCommonDataModel import (
         vtkPartitionedDataSet, vtkPartitionedDataSetCollection, vtkUnstructuredGrid)
-    from fespp_on_trame.engine.blockscope.assembly_index import inner
+    from fesviz.engine.blockscope.assembly_index import inner
     pdc = _vtk_collection()
     first = pdc.GetPartitionedDataSet(0).GetPartitionAsDataObject(0)
     assert inner(pdc) is first

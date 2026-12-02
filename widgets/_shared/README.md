@@ -32,7 +32,7 @@ field that cannot be `type="number"`.
 | `FpColorPicker` | The palette, open: saturation x brightness, hue, opacity, `#rrggbb`; reports on release. |
 | `FpColorSwatch` | A colour in a list or a row: a swatch opening that palette over the page, never clipped. |
 | `FpNumPick` | A number typed or picked among values offered: the list opens at the first click. |
-| `FpProgress` | **THE wait of the application, no other is drawn**: what is waited for (`label`), the kit's bar, what can be done about it (slot). It runs while the length is unknown and fills when it is known (`value`, 0 to 100; `done` when it ended well). The page's pill writes the same classes (`fespp_on_trame/__main__.py`). |
+| `FpProgress` | **THE wait of the application, no other is drawn**: what is waited for (`label`), the kit's bar, what can be done about it (slot). It runs while the length is unknown and fills when it is known (`value`, 0 to 100; `done` when it ended well). The page's pill writes the same classes (`fesviz/__main__.py`). |
 | `FpChip` | **R10** the information channel. **R12** `title` required and carrying the FULL text of what the chip ellipses. **R14** `warn` is the summary's form when something was dropped — and it is held to 60 characters, past which a warning is a sentence and belongs in a band. It emits no click, and a click listener a host puts on it is REFUSED rather than bound — a `<span>` with a click handler is a control the keyboard skips; something to press goes in the `after` slot as an `<fp-btn variant="bare">`, and the chip says in its tooltip that it dropped the listener. |
 | `FpNote` | **R10** a band, full width, under the bar. Two severities, `warning` and `error`; a validator refuses "info" (information is the summary or a chip). An error names the next step. Every band carries a ×. Dismissal is keyed on the note's own TEXT, so a host never clears a note and therefore never clears it on the next refresh; a new text is a new note. |
 | `FpEmpty` | **R8** `shows` and `gesture` are both required, in that order, and `why` comes third. The gesture quotes the exact words of a control, and the browser sweep reads those words back and looks for them on screen in the same panel. |
@@ -58,7 +58,7 @@ time. A few KB duplicated per bundle is the accepted price.
 
 Two packages are runtime ones all the same, and neither registers a base
 component: `widgets/icon` (`<fp-icon>` for the layout the application
-builds itself) and `widgets/lazy` (`trame_fespp_lazy`, in the page from the
+builds itself) and `widgets/lazy` (`fesviz_lazy`, in the page from the
 start, which registers the tags of the bundles loaded on demand as Vue async
 components — `app/core/lazy_modules` says which; a bundle loaded that way
 is installed on a shim that collects its components, so the load order

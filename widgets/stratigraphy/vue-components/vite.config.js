@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_stratigraphy",
+      name: "fesviz_stratigraphy",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_stratigraphy.${format}.js`,
+      fileName: (format) => `fesviz_stratigraphy.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_stratigraphy/module/serve",
+    outDir: "../fesviz_stratigraphy/module/serve",
     assetsDir: ".",
   },
 });

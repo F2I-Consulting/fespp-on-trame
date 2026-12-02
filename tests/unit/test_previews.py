@@ -4,7 +4,7 @@ import importlib
 
 import pytest
 
-from fespp_on_trame.app.core import previews
+from fesviz.app.core import previews
 
 
 def test_a_preview_shows_only_with_its_switch(monkeypatch):
@@ -20,7 +20,7 @@ def test_a_preview_shows_only_with_its_switch(monkeypatch):
 
 def test_the_toolbar_drops_a_card_whose_switch_is_off(monkeypatch):
     # tools_config imports every widget package it builds a card from
-    tools_config = pytest.importorskip("fespp_on_trame.app.views.tools_config")
+    tools_config = pytest.importorskip("fesviz.app.views.tools_config")
     try:
         monkeypatch.delenv("FESPP_VOLUMETRICS", raising=False)
         keys = [t["key"] for t in importlib.reload(tools_config).TOOLS]

@@ -5,7 +5,7 @@ import door must go red only for the first, count the second on the amber
 note, and a property ticked without its .h5 must be named with its missing
 file. No server temp path ever reaches a sentence.
 """
-from fespp_on_trame.engine.io import read_report as rr
+from fesviz.engine.io import read_report as rr
 
 
 TMP = "/tmp/tmpw4j0w3lu"

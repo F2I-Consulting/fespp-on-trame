@@ -1,4 +1,4 @@
-# trame-welllog
+# fesviz-welllog
 
 A [Trame](https://kitware.github.io/trame/) widget that renders a **well-log
 correlation panel** — multi-well tracks with depth axes, log curves, correlated
@@ -11,14 +11,14 @@ markers/tops and click-to-flatten — entirely client-side with D3/SVG.
 | `src/correlation.js` | Framework-agnostic D3 renderer (shared by the demo and the widget). |
 | `demo.html` | Standalone visual — serve the `widgets` folder over http (e.g. `npx serve widgets`) and open `/welllog/demo.html`; d3 from CDN, no build, but the renderer is an ES module a browser will not load from `file://`. |
 | `vue-components/` | The Vue 3 component, built with vite into the python serve dir. |
-| `trame_welllog/` | The python package: the trame module + the `WellLogCorrelation` widget. |
+| `fesviz_welllog/` | The python package: the trame module + the `WellLogCorrelation` widget. |
 
 ## Build
 
 ```bash
 cd vue-components
 npm install
-npm run build          # writes trame_welllog/module/serve/trame_welllog.umd.js
+npm run build          # writes fesviz_welllog/module/serve/fesviz_welllog.umd.js
 cd ..
 pip install -e .
 ```
@@ -27,7 +27,7 @@ pip install -e .
 
 ```python
 from trame.app import get_server
-from trame_welllog.widgets.welllog import WellLogCorrelation
+from fesviz_welllog.widgets.welllog import WellLogCorrelation
 
 server = get_server(client_type="vue3")
 server.state.welllog_data = {"wells": [], "markers": [], "flattenOn": None}

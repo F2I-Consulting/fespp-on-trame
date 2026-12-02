@@ -10,7 +10,7 @@ import pytest
 vtk = pytest.importorskip("vtkmodules.vtkCommonDataModel")
 from vtkmodules.vtkCommonCore import vtkPoints  # noqa: E402
 
-from fespp_on_trame.engine import ray_pick  # noqa: E402
+from fesviz.engine import ray_pick  # noqa: E402
 
 
 def _polyline(*pts, verts=()):

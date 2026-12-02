@@ -6,9 +6,9 @@ recipe of the calculator."""
 import pytest
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import derived_props
-from fespp_on_trame.engine import node_facts as nf
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import derived_props
+from fesviz.engine import node_facts as nf
+from fesviz.engine.tree import Tree
 
 
 class _State:
@@ -113,8 +113,8 @@ def test_the_type_registry_agrees_on_what_a_property_is():
     """The polymorphic types (element_type) and node_facts name the same
     kinds: the generic "Property" is the reader's propType fallback on a
     series node, never a node type."""
-    from fespp_on_trame.engine import node_kinds
-    from fespp_on_trame.engine.element_type import registry
+    from fesviz.engine import node_kinds
+    from fesviz.engine.element_type import registry
     typed = {k for k, t in registry._REGISTRY.items() if t.is_property()}
     assert typed == set(node_kinds.PROPERTY_KINDS) - {"Property"}
     assert all(nf.is_property_kind(k) for k in typed)

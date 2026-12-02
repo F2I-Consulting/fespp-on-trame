@@ -63,8 +63,8 @@ Write-Host "Verification de $Image ($short)" -ForegroundColor Cyan
 # 1. the image carries the working tree's code: the unit suite below reads
 #    the tree, and what it says is true of the image only then
 $inner = @'
-cd /repo && find fespp_on_trame -name '*.py' | xargs md5sum > /tmp/list
-for d in widgets/*/trame_*; do (cd $(dirname $d) && find $(basename $d) -type f \( -name '*.py' -o -name '*.js' -o -name '*.css' \) | xargs md5sum) >> /tmp/list; done
+cd /repo && find fesviz -name '*.py' | xargs md5sum > /tmp/list
+for d in widgets/*/fesviz_*; do (cd $(dirname $d) && find $(basename $d) -type f \( -name '*.py' -o -name '*.js' -o -name '*.css' \) | xargs md5sum) >> /tmp/list; done
 cd SITE && md5sum -c /tmp/list 2>/dev/null | grep -v ': OK$' | head -5
 '@
 $inner = ($inner -replace "`r", "") -replace "SITE", $site

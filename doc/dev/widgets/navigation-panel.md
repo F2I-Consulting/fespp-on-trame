@@ -1,7 +1,7 @@
 # Widget: Navigation (per-view)
 
 3D navigation of one render view: framing, pivot, axis presets, projection.
-Packaged widget — `widgets/navigation` (`trame_fespp_navigation`).
+Packaged widget — `widgets/navigation` (`fesviz_navigation`).
 
 ## Scope
 Per-view — one tool card per render panel (`kinds: ("render",)`; a Globe view

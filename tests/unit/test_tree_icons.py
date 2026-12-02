@@ -1,4 +1,4 @@
-"""The icon NAME a tree node kind resolves to (fespp_on_trame.app.ui.tree_icons).
+"""The icon NAME a tree node kind resolves to (fesviz.app.ui.tree_icons).
 
 Python sends a name and the widget draws it: ``fespp-*`` is a drawing of the
 application's own set, ``mdi-*`` a Material glyph the host resolves. The
@@ -9,7 +9,7 @@ suite would otherwise notice.
 import re
 from pathlib import Path
 
-from fespp_on_trame.app.ui.tree_icons import (
+from fesviz.app.ui.tree_icons import (
     FALLBACK_ICON,
     TREE_ICONS,
     get_icon_for_type,
@@ -80,7 +80,7 @@ class TestViewToolbarNames:
     """The per-view toolbar sends the same kind of name (tools_config)."""
 
     def test_every_fespp_tool_icon_has_a_drawing(self):
-        from fespp_on_trame.app.views import tools_config
+        from fesviz.app.views import tools_config
 
         text = Path(tools_config.__file__).read_text(encoding="utf-8")
         names = set(re.findall(r'"icon":\s*"(fespp-[\w-]+)"', text))

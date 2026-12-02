@@ -10,12 +10,12 @@ docker build -t paraview:6.0.x -f Dockerfile.paraview .
 # 2. Build the app image: ParaView (superbuild, hours on a version bump, cached
 #    after), FESAPI/FETPAPI/FESPP, the Python app. build.ps1 wraps it and takes
 #    a local FESPP source; -Tag builds a candidate next to `local`.
-docker build -f Dockerfile -t fespp_on_trame:local .
+docker build -f Dockerfile -t fesviz:local .
 #   .\build.ps1 <path-to-fespp-sources> [-Tag pv6.1]
 
 # 3. Run it (the container serves on port 80)
-docker run -p 8080:80 fespp_on_trame:local          # CPU
-docker run --gpus all -p 8080:80 fespp_on_trame:local   # GPU
+docker run -p 8080:80 fesviz:local          # CPU
+docker run --gpus all -p 8080:80 fesviz:local   # GPU
 #   .\run.ps1 8080   (Windows: the host's GPU when reachable; -NoGpu, -Stop)
 
 # 4. Open
@@ -55,7 +55,7 @@ The app `Dockerfile` has **six stages** (see the file for the authoritative vers
 
 1. **`pvbuild`** (`FROM paraview:6.0.x`, the toolchain) — compiles ParaView (`build.bash`, `PVSB_GIT_TAG=v6.1.1`, 8 parallel jobs so that a running instance of the application sharing the Docker VM keeps its memory, 49 min on the reference machine).
 2. **`deps`** — FESAPI and FETPAPI with their own dependencies (system HDF5, not ParaView's).
-3. **`builder`** — `build-fespp.sh` (copied here, after the libraries, so editing it does not rebuild them), then **FESPP**: from `fespp-src-local*` when `build.ps1` was given a local source path, else cloned from `F2I-Consulting/fespp` at the **pinned ref `FESPP_GIT_TAG`** (Dockerfile ENV, e.g. `fot-v1.2.0-a5` — a floating `master` would break this branch whenever FESPP moves; each fespp-on-trame release has a matching `fot-*` anchor tag on the FESPP repo). Output: `/work/pvsb-build/install` (ParaView) and `/work/ttl` (FESPP + libs).
+3. **`builder`** — `build-fespp.sh` (copied here, after the libraries, so editing it does not rebuild them), then **FESPP**: from `fespp-src-local*` when `build.ps1` was given a local source path, else cloned from `F2I-Consulting/fespp` at the **pinned ref `FESPP_GIT_TAG`** (Dockerfile ENV, e.g. `fot-v1.2.0-a5` — a floating `master` would break this branch whenever FESPP moves; each FESVIZ release has a matching `fot-*` anchor tag on the FESPP repo). Output: `/work/pvsb-build/install` (ParaView) and `/work/ttl` (FESPP + libs).
 
    The **pip stack is frozen** the same way (`setup/requirements.txt`): `trame==3.13.2`, `trame-vuetify==3.2.5`, `trame-vtk==2.11.8`, `trame-dockview==1.4.0`, `trame-plotly==3.1.2`, `trame-iframe==1.1.1`, `trame-color-opacity-editor==1.1.0`, `trame-components==2.5.0`, `paraview-trame-components==0.17.0`. An unpinned rebuild once drifted `trame-dockview` to 2.0.0, whose reworked DOM defeats the `overflow: visible` CSS that lets the per-view action chrome poke into the dockview tab row (buttons rendered but clipped invisible); and the previous `ptc @ git main` install carried a stale `__version__` while shipping post-release code, hiding exactly what a rebuild would resolve. Revisit the pins deliberately, one at a time.
 4. **`vtkpatch`** (`FROM builder`) — applies `patches/vtk-*.patch` to the ParaView source tree that is already compiled, then `ninja install` in its build tree: only the patched files recompile and the libraries that link them are reinstalled (under a minute), instead of the whole superbuild. Today one patch: VTK 9.6's composite mapper held one texture unit per batched mapper and never gave it back, so a whole Volve wellbore (33 coloured log channels) used 31 of the 32 units and the wellhead labels turned the view's background magenta. A patch that no longer applies **fails the build** (`patch -N`): after a ParaView bump, drop the patches VTK has fixed. Patch files are kept in LF (`.gitattributes`).
@@ -67,7 +67,7 @@ Key facts a forker needs:
 - **What the superbuild leaves out, and adds** (`build.bash`): no MPI (one pvpython per session, never a distributed pvserver; FESPP needs only `VTK::ParallelCore`), no OpenCASCADE, no default ParaView plugin except `ExplicitStructuredGrid` (its crops serve the slicers; no plugin is auto-loaded); `VTK_SMP_IMPLEMENTATION_TYPE=STDThread` as the compiled default (the superbuild picks Sequential unless TBB is on). `PARAVIEW_USE_SERIALIZATION` is ON in superbuild 6.1.1 unconditionally, but it only yields serializers for classes annotated `VTK_MARSHAL…`: VTK's modules have them (`RegisterClasses_vtkRenderingCore`), ParaView's have none (`vtkRemotingViews`, which holds `vtkPVLODActor`, exports no registrar; the header is not annotated in 6.2.0-RC2 either). So `trame-vtklocal` still cannot carry a ParaView view — measured on the 6.1.1 image, 2026-09-24.
 - The **FESPP plugin** lands under `/work/ttl/install-fespp/lib/paraview-<major.minor>/plugins/Fespp/Fespp.so`; `build-fespp.sh` finds that directory and links **`/work/ttl/install-fespp/lib/paraview`** to it, the stable path the launcher (`setup/apps.yml`) and the harnesses pass to `--fespp-plugin-path`.
 - **No `vtk` wheel in the venv** (2026-09-24): pvpython imports ParaView's own VTK first, the wheel (a second VTK, 565 MB with the matplotlib and fonttools it pulled) was imported by nothing at run time. `test-unit.ps1` installs it, without dependencies, for the three unit tests that build VTK objects from the venv's Python, from a pip cache in `_local\pip-cache`.
-- The Python app is installed into the trame image's **uv venv** under `/deploy/server/venv/...`. The source also sits at `/deploy/fespp_on_trame`. ⚠️ **The venv copy shadows `/deploy`** on `PYTHONPATH` — see *Gotchas* below.
+- The Python app is installed into the trame image's **uv venv** under `/deploy/server/venv/...`. The source also sits at `/deploy/fesviz`. ⚠️ **The venv copy shadows `/deploy`** on `PYTHONPATH` — see *Gotchas* below.
 
 ## Rebuilding FESPP for this app (the query channel and the ETP session)
 
@@ -82,14 +82,14 @@ The app reads RESQML through FESPP only, and several of its features exist only 
 | **Read bound** — `ArrayReadTimeout` closes the session past N seconds of one read (`FESPP_ETP_READ_TIMEOUT`) | `vtkETPSource::setArrayReadTimeout` | the property |
 | Timed loads — one `[fespp] etp load <ds>: …` line per dataspace load | `addDataspace` | (log) |
 
-The recipe, on Windows, from the app's root: `.\build.ps1 E:\Dev\fespp\work\src` compiles the **local** FESPP checkout into `fespp_on_trame:local` (the sources are copied into `fespp-src-local\`, the Docker build context); without a path the image clones `FESPP_GIT_TAG` from GitHub. Then check the plugin by behaviour or by the `.so` date in the container, never by grepping a comment: in the browser the Attributes card shows fesapi's view of an object (`xsi:type` everywhere, the root without `obj_`), and over ETP the Props count of a dataspace reads its kinds. The design notes, the hard rules and the verification steps of each phase are in `doc/private/fesapi-query-channel.md` (private: it quotes the PO's machine). A fetpapi fix ahead of its release is tried with `docker build --build-arg FETPAPI_GIT_TAG=<sha>` (`fespp/build_scripts/build-fetpapi.sh` accepts a tag or a sha).
+The recipe, on Windows, from the app's root: `.\build.ps1 E:\Dev\fespp\work\src` compiles the **local** FESPP checkout into `fesviz:local` (the sources are copied into `fespp-src-local\`, the Docker build context); without a path the image clones `FESPP_GIT_TAG` from GitHub. Then check the plugin by behaviour or by the `.so` date in the container, never by grepping a comment: in the browser the Attributes card shows fesapi's view of an object (`xsi:type` everywhere, the root without `obj_`), and over ETP the Props count of a dataspace reads its kinds. The design notes, the hard rules and the verification steps of each phase are in `doc/private/fesapi-query-channel.md` (private: it quotes the PO's machine). A fetpapi fix ahead of its release is tried with `docker build --build-arg FETPAPI_GIT_TAG=<sha>` (`fespp/build_scripts/build-fetpapi.sh` accepts a tag or a sha).
 
 ## How the app is launched (runtime internals)
 
 The `kitware/trame` runtime does **not** run your Python directly. It runs **Apache** (serving the static client + proxying websockets) plus the **wslink launcher**, which spawns **one `pvpython` process per browser session**:
 
 ```
-/opt/paraview/bin/pvpython /deploy/fespp_on_trame \
+/opt/paraview/bin/pvpython /deploy/fesviz \
   --host 0.0.0.0 --port <session-port> --server \
   --fespp-plugin-path /work/ttl/.../Fespp/Fespp.so \
   --local-epc-file-path /deploy/data/empty.epc \
@@ -97,7 +97,7 @@ The `kitware/trame` runtime does **not** run your Python directly. It runs **Apa
 ```
 
 Consequences:
-- The entry point is `fespp_on_trame/__main__.py` → `App` (`@TrameApp`) → `initialize_fespp_engine(...)` → `ui(server)`. See [[Core, IO & Utils|Core-IO-and-Utils]].
+- The entry point is `fesviz/__main__.py` → `App` (`@TrameApp`) → `initialize_fespp_engine(...)` → `ui(server)`. See [[Core, IO & Utils|Core-IO-and-Utils]].
 - **`stdout`/`stderr` of your code do NOT appear in `docker logs`.** `docker logs` shows only Apache + the launcher banner. Per-session output (your `print()`s, tracebacks) goes to **`/deploy/server/logs/launcher/<session-uuid>.txt`** inside the container. This is the single most important debugging fact — to read app output:
   ```bash
   docker exec <container> bash -c 'tail -f $(ls -t /deploy/server/logs/launcher/*.txt | head -1)'
@@ -106,7 +106,7 @@ Consequences:
 
 ### The session pool (trial, 2026-10-21)
 
-`deploy/pool/fespp_pool.py` replaces the wslink launcher with sessions ready **before** anyone asks: a *template* `pvpython` imports ParaView, the FESPP plugin and the application once, then keeps `FESPP_POOL_SIZE` forked children ready (the application started on its own port, waiting for a client), reforked as they are taken or exit; a small HTTP front answers `POST /paraview` exactly as wslink's launcher does (`id`, `sessionURL`, `secret`) but hands a ready session over at once. Measured: the websocket opens 0.2 s after the page instead of 4.2 s, the 3D view shows at 1.0 s instead of 5.7–8 s; a ready session costs 116–123 MB of its own (the ParaView, plugin and Python pages are shared), a replacement is ready 1.5 s after its fork. Every image carries both launchers (the Dockerfile installs `deploy/pool`, `run.ps1` injects it into a trial image): `FESPP_POOL=1` at `docker run` — `run.ps1 -Pool [-PoolSize N]` — picks the pool, otherwise wslink's launcher runs as before; `GET <prefix>/paraview/pool` says what waits. See `deploy/pool/README.md`; the pool writes the Apache mapping itself and gives every child its session id **at the fork** — the application reads that id off `/opt/trame/proxy-mapping.txt` at start to build its `/api/<id>/upload` URL. Per-session logs: `/deploy/server/logs/launcher/pool-<port>-<pid>.txt`; `docker logs` shows the pool's own lines (`forked`, `ready`, `handed over`, `exited`). The original script stays as `/opt/trame/run-wslink.sh`. The launcher is also the **REST front** (`GET <prefix>/paraview/openapi.json`): `POST /sessions [document]` hands a ready session over with the document applied, `POST /sessions/{id}/apply`, `GET /sessions/{id}/state`, `DELETE /sessions/{id}`; the per-session routes are the session's own (`engine/io/session_endpoint`: `/apply`, `/state`, also at `<prefix>/api/<id>/…`). A page that embeds FesTrame drives it the same way by `postMessage` (`widgets/embed`, `FESPP_EMBED_ORIGINS`); `doc/notes-partagees/host-demo.html` is a host page to try it.
+`deploy/pool/fespp_pool.py` replaces the wslink launcher with sessions ready **before** anyone asks: a *template* `pvpython` imports ParaView, the FESPP plugin and the application once, then keeps `FESPP_POOL_SIZE` forked children ready (the application started on its own port, waiting for a client), reforked as they are taken or exit; a small HTTP front answers `POST /paraview` exactly as wslink's launcher does (`id`, `sessionURL`, `secret`) but hands a ready session over at once. Measured: the websocket opens 0.2 s after the page instead of 4.2 s, the 3D view shows at 1.0 s instead of 5.7–8 s; a ready session costs 116–123 MB of its own (the ParaView, plugin and Python pages are shared), a replacement is ready 1.5 s after its fork. Every image carries both launchers (the Dockerfile installs `deploy/pool`, `run.ps1` injects it into a trial image): `FESPP_POOL=1` at `docker run` — `run.ps1 -Pool [-PoolSize N]` — picks the pool, otherwise wslink's launcher runs as before; `GET <prefix>/paraview/pool` says what waits. See `deploy/pool/README.md`; the pool writes the Apache mapping itself and gives every child its session id **at the fork** — the application reads that id off `/opt/trame/proxy-mapping.txt` at start to build its `/api/<id>/upload` URL. Per-session logs: `/deploy/server/logs/launcher/pool-<port>-<pid>.txt`; `docker logs` shows the pool's own lines (`forked`, `ready`, `handed over`, `exited`). The original script stays as `/opt/trame/run-wslink.sh`. The launcher is also the **REST front** (`GET <prefix>/paraview/openapi.json`): `POST /sessions [document]` hands a ready session over with the document applied, `POST /sessions/{id}/apply`, `GET /sessions/{id}/state`, `DELETE /sessions/{id}`; the per-session routes are the session's own (`engine/io/session_endpoint`: `/apply`, `/state`, also at `<prefix>/api/<id>/…`). A page that embeds FESVIZ drives it the same way by `postMessage` (`widgets/embed`, `FESPP_EMBED_ORIGINS`); `doc/notes-partagees/host-demo.html` is a host page to try it.
 
 ## Dev loop (iterating on Python)
 
@@ -116,8 +116,8 @@ For a faster inner loop **without a full rebuild**, copy the changed file into a
 
 ```bash
 # copy into BOTH the source tree and the venv copy (the venv shadows /deploy — see Gotchas)
-docker cp path/to/file.py <container>:/deploy/fespp_on_trame/.../file.py
-docker cp path/to/file.py <container>:/deploy/server/venv/lib/python3.12/site-packages/fespp_on_trame/.../file.py
+docker cp path/to/file.py <container>:/deploy/fesviz/.../file.py
+docker cp path/to/file.py <container>:/deploy/server/venv/lib/python3.12/site-packages/fesviz/.../file.py
 # drop stale bytecode, then reload the browser tab
 docker exec <container> bash -c 'find /deploy -name "file.*.pyc" -delete'
 ```
@@ -138,11 +138,11 @@ Data is otherwise loaded at runtime via the **Import dialog** (URL / local uploa
 
 ## Gotchas
 
-- **The venv copy shadows `/deploy`.** `uv pip install .` installs a *copy* of the package into `/deploy/server/venv/.../site-packages/fespp_on_trame`. Depending on `PYTHONPATH` order, that copy — not `/deploy/fespp_on_trame` — is what's imported. When patching a running container, update **both** (or you'll edit a file that isn't the one running). When in doubt, `grep` the venv copy to confirm what's live.
+- **The venv copy shadows `/deploy`.** `uv pip install .` installs a *copy* of the package into `/deploy/server/venv/.../site-packages/fesviz`. Depending on `PYTHONPATH` order, that copy — not `/deploy/fesviz` — is what's imported. When patching a running container, update **both** (or you'll edit a file that isn't the one running). When in doubt, `grep` the venv copy to confirm what's live.
 - **`pvpython -c "import paraview.simple"` aborts** in a bare shell on this image (`String token collision vtkDGEdge`, SIGABRT). That's a VTK static-init issue for ad-hoc imports — it does **not** affect the real app (which initializes ParaView properly). Don't use bare `pvpython -c` to sanity-check imports; use `py_compile` locally and read the session logs at runtime.
 - **`docker logs` is the wrong place** for app output — see runtime internals above.
 - **Empty `www/` → HTTP 500 loop.** If the static client wasn't generated, Apache's `FallbackResource /index.html` recurses. The Dockerfile guards this with an explicit `test -s`.
-- **A rebuilt widget bundle keeps its URL** (`/__trame_<pkg>_<version>/…umd.js`), and the base image served `www/` with no `Cache-Control`: the browser applied heuristic freshness on `Last-Modified` and a plain reload revalidates the page only, so a user kept seeing the previous card for hours (2026-09-18). The Dockerfile now inserts `Header set Cache-Control "no-cache"` into the `<Directory /deploy/server/www>` block of BOTH `/etc/apache2/sites-available/001-trame.conf` (the baked config, used without `TRAME_URL_PREFIX`) and `/opt/trame/apache.tpl` (rendered over it by `runtime_patch.sh` when the prefix is set): every request revalidates, the ETag answers 304. A container of an older image needs a hard reload (Ctrl+F5) once.
+- **A rebuilt widget bundle keeps its URL** (`/__fesviz_<pkg>_<version>/…umd.js`), and the base image served `www/` with no `Cache-Control`: the browser applied heuristic freshness on `Last-Modified` and a plain reload revalidates the page only, so a user kept seeing the previous card for hours (2026-09-18). The Dockerfile now inserts `Header set Cache-Control "no-cache"` into the `<Directory /deploy/server/www>` block of BOTH `/etc/apache2/sites-available/001-trame.conf` (the baked config, used without `TRAME_URL_PREFIX`) and `/opt/trame/apache.tpl` (rendered over it by `runtime_patch.sh` when the prefix is set): every request revalidates, the ETag answers 304. A container of an older image needs a hard reload (Ctrl+F5) once.
 - **Two pipeline models coexist** (legacy vs per-view); behaviour can differ by which is live. See [[Architecture]] and [[Core — Sources|Core-Sources]].
 
 ## Environment knobs (for comparing, both said in the session log)

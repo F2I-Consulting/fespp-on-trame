@@ -1,7 +1,7 @@
 """engine/pwls_kinds — ancestry over a tiny hierarchy, and the shipped table."""
 import pytest
 
-from fespp_on_trame.engine import pwls_kinds as pk
+from fesviz.engine import pwls_kinds as pk
 
 
 @pytest.fixture

@@ -1,11 +1,11 @@
 # FESPP — le plugin ParaView
 
-Source : documentation rédigée pour fespp_on_trame à partir des sources du projet FESPP (F2I Consulting, licence Apache-2.0), version 3.3.1.
+Source : documentation rédigée pour fesviz à partir des sources du projet FESPP (F2I Consulting, licence Apache-2.0), version 3.3.1.
 
 ### Ce qu'est FESPP (what FESPP is)
-FESPP (F2I Energistics Standard ParaView Plugin) est un plugin ParaView qui affiche des données Energistics, surtout RESQML, lues dans un paquet EPC ou sur un serveur ETP comme le RDDMS d'OSDU. Il lit les objets avec fesapi (et fetpapi pour ETP) puis les traduit en jeux de données VTK. Il sert dans ParaView et dans fespp_on_trame, qui charge le même plugin (dossier plugins/Fespp) et le pilote par ses proxys. Voir fesapi, fetpapi, FESPP dans le glossaire.
+FESPP (F2I Energistics Standard ParaView Plugin) est un plugin ParaView qui affiche des données Energistics, surtout RESQML, lues dans un paquet EPC ou sur un serveur ETP comme le RDDMS d'OSDU. Il lit les objets avec fesapi (et fetpapi pour ETP) puis les traduit en jeux de données VTK. Il sert dans ParaView et dans fesviz, qui charge le même plugin (dossier plugins/Fespp) et le pilote par ses proxys. Voir fesapi, fetpapi, FESPP dans le glossaire.
 
-FESPP is a ParaView plugin that displays Energistics data, mainly RESQML, read from an EPC package or an ETP server such as the OSDU RDDMS. It reads objects with fesapi (and fetpapi for ETP) and turns them into VTK datasets. It is used in ParaView and in fespp_on_trame, which loads the same plugin and drives it through its proxies.
+FESPP is a ParaView plugin that displays Energistics data, mainly RESQML, read from an EPC package or an ETP server such as the OSDU RDDMS. It reads objects with fesapi (and fetpapi for ETP) and turns them into VTK datasets. It is used in ParaView and in fesviz, which loads the same plugin and drives it through its proxies.
 
 ### Construction et dépendances (build and dependencies)
 FESPP 3.3.1 se construit avec CMake contre fesapi 2.14 et un ParaView 5.13 ou plus récent, lié aux mêmes bibliothèques HDF5 que fesapi. Le support ETP, dit expérimental, demande fetpapi (0.2.0.0 au moins), Boost, Avro, OpenSSL et l'option WITH_ETP_SSL, désactivée par défaut. L'installation copie le dossier plugins/Fespp, les bibliothèques fesapi et PropertyKindMapping.xml à côté du plugin.
@@ -13,9 +13,9 @@ FESPP 3.3.1 se construit avec CMake contre fesapi 2.14 et un ParaView 5.13 ou pl
 FESPP 3.3.1 builds with CMake against fesapi 2.14 and ParaView 5.13 or later linked to the same HDF5 as fesapi. ETP support, called experimental, needs fetpapi 0.2.0.0 or later, Boost, Avro, OpenSSL and the WITH_ETP_SSL option, off by default. Installation copies the plugins/Fespp folder, the fesapi libraries and PropertyKindMapping.xml.
 
 ### Les proxys du plugin (plugin proxies)
-Energistics.xml déclare trois sources, EPCCollector, EPCReader (« Energistics Packaging Conventions (EPC) Reader ») et ETPsource (« ETP1.2 Store ») ; deux filtres, EnergisticsExtractor (« Extract Energistics block ») et EPCCollectorClone, copie légère (ShallowCopy) de la sortie d'un collector ; un writer, EPCWriter. Les sources rendent une vtkPartitionedDataSetCollection munie d'un vtkDataAssembly. fespp_on_trame tient un clone par vue de rendu.
+Energistics.xml déclare trois sources, EPCCollector, EPCReader (« Energistics Packaging Conventions (EPC) Reader ») et ETPsource (« ETP1.2 Store ») ; deux filtres, EnergisticsExtractor (« Extract Energistics block ») et EPCCollectorClone, copie légère (ShallowCopy) de la sortie d'un collector ; un writer, EPCWriter. Les sources rendent une vtkPartitionedDataSetCollection munie d'un vtkDataAssembly. fesviz tient un clone par vue de rendu.
 
-Energistics.xml declares three sources (EPCCollector, EPCReader, ETPsource "ETP1.2 Store"), two filters (EnergisticsExtractor, and EPCCollectorClone, a shallow copy of a collector output) and one writer (EPCWriter). Sources output a vtkPartitionedDataSetCollection with a vtkDataAssembly. fespp_on_trame keeps one clone per render view.
+Energistics.xml declares three sources (EPCCollector, EPCReader, ETPsource "ETP1.2 Store"), two filters (EnergisticsExtractor, and EPCCollectorClone, a shallow copy of a collector output) and one writer (EPCWriter). Sources output a vtkPartitionedDataSetCollection with a vtkDataAssembly. fesviz keeps one clone per render view.
 
 ### EPCReader (EPC reader)
 EPCReader est l'entrée « fichier » de ParaView pour les *.epc. Sa seule propriété, FileName (« add file »), ne lit rien elle-même : le reader cherche la source « EPC Collector » de la session, la crée au besoin, et lui transmet chaque fichier par sa propriété Files. Tout le travail est donc fait par EPCCollector ; EPCReader n'a pas d'autre réglage (ni sélection ni hiérarchie).
@@ -23,14 +23,14 @@ EPCReader est l'entrée « fichier » de ParaView pour les *.epc. Sa seule propr
 EPCReader is ParaView's file entry for *.epc. Its only property, FileName ("add file"), reads nothing itself: the reader finds the session's "EPC Collector" source, creates it if needed, and hands it each file through its Files property. EPCCollector does all the work; EPCReader has no other setting.
 
 ### EPCCollector : fichiers et chargement (EPCCollector: files and loading)
-EPCCollector verse les EPC dans un seul dépôt fesapi : chaque valeur poussée dans Files (propriété cachée) ajoute un fichier et les objets s'accumulent, mais Files ne garde que le dernier chemin poussé. Un chemin inexistant ne lève pas d'erreur. Chaque chargement change AssemblyTag. Après chaque exécution (RequestData), le collector ferme les proxys HDF5. fespp_on_trame le crée sous le nom « EPCCollector ».
+EPCCollector verse les EPC dans un seul dépôt fesapi : chaque valeur poussée dans Files (propriété cachée) ajoute un fichier et les objets s'accumulent, mais Files ne garde que le dernier chemin poussé. Un chemin inexistant ne lève pas d'erreur. Chaque chargement change AssemblyTag. Après chaque exécution (RequestData), le collector ferme les proxys HDF5. fesviz le crée sous le nom « EPCCollector ».
 
-EPCCollector loads EPC files into one fesapi repository: each value pushed into Files adds a file and objects accumulate, but Files only keeps the last path. A missing path raises no error. Each load changes AssemblyTag. After each RequestData the collector closes the HDF5 proxies. fespp_on_trame creates it as "EPCCollector".
+EPCCollector loads EPC files into one fesapi repository: each value pushed into Files adds a file and objects accumulate, but Files only keeps the last path. A missing path raises no error. Each load changes AssemblyTag. After each RequestData the collector closes the HDF5 proxies. fesviz creates it as "EPCCollector".
 
 ### EPCCollector : sélection (EPCCollector: selection)
-Selectors reçoit des chemins de l'assembly : seuls les objets sélectionnés sont lus et produits. Par défaut, un chemin inclut tous les descendants du nœud, comme le veut l'éditeur d'assembly de ParaView. Avec ExplicitSelection à 1, réglé par fespp_on_trame pour ses cases à cocher indépendantes, seul un nœud de regroupement propage : cocher une grille ne charge que sa géométrie, pas ses propriétés ; cocher un puits charge tout son contenu.
+Selectors reçoit des chemins de l'assembly : seuls les objets sélectionnés sont lus et produits. Par défaut, un chemin inclut tous les descendants du nœud, comme le veut l'éditeur d'assembly de ParaView. Avec ExplicitSelection à 1, réglé par fesviz pour ses cases à cocher indépendantes, seul un nœud de regroupement propage : cocher une grille ne charge que sa géométrie, pas ses propriétés ; cocher un puits charge tout son contenu.
 
-Selectors takes assembly paths: only selected objects are read and output. By default a path includes all descendants. With ExplicitSelection set to 1, as fespp_on_trame does, only grouping nodes propagate: checking a grid loads its geometry only, checking a wellbore loads everything under it.
+Selectors takes assembly paths: only selected objects are read and output. By default a path includes all descendants. With ExplicitSelection set to 1, as fesviz does, only grouping nodes propagate: checking a grid loads its geometry only, checking a wellbore loads everything under it.
 
 ### Hiérarchie de l'arbre (Tree Hierarchy, TreeHierarchyMode)
 La propriété TreeHierarchyMode (« Tree Hierarchy ») d'EPCCollector choisit la forme de l'arbre : Flat (0, par défaut), représentations sous la racine ; By Interpretation (1), groupées sous leur interprétation ; By Feature and Interpretation (2), sous la feature puis l'interprétation. Changer de mode reconstruit l'assembly sur place depuis le dépôt déjà chargé, sans relire les fichiers.
@@ -38,9 +38,9 @@ La propriété TreeHierarchyMode (« Tree Hierarchy ») d'EPCCollector choisit l
 EPCCollector's TreeHierarchyMode ("Tree Hierarchy") sets the tree layout: Flat (0, default), representations under the root; By Interpretation (1); By Feature and Interpretation (2). Changing it rebuilds the assembly in place from the loaded repository, without rereading files.
 
 ### Extraction d'un bloc (EnergisticsExtractor)
-EnergisticsExtractor extrait de sa collection d'entrée le bloc désigné par ExtractPath, un chemin d'assembly. Le collector offre extractMode : 1 « Extract without copy » crée un tel filtre, qui suit les changements en amont ; 2 « Extract with copy » fait une copie figée, détachée du pipeline. fespp_on_trame utilise ExtractRepPath (crée le filtre ; son nom revient dans ExtractedRepProducerName) et RemoveExtractRepPath (le supprime).
+EnergisticsExtractor extrait de sa collection d'entrée le bloc désigné par ExtractPath, un chemin d'assembly. Le collector offre extractMode : 1 « Extract without copy » crée un tel filtre, qui suit les changements en amont ; 2 « Extract with copy » fait une copie figée, détachée du pipeline. fesviz utilise ExtractRepPath (crée le filtre ; son nom revient dans ExtractedRepProducerName) et RemoveExtractRepPath (le supprime).
 
-EnergisticsExtractor extracts the block named by ExtractPath, an assembly path. The collector's extractMode 1 "Extract without copy" creates such a live filter; 2 "Extract with copy" makes a frozen, detached copy. fespp_on_trame uses ExtractRepPath and RemoveExtractRepPath.
+EnergisticsExtractor extracts the block named by ExtractPath, an assembly path. The collector's extractMode 1 "Extract without copy" creates such a live filter; 2 "Extract with copy" makes a frozen, detached copy. fesviz uses ExtractRepPath and RemoveExtractRepPath.
 
 ### ETPsource : connexion (ETPsource: connection)
 ETPsource lit un dataspace ETP. Propriétés : ETPUrl, OSDUDataPartition (en-tête data-partition-id, « osdu » par défaut), ETPTokenType (0 Bearer, par défaut, ou 1 Basic), ETPToken, et pour un proxy ProxyUrl, ProxyTokenType (Basic par défaut), ProxyToken. Connect ouvre la session avec l'en-tête « <type> <jeton> » et fait passer ConnectionTag de 1 à 0 ; Disconnect la ferme. ConnectionTag n'est pas remis à 1 quand le serveur coupe.
@@ -48,9 +48,9 @@ ETPsource lit un dataspace ETP. Propriétés : ETPUrl, OSDUDataPartition (en-tê
 ETPsource reads an ETP dataspace. Properties: ETPUrl, OSDUDataPartition (data-partition-id header, "osdu" by default), ETPTokenType (0 Bearer, default, or 1 Basic), ETPToken, and ProxyUrl, ProxyTokenType, ProxyToken. Connect opens the session with "<type> <token>" and sets ConnectionTag from 1 to 0; it is not reset when the server drops.
 
 ### ETPsource : dataspaces (ETPsource: dataspaces)
-Une fois connecté, AllDataspaceNames (ou DataspacesInfo) liste les URI des dataspaces, plus « eml:/// » ajouté à la fin ; NumberOfDataspaces les compte. Donner un dataspace à Dataspaces le charge dans le dépôt, de façon synchrone, et complète l'assembly. vtkETPSource n'est pas accessible en Python : fespp_on_trame (source « ETP12Store ») passe par les propriétés, force l'envoi de Dataspaces et n'y pousse jamais une chaîne vide.
+Une fois connecté, AllDataspaceNames (ou DataspacesInfo) liste les URI des dataspaces, plus « eml:/// » ajouté à la fin ; NumberOfDataspaces les compte. Donner un dataspace à Dataspaces le charge dans le dépôt, de façon synchrone, et complète l'assembly. vtkETPSource n'est pas accessible en Python : fesviz (source « ETP12Store ») passe par les propriétés, force l'envoi de Dataspaces et n'y pousse jamais une chaîne vide.
 
-Once connected, AllDataspaceNames lists the dataspace URIs plus a trailing "eml:///". Setting Dataspaces loads that dataspace synchronously and extends the assembly. vtkETPSource is not Python-wrapped: fespp_on_trame ("ETP12Store") drives it through properties and never pushes an empty string.
+Once connected, AllDataspaceNames lists the dataspace URIs plus a trailing "eml:///". Setting Dataspaces loads that dataspace synchronously and extends the assembly. vtkETPSource is not Python-wrapped: fesviz ("ETP12Store") drives it through properties and never pushes an empty string.
 
 ### EPCWriter (EPC writer)
 EPCWriter écrit un .epc depuis une vtkUnstructuredGrid, ou depuis chaque grille non structurée d'une vtkPartitionedDataSetCollection (les autres types sont ignorés). Chaque grille devient une UnstructuredGridRepresentation ; chaque tableau de points ou de mailles, une ContinuousProperty (réels) ou une DiscreteProperty (entiers), vectorielle s'il a plusieurs composantes, d'unité Euc. Le HDF5 se nomme <epc>.h5. La documentation XML d'EPCWriter est une copie de celle du reader.
@@ -138,7 +138,7 @@ Les propriétés de même titre qui portent des index de réalisation sont réun
 Same-title properties with realization indices are grouped under a MultiRealization node, one child per realization; realizations with time steps give a MultiRealizationTimeSeries node. Each loaded realization becomes a suffixed array on the same block.
 
 ### Canal de requête : principe (query channel: principle)
-Les classes de FESPP ne sont pas accessibles en Python : seul le ServerManager les atteint. Le canal de requête passe donc par des paires de propriétés, une question qu'on écrit et une réponse en lecture seule, présentes à l'identique sur EPCCollector et ETPsource. Chaque clé commence par un tag, en pratique l'AssemblyTag, qui sert de clé de cache. fespp_on_trame (repo_query) force l'envoi de la question puis relit la seule propriété réponse.
+Les classes de FESPP ne sont pas accessibles en Python : seul le ServerManager les atteint. Le canal de requête passe donc par des paires de propriétés, une question qu'on écrit et une réponse en lecture seule, présentes à l'identique sur EPCCollector et ETPsource. Chaque clé commence par un tag, en pratique l'AssemblyTag, qui sert de clé de cache. fesviz (repo_query) force l'envoi de la question puis relit la seule propriété réponse.
 
 FESPP classes are not Python-wrapped; only the ServerManager reaches them. The query channel therefore uses property pairs, a writable question and a read-only answer, identical on EPCCollector and ETPsource. Each key starts with a tag, the AssemblyTag, used as a cache key.
 

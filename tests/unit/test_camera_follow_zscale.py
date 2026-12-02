@@ -5,7 +5,7 @@ moves from Z to Z * ratio. The camera is translated by the move of its focal
 point, keeping its direction and distance, and the pivot follows. Without
 this the scene slides out of the frame and rotates about a point that is no
 longer in the data."""
-from fespp_on_trame.app.views import camera
+from fesviz.app.views import camera
 
 
 class _Camera:

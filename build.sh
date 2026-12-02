@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build the fespp_on_trame image on Linux (the twin of build.ps1).
+# Build the fesviz image on Linux (the twin of build.ps1).
 #
 #   bash build.sh                          FESPP from GitHub (the fot-* tag pinned in the Dockerfile)
 #   bash build.sh <path-to-fespp-sources>  FESPP compiled from a local checkout instead
-#   bash build.sh ... --tag <name>         another image tag than fespp_on_trame:local
+#   bash build.sh ... --tag <name>         another image tag than fesviz:local
 #
 # The first build compiles ParaView and FESPP: one to two hours. Later builds
 # reuse Docker's cache and take minutes.
@@ -45,7 +45,7 @@ fi
 # error then never costs the ParaView superbuild again
 echo "== ParaView, fesapi, fetpapi (cached after the first build)"
 docker build -f Dockerfile --target deps -t "fespp_deps:$TAG" .
-echo "== Application image fespp_on_trame:$TAG"
-docker build -f Dockerfile -t "fespp_on_trame:$TAG" .
-echo "[OK] fespp_on_trame:$TAG"
-echo "     public site: bash deploy/linux/run.sh    quick try: docker run -p 8080:80 fespp_on_trame:$TAG"
+echo "== Application image fesviz:$TAG"
+docker build -f Dockerfile -t "fesviz:$TAG" .
+echo "[OK] fesviz:$TAG"
+echo "     public site: bash deploy/linux/run.sh    quick try: docker run -p 8080:80 fesviz:$TAG"

@@ -242,11 +242,11 @@ RUN for f in /etc/apache2/sites-available/001-trame.conf /opt/trame/apache.tpl; 
 
 # The application.
 COPY --chown=trame-user:trame-user ./setup /deploy/setup
-COPY --chown=trame-user:trame-user ./fespp_on_trame /deploy/fespp_on_trame
+COPY --chown=trame-user:trame-user ./fesviz /deploy/fesviz
 COPY --chown=trame-user:trame-user ./setup.cfg /deploy/setup.cfg
 COPY --chown=trame-user:trame-user ./setup.py /deploy/setup.py
 
-# Widgets: the trame_* packages live under widgets/<name>/. apps.yml lists
+# Widgets: the fesviz_* packages live under widgets/<name>/. apps.yml lists
 # their JS bundles in www_modules and the app imports them when a session
 # starts, so they must be importable from the venv, or the session dies at
 # launch ("Session did not start before timeout").
@@ -271,7 +271,7 @@ RUN /opt/trame/entrypoint.sh build && \
     # Widget packages: a plain copy into the venv's site-packages (they are
     # pure Python plus prebuilt JS bundles, with no build step).
     SP=$(python -c "import site; print(site.getsitepackages()[0])") && \
-    for d in /tmp/widgets/*/trame_*; do \
+    for d in /tmp/widgets/*/fesviz_*; do \
       if [ -d "$d" ]; then cp -r "$d" "$SP/"; fi; \
     done && \
     rm -rf /tmp/widgets && \
@@ -301,7 +301,7 @@ RUN /opt/trame/entrypoint.sh build && \
     # request with index.html (FallbackResource), and the client dies on
     # `Uncaught SyntaxError: Unexpected token '<'`: the browser stays on the
     # loading screen forever while the server log looks perfectly healthy.
-    for m in $(sed -n 's/^[[:space:]]*-[[:space:]]*\(trame_[a-z0-9_]*\)\.module[[:space:]]*$/\1/p' /deploy/setup/apps.yml); do \
+    for m in $(sed -n 's/^[[:space:]]*-[[:space:]]*\(fesviz_[a-z0-9_]*\)\.module[[:space:]]*$/\1/p' /deploy/setup/apps.yml); do \
       ls -d /deploy/server/www/__${m}_* >/dev/null || exit 1; \
     done
 

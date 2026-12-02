@@ -1,5 +1,5 @@
 """Sampling a grid property along a trajectory
-(fespp_on_trame.engine.trajectory_sampling).
+(fesviz.engine.trajectory_sampling).
 
 The geometry is pure Python; the cell lookup needs VTK (pvpython ships it),
 and those tests skip where it is missing.
@@ -8,7 +8,7 @@ import math
 
 import pytest
 
-from fespp_on_trame.engine.trajectory_sampling import (
+from fesviz.engine.trajectory_sampling import (
     chord_md, resample, sample_grid,
 )
 
@@ -112,7 +112,7 @@ class TestStoredMd:
         return pd
 
     def _stations(self, monkeypatch, pd):
-        from fespp_on_trame.engine import trajectory_sampling as ts
+        from fesviz.engine import trajectory_sampling as ts
         monkeypatch.setattr(ts.welllog_dispatch, "_fetch_block",
                             lambda shared, path: pd)
         return ts.stations_and_md(object(), "traj")

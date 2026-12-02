@@ -2,7 +2,7 @@
 initials of the CRS's own names for the horizontal ordinates, in the file's
 order, and Z upwards (FESPP negates a depth CRS on the way in), T for a time
 CRS; each with the unit the CRS declares (the PO, 28/10)."""
-from fespp_on_trame.engine import geo
+from fesviz.engine import geo
 
 
 def test_the_file_s_axis_order_gives_the_initials_with_their_units():

@@ -1,9 +1,9 @@
-# trame-fespp-view-card
+# fesviz-view-card
 
-A **decoupled** Trame widget: a **floating tool card** — draggable, resizable,
+A **decoupled** widget: a **floating tool card** — draggable, resizable,
 **clamped to its view**, with click-to-front z-order. Custom Vue, no Vuetify.
 
-Split out of `trame-fespp-view-tools` so the tool **container** is independent of
+Split out of `fesviz-view-tools` so the tool **container** is independent of
 the **picker**: open a card from a toolbar, a radial menu, anything. The host
 just shows/hides it (`v_show`) and fills its default slot with the tool content
 (Tree / COE / Transform / …).
@@ -26,7 +26,7 @@ bounds (so a card in view 1 never drifts/grows over view 2).
 ## Use (host app)
 
 ```python
-from trame_fespp_view_card.widgets.card import FloatingCard
+from fesviz_view_card.widgets.card import FloatingCard
 
 with html.Div(style="position:relative; overflow:hidden; height:100%;"):
     VtkRemoteView(pv_view)                      # full-bleed render
@@ -41,7 +41,7 @@ with html.Div(style="position:relative; overflow:hidden; height:100%;"):
 ```bash
 cd vue-components
 npm install
-npm run build   # -> trame_fespp_view_card/module/serve/{*.umd.js, style.css}
+npm run build   # -> fesviz_view_card/module/serve/{*.umd.js, style.css}
 ```
 
 Open `demo.html` — drag / resize a card; it stays inside the view.

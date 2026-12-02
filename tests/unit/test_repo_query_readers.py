@@ -2,7 +2,7 @@
 goes to the reader that holds the object."""
 import pytest
 
-from fespp_on_trame.engine import repo_query as rq
+from fesviz.engine import repo_query as rq
 
 
 class _Reader:

@@ -7,44 +7,44 @@ trame:
   www_modules:
     # <fp-icon> pour la barre du haut, que l'application bâtit elle-même
     # (un bouton Vuetify prend son icône en prop : un nom, jamais un dessin)
-    - trame_fespp_icon.module
+    - fesviz_icon.module
     # les bundles chargés à la demande (app/core/lazy_modules) : servis
     # comme les autres, injectés par ce petit plugin à la première ouverture
-    - trame_fespp_lazy.module
-    # la page qui embarque FesTrame lui parle par postMessage (S4)
-    - trame_fespp_embed.module
-    - trame_fespp_tree.module
-    - trame_fespp_attributes.module
-    - trame_fespp_view_tools.module
-    - trame_fespp_view_card.module
-    - trame_fespp_upload.module
-    - trame_fespp_slicers.module
-    - trame_fespp_thresholds.module
-    - trame_fespp_colormap.module
-    - trame_fespp_timereal.module
-    - trame_fespp_navigation.module
-    - trame_fespp_calculator.module
-    - trame_fespp_crossplot.module
-    - trame_fespp_stratigraphy.module
-    - trame_fespp_reconcile.module
-    - trame_fespp_health.module
-    - trame_fespp_volumetrics.module
-    - trame_fespp_xmlviewer.module
-    - trame_fespp_compare.module
-    - trame_fespp_globe.module
-    - trame_fespp_camlink.module
-    - trame_fespp_title3dview.module
-    - trame_fespp_newview.module
-    - trame_fespp_session.module
-    - trame_fespp_assistant.module
-    - trame_welllog.module
+    - fesviz_lazy.module
+    # la page qui embarque FESVIZ lui parle par postMessage (S4)
+    - fesviz_embed.module
+    - fesviz_tree.module
+    - fesviz_attributes.module
+    - fesviz_view_tools.module
+    - fesviz_view_card.module
+    - fesviz_upload.module
+    - fesviz_slicers.module
+    - fesviz_thresholds.module
+    - fesviz_colormap.module
+    - fesviz_timereal.module
+    - fesviz_navigation.module
+    - fesviz_calculator.module
+    - fesviz_crossplot.module
+    - fesviz_stratigraphy.module
+    - fesviz_reconcile.module
+    - fesviz_health.module
+    - fesviz_volumetrics.module
+    - fesviz_xmlviewer.module
+    - fesviz_compare.module
+    - fesviz_globe.module
+    - fesviz_camlink.module
+    - fesviz_title3dview.module
+    - fesviz_newview.module
+    - fesviz_session.module
+    - fesviz_assistant.module
+    - fesviz_welllog.module
   cmd:
     # Lancement en mode repertoire (le dossier du paquet) : avec `-m`,
     # runpy importe le paquet AVANT l'activation du venv PV_VENV par pvpython
     # (ModuleNotFoundError: trame_client). PYTHONPATH=/deploy (Dockerfile)
-    # rend les imports absolus `fespp_on_trame.app.*` resolubles.
+    # rend les imports absolus `fesviz.app.*` resolubles.
     - /opt/paraview/bin/pvpython
-    - /deploy/fespp_on_trame
+    - /deploy/fesviz
     - --host
     - ${host}
     - --port

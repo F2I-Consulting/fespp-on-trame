@@ -71,7 +71,7 @@
  *                clicked), clear()
  * Every decision (what a sentence means, what to ask back, what runs, what
  * can be undone) belongs to the controller
- * (trame_fespp_assistant/controller.py). The panel shows the messages, the
+ * (fesviz_assistant/controller.py). The panel shows the messages, the
  * buttons of the LAST one, the Undo of the action that can be undone, and
  * the field.
  *

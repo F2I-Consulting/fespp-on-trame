@@ -14,7 +14,7 @@
  * the kit's bar, what can be done about it. The bar runs while the length is
  * unknown and fills when it is known (`value`, 0 to 100); `done` says it
  * ended well. The look is panel.css (`fp-progress`, `fp-busy`), which the
- * page's own pill (fespp_on_trame.__main__) writes too.
+ * page's own pill (fesviz.__main__) writes too.
  */
 export default {
   name: "FpProgress",

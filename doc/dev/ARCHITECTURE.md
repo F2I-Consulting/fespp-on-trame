@@ -1,4 +1,4 @@
-# fespp-on-trame — Per-view widget architecture (design record, 2026-06)
+# FESVIZ — Per-view widget architecture (design record, 2026-06)
 
 > **A design record.** These notes are the blueprint the multi-view was built
 > from; what runs today is described on the wiki (`doc/wiki/Architecture.md`,

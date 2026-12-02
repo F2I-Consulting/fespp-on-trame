@@ -5,7 +5,7 @@ unticking leaves that panel and never unloads. An EYE is "shown in a 3D
 view", everywhere and only that. What each panel keeps of a tick is
 `engine/tree_grammar`; the routing around it is `app.boot`.
 """
-from fespp_on_trame.engine import tree_grammar
+from fesviz.engine import tree_grammar
 
 
 # A tiny tree: /f is a folder over two properties, /g a grid with none.

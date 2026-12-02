@@ -3,7 +3,7 @@ under the open directory, an ETP store with its dataspaces, uuids read and
 shown; nothing else leaves the directory."""
 import pytest
 
-from fespp_on_trame.engine import session_query as sq
+from fesviz.engine import session_query as sq
 
 
 def test_an_epc_and_uuids_make_a_document_that_reads_and_shows_them():

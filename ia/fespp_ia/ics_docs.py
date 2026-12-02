@@ -1,11 +1,11 @@
 """The ICS International Chronostratigraphic Chart as a document for the RAG,
 written once AT INSTALL TIME into ia/corpus/geologie/ics (git-ignored), from
-the table the application already carries (fespp_on_trame/engine/ics_chart.py,
+the table the application already carries (fesviz/engine/ics_chart.py,
 whose CHART_VERSION the document names). The service never reads the
 application.
 
     python -m fespp_ia.ics_docs /ia/corpus/geologie/ics                       # in the app image
-    python -m fespp_ia.ics_docs /ia/corpus/geologie/ics --chart /repo/fespp_on_trame/engine/ics_chart.py
+    python -m fespp_ia.ics_docs /ia/corpus/geologie/ics --chart /repo/fesviz/engine/ics_chart.py
 
 One Markdown file, cut by the corpus builder on its headings: what the
 chart is and is not (a well top "Hugin Fm" is lithostratigraphy, it is not
@@ -153,12 +153,12 @@ def document(chart):
         "La charte chronostratigraphique internationale de la Commission internationale de stratigraphie"
         " (ICS) découpe le temps géologique en unités emboîtées — éons, ères, périodes, époques (séries),"
         " étages — bornées par des âges en millions d'années (Ma). Ce document donne les"
-        f" {n} unités que l'application connaît (fespp_on_trame/engine/ics_chart.py, charte"
+        f" {n} unités que l'application connaît (fesviz/engine/ics_chart.py, charte"
         f" {chart.CHART_VERSION}) : nom français et anglais, rang, unités parentes, base, sommet et durée.",
         "The ICS International Chronostratigraphic Chart, published by the International Commission on"
         " Stratigraphy, divides geological time into nested units — eons, eras, periods, epochs (series),"
         f" stages — bounded by ages in million years (Ma). This document lists the {n} units the"
-        f" application knows (fespp_on_trame/engine/ics_chart.py, chart {chart.CHART_VERSION}): French"
+        f" application knows (fesviz/engine/ics_chart.py, chart {chart.CHART_VERSION}): French"
         " and English name, rank, parents, base, top and duration.",
 
         "## Du temps, pas de la roche (time, not rock)",
@@ -204,9 +204,9 @@ def document(chart):
 
 
 def default_chart_path():
-    """fespp_on_trame/engine/ics_chart.py of the repository this module sits in."""
+    """fesviz/engine/ics_chart.py of the repository this module sits in."""
     ia = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(os.path.dirname(ia), "fespp_on_trame", "engine", "ics_chart.py")
+    return os.path.join(os.path.dirname(ia), "fesviz", "engine", "ics_chart.py")
 
 
 def load_chart(path=None):
@@ -216,7 +216,7 @@ def load_chart(path=None):
     absent."""
     if path is None:
         try:
-            from fespp_on_trame.engine import ics_chart
+            from fesviz.engine import ics_chart
             return ics_chart
         except ImportError:
             path = default_chart_path()
@@ -229,7 +229,7 @@ def load_chart(path=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Write the ICS chart, from the application's table, as a document for the RAG.")
     ap.add_argument("out", help="ia/corpus/geologie/ics")
-    ap.add_argument("--chart", help="the ics_chart.py to read when fespp_on_trame is not importable"
+    ap.add_argument("--chart", help="the ics_chart.py to read when fesviz is not importable"
                                     " (default: the one of this repository)")
     a = ap.parse_args(argv)
     chart = load_chart(a.chart)

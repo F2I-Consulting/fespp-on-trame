@@ -1,5 +1,5 @@
 """Vector properties through the value seam
-(fespp_on_trame.engine.property_values.reduce_components / component_choice).
+(fesviz.engine.property_values.reduce_components / component_choice).
 
 A property with several values per element reaches the app as an (n, c)
 VTK array; every analysis consumer must see one value per element: the
@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from fespp_on_trame.engine.property_values import (
+from fesviz.engine.property_values import (
     component_choice, reduce_components,
 )
 
@@ -69,7 +69,7 @@ class TestComponentLabel:
 
     def _tree(self, count="3"):
         from tests.unit.fake_assembly import FakeDataAssembly
-        from fespp_on_trame.engine.tree import Tree
+        from fesviz.engine.tree import Tree
         asm = FakeDataAssembly()
         grid = asm.add_node_with_attrs("_grid", 0, title="G", type="IjkGrid",
                                        typeCode="2")
@@ -79,19 +79,19 @@ class TestComponentLabel:
         return Tree(asm), asm.GetNodePath(vec)
 
     def test_magnitude_says_nothing(self):
-        from fespp_on_trame.engine.property_values import component_label
+        from fesviz.engine.property_values import component_label
         tree, path = self._tree()
         assert component_label(_State(), tree, path) == ""
 
     def test_a_vector_is_named_x_y_z(self):
-        from fespp_on_trame.engine.property_values import component_label
+        from fesviz.engine.property_values import component_label
         tree, path = self._tree("3")
         for i, name in enumerate(("X", "Y", "Z")):
             st = _State(ui_vector_component={path: i})
             assert component_label(st, tree, path) == name
 
     def test_a_symmetric_tensor_is_named_xx_yy_zz_xy_yz_xz(self):
-        from fespp_on_trame.engine.property_values import component_label
+        from fesviz.engine.property_values import component_label
         tree, path = self._tree("6")
         names = ("XX", "YY", "ZZ", "XY", "YZ", "XZ")
         for i, name in enumerate(names):
@@ -99,13 +99,13 @@ class TestComponentLabel:
             assert component_label(st, tree, path) == name
 
     def test_anything_else_is_numbered(self):
-        from fespp_on_trame.engine.property_values import component_label
+        from fesviz.engine.property_values import component_label
         tree, path = self._tree("4")
         st = _State(ui_vector_component={path: 2})
         assert component_label(st, tree, path) == "Component 2"
 
     def test_labelled_suffixes_after_a_middle_dot(self):
-        from fespp_on_trame.engine.property_values import labelled
+        from fesviz.engine.property_values import labelled
         tree, path = self._tree("3")
         st = _State(ui_vector_component={path: 0})
         assert labelled(st, tree, path, "velocity") == "velocity · X"
@@ -114,7 +114,7 @@ class TestComponentLabel:
     def test_axis_key_moves_with_the_component_only(self):
         # what the plotly uirevision keys are built on: the same value for
         # the magnitude spelled or unspelled, another for a component
-        from fespp_on_trame.engine.property_values import axis_key
+        from fesviz.engine.property_values import axis_key
         _tree, path = self._tree("3")
         plain = axis_key(_State(), path)
         assert plain == axis_key(
@@ -127,7 +127,7 @@ class TestComponentLabel:
         """A time-series / multi-realization leaf: the collector builds it
         itself and copies neither `componentCount` nor `uom` onto it."""
         from tests.unit.fake_assembly import FakeDataAssembly
-        from fespp_on_trame.engine.tree import Tree
+        from fesviz.engine.tree import Tree
         asm = FakeDataAssembly()
         grid = asm.add_node_with_attrs("_grid", 0, title="G", type="IjkGrid",
                                        typeCode="2")
@@ -139,7 +139,7 @@ class TestComponentLabel:
         # the count the Colormap card reads off the array is published with
         # the choice; without it the label would read "Component 1" where
         # the card the component was picked in says "Y"
-        from fespp_on_trame.engine.property_values import component_label
+        from fesviz.engine.property_values import component_label
         for node_type in ("TimeSeries", "MultiRealization",
                           "MultiRealizationTimeSeries"):
             tree, path = self._grouped_tree(node_type)
@@ -148,7 +148,7 @@ class TestComponentLabel:
             assert component_label(st, tree, path) == "Y", node_type
 
     def test_the_live_count_wins_over_the_assembly(self):
-        from fespp_on_trame.engine.property_values import component_label
+        from fesviz.engine.property_values import component_label
         tree, path = self._tree("3")
         st = _State(ui_vector_component={path: 3},
                     ui_vector_component_count={path: 6})
@@ -160,7 +160,7 @@ class TestLabelsCarryTheComponent:
 
     def _fixture(self):
         from tests.unit.fake_assembly import FakeDataAssembly
-        from fespp_on_trame.engine.tree import Tree
+        from fesviz.engine.tree import Tree
         asm = FakeDataAssembly()
         grid = asm.add_node_with_attrs("_grid", 0, title="G", type="IjkGrid",
                                        typeCode="2")
@@ -171,13 +171,13 @@ class TestLabelsCarryTheComponent:
         return Tree(asm), path, _State(ui_vector_component={path: 1})
 
     def test_crossplot_axis_title(self):
-        from fespp_on_trame.engine import crossplot_dispatch
+        from fesviz.engine import crossplot_dispatch
         tree, path, st = self._fixture()
         assert crossplot_dispatch._axis_title(st, tree, path) == \
             "velocity · Y (m/s)"
 
     def test_compare_row_label_and_chip(self):
-        from fespp_on_trame.engine import compare_dispatch
+        from fesviz.engine import compare_dispatch
         tree, path, st = self._fixture()
         assert compare_dispatch._row_label(st, tree, path, None, None) == \
             "velocity · Y"

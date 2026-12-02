@@ -1,6 +1,6 @@
 # Core (root), IO & Utils
 
-> **Read this first (2026-09-16).** The modules are under `fespp_on_trame/engine/` today (`engine/tree.py`, `engine/selector.py`, `engine/activator.py`, `engine/io/`, `engine/utils/`); the three tree tabs are drawn by the `widgets/tree` widget from `assembly_xml`, and a tick goes through `selected_paths` → `boot._apply_selection` ([[Architecture]] §3a). `numfmt.py` and `csv_export.py` (`engine/utils`) are the server-side twins of `widgets/_shared/numfmt.js` and `csvexport.js`.
+> **Read this first (2026-09-16).** The modules are under `fesviz/engine/` today (`engine/tree.py`, `engine/selector.py`, `engine/activator.py`, `engine/io/`, `engine/utils/`); the three tree tabs are drawn by the `widgets/tree` widget from `assembly_xml`, and a tick goes through `selected_paths` → `boot._apply_selection` ([[Architecture]] §3a). `numfmt.py` and `csv_export.py` (`engine/utils`) are the server-side twins of `widgets/_shared/numfmt.js` and `csvexport.js`.
 
 ## Overview
 
@@ -10,7 +10,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/selector.py`
+### `fesviz/engine/selector.py`
 **Responsibility.** Translates the per-tab `ui_select_node_*` checkbox ID lists into assembly paths and writes the concatenated result into `state.fespp_data_selectors`. Also creates/destroys the per-kind companion objects (`Wellhead`, `TimeSeries`) tied to specific node kinds in the current selection.
 
 **Key classes / functions.**
@@ -34,7 +34,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/timeseries.py`
+### `fesviz/engine/timeseries.py`
 **Responsibility.** Companion object for a `TimeSeries` tree node. Locks the property's color LUT range to the series' `(minvalue, maxvalue)` so the colormap is comparable across timesteps, and refreshes `state.ui_time_label` from the current ParaView TimeKeeper value.
 
 **Key classes / functions.**
@@ -55,7 +55,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/wellhead.py`
+### `fesviz/engine/wellhead.py`
 **Responsibility.** Renders a flagpole text label at the MD datum of a `WellboreTrajectory`, colored from the wellbore's `colorRGB` when available.
 
 **Key classes / functions.**
@@ -78,7 +78,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/activator.py`
+### `fesviz/engine/activator.py`
 **Responsibility.** Reacts to active-node changes in the three trees (`ui_active_node_reservoir/surface/well`), updates the Attributes panel + LUT/PWF/scalar-bar for the active node, and re-applies ColorBy when the per-rep "eye" is open. It deliberately does NOT own ColorBy itself — that is owned by `state.ui_active_array_by_rep` (the eye state); this class only refreshes panel state and re-applies coloring as a side effect.
 
 **Per-tab scoping & projection.** Each tab's activation path writes ONLY its own `ui_active_node_<tab>_*` scoped set; the legacy shared vars every colour consumer reads (`active_color_array_name` / `active_property_kind` / `active_representation_path` / `active_color_array_path` / `active_representation_has_properties`) are re-computed from the VISIBLE tab's set by the module-level `project_shared_from_tab()` (also fired by a `@state.change("tab")` watcher, re-firing `update_color_editor` when the projected array changes so COE/categorical panels repopulate on tab return). Another tab's activity can therefore never clobber what the displayed tab's panels show; explicit `update_color_editor` calls in the activation paths are guarded on `state.tab == tab` for the same reason. Additional reservoir-side rules: a **BlockedWellbore** activation remaps the reservoir rep to its supporting grid (thresholds/slicers panels stay bound to the grid, read-only); `ui_active_node_reservoir_pending` publishes "selected but not loaded yet" (recomputed by `refresh_active()` after every load); the reservoir array name is best-effort seeded from the sanitized node title at activation, then upgraded to the array actually found on the data by the editor refresh.
@@ -119,7 +119,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/tree.py`
+### `fesviz/engine/tree.py`
 **Responsibility.** Wraps the C++-built `vtkDataAssembly` and exposes Python lookup helpers. `set_tree()` re-parses the live assembly into the three Trame state lists (`ui_subtree_reservoir/surface/well`); everything else is read-only navigation.
 
 **Key classes / functions.**
@@ -147,7 +147,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/app/io/http_download.py`
+### `fesviz/app/io/http_download.py`
 **Responsibility.** Stream-download a single remote file into a directory and return the saved path.
 
 **Key classes / functions.**
@@ -164,7 +164,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/io/session_hooks.py`
+### `fesviz/engine/io/session_hooks.py`
 **Responsibility.** Trame client-session lifecycle accounting: counts connected clients and drops the shared upload temp directory when the last one disconnects.
 
 **Key classes / functions.**
@@ -182,7 +182,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/io/temp_dir.py`
+### `fesviz/engine/io/temp_dir.py`
 **Responsibility.** Process-level boot side effects for file uploads: create the shared temp directory, register cleanup on shutdown signals/atexit, and tune the process for multi-GB EPC uploads.
 
 **Key classes / functions.**
@@ -203,7 +203,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/io/upload_endpoint.py`
+### `fesviz/engine/io/upload_endpoint.py`
 **Responsibility.** Registers an aiohttp HTTP multipart endpoint (`/upload` and `/paraview/upload`) for uploading large EPC+H5 files into the shared temp dir and loading each EPC under the loading veil, saying what the import did NOT do; also resolves the per-session upload URL prefix. Transfer progress is the widget's own (`xhr.upload.onprogress`), not server state.
 
 **Key classes / functions.**
@@ -228,7 +228,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/io/read_report.py`
+### `fesviz/engine/io/read_report.py`
 **Responsibility.** What the reader said about a read, in the user's words. FESPP logs through vtkLogger and never raises, and it logs at ONE level two different things: the whole file refused (`FESAPI error loading '…'`, `Unknown error loading`, `Error loading EPC`, `Unknown fatal error loading EPC` — `ResqmlDataRepositoryToVtkPartitionedDataSetCollection::addFile` / `vtkEPCCollector::GetAllFiles`) and one object it could not map, skipped so the rest still loads (`Skipping representation / wellbore trajectory / blocked wellbore uuid=…`, `[BW DIAG] …`). Before this module the first error logged during `add_file` went red as "Failed to read 'x.epc': Skipping representation uuid=…" on a file that WAS read, with the server's temp path in it. Pure functions over the entries `capture_vtk_messages` yields; no ParaView.
 
 **Key functions.**
@@ -241,7 +241,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/app/utils/search_node.py`
+### `fesviz/app/utils/search_node.py`
 **Responsibility.** Stateless recursive lookups over a **flat/nested plain-dict tree** (the `ui_subtree_*`-style dicts), independent of the `vtkDataAssembly`.
 
 **Key classes / functions.**
@@ -263,24 +263,24 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/utils/numfmt.py` — the one number rule (2026-09-11)
+### `fesviz/engine/utils/numfmt.py` — the one number rule (2026-09-11)
 **Responsibility.** How a number is written ON SCREEN, everywhere: four significant digits (ties away from zero on the exact binary value, `Decimal` + `ROUND_HALF_UP`), scientific notation when the ROUNDED value leaves [1e-3, 1e6] (`1.2e-14`, `3.4e+12`, no zero-padded exponent), a thin space (U+2009) between thousands (`1 235`, `1 000 000`), a point as the decimal separator, an en dash for a missing value (`None`, NaN, an empty string), `∞` / `-∞`. `fmt(v)` = a measured quantity; `fmt_int(v)` = a count (every digit, grouped, never scientific); `fmt_pct(fraction)` = `12.35 %` (NBSP before the sign); `fmt_fixed(v, decimals)` = coordinates, depths, contacts (fixed decimals, grouped, never scientific); `unit_power(uom, power, ascii=False)` = the unit a statistic is in (`m3/m3`, `(m3/m3)²`, ASCII `(m3/m3)^2` for a CSV header); the power each descriptive statistic carries (a variance is in unit², M3 in unit³, counts / skewness / kurtosis none) is `STAT_UNIT_POWER` in `widgets/_shared/numfmt.js`, read where the matrix is written. A string that is not a number is a label and comes back unchanged. Pure, no ParaView. The SAME rule lives in `widgets/_shared/numfmt.js` (`fmt`, `fmtInt`, `fmtPct`, `fmtFixed`, `fmtPlain` — no grouping, for an editable input — `parseNum`, `unitPower`), imported by relative path from every widget; the eight worked examples of the contract are pinned in both `tests/unit/test_numfmt.py` and the browser spec `11-numbers`. Excluded, with reason: file sizes (`UploadFile.vue`), Plotly tick labels (charts, not tables), the harness logs (`tests/visual/runner/scenario.py`), the well-log zoom factor (`×1.5`, a magnification). The 3D colour bar is drawn by ParaView from a printf format: `SCALAR_BAR_RANGE_FORMAT = "%.4g"` (set on every `GetScalarBar` site — `pdc_scene._sync_scalar_bar`, `source_resolver`, `active_array`, `ijkgrid`) gives its two range labels the same four significant digits as the Colormap card beside it (`0.28`, not `2.8e-01`), without the thousands grouping and with printf's own switch to an exponent. At the extremes both rules agree: the JS writes the largest doubles as they are (`1.798e+308`, where `toPrecision` overflows) and `fmtFixed` keeps every digit from 1e21 (where `toFixed` would switch to an exponent). Depths are positions, not measured quantities: the zones table, the marker and stratigraphic-band tooltips and the Log ↔ Grid zone tooltip write them with `fmtFixed(v, 2)` (`1 600.57`, not `1 601`). **A category code is an identifier, not a quantity**: it prints as `str(int(code))`, ungrouped. CSV exports never go through here — they carry the raw values (`csv_export`).
 
 **Consumers.** The pick readout and cursor coordinates in boot, `health_dispatch` (bounds in the range messages, `utm_sanity`), `distribution_dispatch` (the NaN badge's `meta.text`), `crossplot_dispatch` (the lasso count), `categories.label_of`.
 
 ---
 
-### `fespp_on_trame/engine/utils/csv_export.py` — exports carry their provenance (2026-09-11)
-**Responsibility.** Every CSV that leaves the app: RAW values (`cell(v)` = the shortest round-trip decimal, `repr`, exponent without a leading zero; an int's full digits; `true` / `false`; `n/a` for `None` or NaN = could not be evaluated; an empty cell = does not apply; text `escape`d when it holds a comma, a quote or a newline), the unit named ONCE in the column header (`column(name, uom, power)` → `min (m3/m3)`, `variance ((m3/m3)^2)`, `cells`), and a comment block first (`header_lines(kind, fields)` → `# fespp-on-trame <version> - <kind>`, `# date: YYYY-MM-DD HH:MM`, one `# key: value` per field, `# n/a = not available` last). `render(header, columns, rows)` = the whole file; `slug` / `file_name(kind, *parts)` = a dated name (`statistics_Total_Porosity_2026-09-11.csv`); `payload(kind, fields, *name_parts)` = the `{name, header}` pair a WIDGET reads, `EMPTY_PAYLOAD` = `{"name": "", "header": []}` (never null: a widget reads `.header.length` off it). The server-rendered panels get the whole text (`distribution_dispatch.csv_for` → `{name, text}` for `utils.download`); the table widgets get the name and the header and write the rows themselves from their raw props through `widgets/_shared/csvexport.js` (`csvCell`, `rawCell`, `csvColumn`, `buildCsv`, `csvMeta` — a plain name plus a header line saying the provenance is missing when the server sent none, so nothing is silent — and the one `handOver`: the clipboard when the browser offers one, else a Blob download, the button reading `Copied` / `Downloaded` / `Export failed — select the table and copy it`). The panel's unit choice, sorting and rounding are display only: Volumetrics exports cubic metres whatever the select says, the Statistics view exports every metric raw. The XML copy of the XML viewer stays verbatim (an XML file must remain the object's bytes; its provenance is inside it). Unit: `tests/unit/test_csv_export.py`; browser: `09-exports`, `13-zones-export`, `14-compare-export`.
+### `fesviz/engine/utils/csv_export.py` — exports carry their provenance (2026-09-11)
+**Responsibility.** Every CSV that leaves the app: RAW values (`cell(v)` = the shortest round-trip decimal, `repr`, exponent without a leading zero; an int's full digits; `true` / `false`; `n/a` for `None` or NaN = could not be evaluated; an empty cell = does not apply; text `escape`d when it holds a comma, a quote or a newline), the unit named ONCE in the column header (`column(name, uom, power)` → `min (m3/m3)`, `variance ((m3/m3)^2)`, `cells`), and a comment block first (`header_lines(kind, fields)` → `# FESVIZ <version> - <kind>`, `# date: YYYY-MM-DD HH:MM`, one `# key: value` per field, `# n/a = not available` last). `render(header, columns, rows)` = the whole file; `slug` / `file_name(kind, *parts)` = a dated name (`statistics_Total_Porosity_2026-09-11.csv`); `payload(kind, fields, *name_parts)` = the `{name, header}` pair a WIDGET reads, `EMPTY_PAYLOAD` = `{"name": "", "header": []}` (never null: a widget reads `.header.length` off it). The server-rendered panels get the whole text (`distribution_dispatch.csv_for` → `{name, text}` for `utils.download`); the table widgets get the name and the header and write the rows themselves from their raw props through `widgets/_shared/csvexport.js` (`csvCell`, `rawCell`, `csvColumn`, `buildCsv`, `csvMeta` — a plain name plus a header line saying the provenance is missing when the server sent none, so nothing is silent — and the one `handOver`: the clipboard when the browser offers one, else a Blob download, the button reading `Copied` / `Downloaded` / `Export failed — select the table and copy it`). The panel's unit choice, sorting and rounding are display only: Volumetrics exports cubic metres whatever the select says, the Statistics view exports every metric raw. The XML copy of the XML viewer stays verbatim (an XML file must remain the object's bytes; its provenance is inside it). Unit: `tests/unit/test_csv_export.py`; browser: `09-exports`, `13-zones-export`, `14-compare-export`.
 
 ---
 
-### `fespp_on_trame/engine/utils/categories.py` — category labels (2026-09-11)
+### `fesviz/engine/utils/categories.py` — category labels (2026-09-11)
 **Responsibility.** The NAMES behind a categorical property's codes, for every output that used to print the code: `labels_for(tree, array_path, vtk_name=None, reader=None) -> {code: name}` — `{}` at once for a derived path, an unknown node or a node whose value type is not `CategoricalProperty` (a `DiscreteProperty` has no names: drogon's `Facies` legitimately shows `0 | 1 | 2 | 5`); else the StringTableLookup read through the fesapi channel FIRST (`lookup_labels`: `repo_query.object_xml` of the property → its `Lookup` uuid → the lookup's `Value` elements with `Key` / `Value` children; any failure or a `ChannelMissing` → `{}`) — the file's lookup is the authority, because the ParaView table is keyed by the bare array name and shared by the session, so two properties of one name (two grids, a second EPC) leave it holding whichever loaded last — then the LUT annotations FESPP wrote on the array (`lut_labels(vtk_name)`, formerly the Thresholds card's own reader in `extract_block` — it creates the array's LUT proxy, the existing Thresholds behaviour). A realization set or a time series node carries no property uuid in its name (`_multireal_<title>`, `_<tsUuid><title>`): the lookup then matches the file's `CategoricalProperty` of that title (`object_uuids` + one `object_xml` round trip), and the LUT fallback tries the realization arrays actually loaded (`<name>_real_<idx>`). `labels_note(tree, array_path, labels)` = `NO_NAMES_NOTE` (`category names not readable for this property: its codes are shown`) for a categorical property whose names could not be read, `""` otherwise — a discrete property has no names to miss; the histogram appends it to its axis title and its CSV header (`# categories:`), the cross-plot to its badge (`colour: …`), Volumetrics to its note (`Region: …`). `label_of(labels, v)` = the name, else the code as an identifier (`"3"`, ungrouped); `array_path_for_vtk_name(tree, rep_path, vtk_name)` = the property node of a rep (widened to the enclosing `GridContainer` in the SolidColor layout) whose VTK name matches. Keys are `int` when the value is integral. **Consumers.** `extract_block.resolve_chain_kind` (the Thresholds card, `reader` = the collector's source from `rep_in_scene`), the cross-plot legend (`name` = the label, `legendgroup` = the code, a stable key), the histogram's discrete axis (`tickvals` / `ticktext`, `meta.categories = [{value, label}]`, always present on a discrete property), the Volumetrics `region` column (the label; `region_code` beside it for the tooltip and the CSV). No arithmetic touched. Unit: `tests/unit/test_categories.py` (the file's lookup wins over the LUT; the LUT when the lookup has nothing; a realization set by title, then by its loaded array; discrete → `{}` even with a lookup; the note). The browser spec `12-categories` runs only with `FESPP_SMOKE_CATEGORY` set (no local file shows a categorical legend) and skips out loud otherwise.
 
 ---
 
-### `fespp_on_trame/engine/utils/color_palette.py`
+### `fesviz/engine/utils/color_palette.py`
 **Responsibility.** Generate visually distinct solid colors for per-representation coloring, keyed by an integer index.
 
 **Key classes / functions.**
@@ -297,7 +297,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/engine/utils/naming.py`
+### `fesviz/engine/utils/naming.py`
 **Responsibility.** Centralized name-sanitization for two *opposite* purposes — finding C++-produced VTK array names vs generating readable ParaView SM proxy registration names.
 
 **Key classes / functions.**
@@ -315,12 +315,12 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/constants.py`
+### `fesviz/constants.py`
 **Responsibility.** Hold a handful of process-wide constants.
 
 **Key classes / functions.**
-- `TRAME_APP_TITLE = "FESPP on TRAME"` — the browser/app title.
-- `SOURCES_PATH = Path(__file__).parent` — the package root directory (`fespp_on_trame/`).
+- `TRAME_APP_TITLE = "FESVIZ"` — the browser/app title.
+- `SOURCES_PATH = Path(__file__).parent` — the package root directory (`fesviz/`).
 - `PUBLIC_PATH = Path("/deploy/public")` — absolute static-assets path (deployment-container-specific).
 
 **State.** None.
@@ -332,7 +332,7 @@ The central data structure is a C++-built `vtkDataAssembly` exposed through `Tre
 
 ---
 
-### `fespp_on_trame/__main__.py`
+### `fesviz/__main__.py`
 **Responsibility.** Process entry point and CLI: parses args, constructs the `App`, initializes the FESPP engine + UI, and (in remote mode) fetches EPC/H5 files before starting the Trame server.
 
 **Key classes / functions.**

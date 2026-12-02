@@ -1,7 +1,7 @@
 """app/core/state_registry: each panel's state family declared once, and
 the sites that seed, wire and close a panel read that declaration."""
-from fespp_on_trame.app import boot
-from fespp_on_trame.app.core import state_registry as reg
+from fesviz.app import boot
+from fesviz.app.core import state_registry as reg
 
 
 def test_every_family_is_consistent():

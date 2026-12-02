@@ -5,8 +5,8 @@ point ids for them, and the split into cell and point ids that the
 ParaView selection is built from."""
 import pytest
 
-from fespp_on_trame.app.scene import selection_sources as ss
-from fespp_on_trame.app.scene.selection import Selection
+from fesviz.app.scene import selection_sources as ss
+from fesviz.app.scene.selection import Selection
 
 vtk_dm = pytest.importorskip("vtkmodules.vtkCommonDataModel")
 vtk_core = pytest.importorskip("vtkmodules.vtkCommonCore")

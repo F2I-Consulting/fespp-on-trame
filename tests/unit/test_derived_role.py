@@ -1,8 +1,8 @@
 """engine/derived_props — a derived property created as an A − B is marked
 a difference, and stays one through an edit that keeps its formula."""
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import derived_props
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import derived_props
+from fesviz.engine.tree import Tree
 
 
 class _State:

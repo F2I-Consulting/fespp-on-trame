@@ -1,9 +1,9 @@
-"""Derive ``fespp_on_trame/assets/pwls40_kinds.json`` from Energistics'
+"""Derive ``fesviz/assets/pwls40_kinds.json`` from Energistics'
 PWLS 4.0 EPC (``eml23_pwls40.epc``: one ``PropertyKind`` part per kind,
 each naming its parent and its quantity class).
 
     python scripts/gen_pwls_kinds.py <path to eml23_pwls40.epc> \
-        fespp_on_trame/assets/pwls40_kinds.json
+        fesviz/assets/pwls40_kinds.json
 
 Plain zipfile and regular expressions, with no fesapi and no schema: the
 parts are small and regular, and a full XML parse of a few thousand of them

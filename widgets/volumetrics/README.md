@@ -1,4 +1,4 @@
-# trame-fespp-volumetrics
+# fesviz-volumetrics
 
 The Volumetrics card of one 3D view: GRV → NRV → PV → HCPV per fluid zone
 and region from the grid's own properties — and, with the surface factors,

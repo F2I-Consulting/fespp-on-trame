@@ -1,4 +1,4 @@
-"""Tests for the bins of a histogram (fespp_on_trame.engine.distribution_dispatch).
+"""Tests for the bins of a histogram (fesviz.engine.distribution_dispatch).
 
 `_apply_norm` must accept `widths` as a plain list: the discrete path
 passes one, and an int times a list is list repetition, not a product.
@@ -7,7 +7,7 @@ Also covered: diverging bar colours for a difference.
 import numpy as np
 import pytest
 
-from fespp_on_trame.engine.distribution_dispatch import (
+from fesviz.engine.distribution_dispatch import (
     _NORM_COUNT, _NORM_DENSITY, _NORM_PROBABILITY, _apply_norm,
 )
 
@@ -33,8 +33,8 @@ class TestApplyNorm:
 
 # ---- a difference reads on a diverging scale --------------------------------
 
-from fespp_on_trame.engine import distribution_dispatch as dd
-from fespp_on_trame.engine.utils.color_palette import (
+from fesviz.engine import distribution_dispatch as dd
+from fesviz.engine.utils.color_palette import (
     DIVERGING_NEG, DIVERGING_POS, DIVERGING_ZERO)
 
 

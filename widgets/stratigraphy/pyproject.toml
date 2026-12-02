@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-stratigraphy"
+name = "fesviz-stratigraphy"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: a stratigraphic column (RESQML column ranks, read-only)"
+description = "Decoupled widget: a stratigraphic column (RESQML column ranks, read-only)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_stratigraphy/**/*.py",
-    "/trame_fespp_stratigraphy/**/*.js",
-    "/trame_fespp_stratigraphy/**/*.css",
+    "/fesviz_stratigraphy/**/*.py",
+    "/fesviz_stratigraphy/**/*.js",
+    "/fesviz_stratigraphy/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_stratigraphy"]
+packages = ["fesviz_stratigraphy"]
 artifacts = [
-    "trame_fespp_stratigraphy/module/serve/*.js",
-    "trame_fespp_stratigraphy/module/serve/*.css",
+    "fesviz_stratigraphy/module/serve/*.js",
+    "fesviz_stratigraphy/module/serve/*.css",
 ]

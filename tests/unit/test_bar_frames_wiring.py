@@ -1,6 +1,6 @@
 """app/views/frames.keep_bars_sized: a view's colour bars sized before each frame of a drag, put back on release;
 the other representations of the view left alone."""
-from fespp_on_trame.app.views import frames
+from fesviz.app.views import frames
 
 
 class _Rep:

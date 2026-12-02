@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-embed"
+name = "fesviz-embed"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: what a page that embeds FesTrame says to it, and hears back (postMessage)"
+description = "Decoupled widget: what a page that embeds FESVIZ says to it, and hears back (postMessage)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_embed/**/*.py",
-    "/trame_fespp_embed/**/*.js",
-    "/trame_fespp_embed/**/*.css",
+    "/fesviz_embed/**/*.py",
+    "/fesviz_embed/**/*.js",
+    "/fesviz_embed/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_embed"]
+packages = ["fesviz_embed"]
 artifacts = [
-    "trame_fespp_embed/module/serve/*.js",
-    "trame_fespp_embed/module/serve/*.css",
+    "fesviz_embed/module/serve/*.js",
+    "fesviz_embed/module/serve/*.css",
 ]

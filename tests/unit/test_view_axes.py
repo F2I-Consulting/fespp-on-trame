@@ -1,5 +1,5 @@
 """engine/view_axes: one rule for the realization a view shows."""
-from fespp_on_trame.engine import realization_dispatch, view_axes
+from fesviz.engine import realization_dispatch, view_axes
 
 
 class _State:

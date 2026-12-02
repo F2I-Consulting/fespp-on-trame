@@ -1,6 +1,6 @@
 """The OSDU explorer's search (engine/osdu_explorer): the inventory read off
 the facade, the terms of the search box, and the ranking with its reasons."""
-from fespp_on_trame.engine import osdu_explorer as ex
+from fesviz.engine import osdu_explorer as ex
 
 ROWS = [
     {"uri": "eml:///dataspace('demo/Volve')", "path": "demo/Volve", "project": "demo", "name": "Volve",

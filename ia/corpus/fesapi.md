@@ -1,16 +1,16 @@
 # fesapi — la bibliothèque
 
-Source : documentation rédigée pour fespp_on_trame à partir des sources du projet fesapi (F2I Consulting, licence Apache-2.0), version 2.14.0.0.
+Source : documentation rédigée pour fesviz à partir des sources du projet fesapi (F2I Consulting, licence Apache-2.0), version 2.14.0.0.
 
 ### Ce qu'est fesapi (what fesapi is)
-fesapi est une bibliothèque C++ open source qui aide un logiciel à importer et exporter des données RESQML, et en partie WITSML et PRODML : XML Energistics par gSOAP, paquet EPC par minizip, tableaux HDF5 par la bibliothèque HDF5 officielle, construction CMake. Dans fespp_on_trame, elle est liée au plugin FESPP, qui lit avec elle les EPC (et, avec fetpapi, les dataspaces ETP) puis en fait des données VTK. Voir RESQML, EPC et HDF5 dans le glossaire.
+fesapi est une bibliothèque C++ open source qui aide un logiciel à importer et exporter des données RESQML, et en partie WITSML et PRODML : XML Energistics par gSOAP, paquet EPC par minizip, tableaux HDF5 par la bibliothèque HDF5 officielle, construction CMake. Dans fesviz, elle est liée au plugin FESPP, qui lit avec elle les EPC (et, avec fetpapi, les dataspaces ETP) puis en fait des données VTK. Voir RESQML, EPC et HDF5 dans le glossaire.
 
-fesapi is an open-source C++ library that helps software import and export RESQML, and partly WITSML and PRODML: Energistics XML via gSOAP, EPC via minizip, HDF5 via the official library, CMake build. In fespp_on_trame it is linked into the FESPP plugin, which reads EPC files (and, with fetpapi, ETP dataspaces) and turns them into VTK data.
+fesapi is an open-source C++ library that helps software import and export RESQML, and partly WITSML and PRODML: Energistics XML via gSOAP, EPC via minizip, HDF5 via the official library, CMake build. In fesviz it is linked into the FESPP plugin, which reads EPC files (and, with fetpapi, ETP dataspaces) and turns them into VTK data.
 
 ### Standards, versions et langages (standards, versions and languages)
-Le dépôt connaît RESQML 2.0.1 et 2.2, EML 2.0 et 2.3, WITSML 2.1 et PRODML 2.3 (EnergisticsStandard) ; setDefaultStandard fixe la version des objets créés. RESQML 2.2 est expérimental (option CMake WITH_RESQML2_2, « à ne pas utiliser en production »). La 2.14.0.0, celle que construit l'image de fespp_on_trame, demande un compilateur C++17. SWIG génère des liaisons Python 3, Java et C# ; un paquet Python est publié sur PyPI : import fesapi, tableaux par fesapi.DoubleArray(n).
+Le dépôt connaît RESQML 2.0.1 et 2.2, EML 2.0 et 2.3, WITSML 2.1 et PRODML 2.3 (EnergisticsStandard) ; setDefaultStandard fixe la version des objets créés. RESQML 2.2 est expérimental (option CMake WITH_RESQML2_2, « à ne pas utiliser en production »). La 2.14.0.0, celle que construit l'image de fesviz, demande un compilateur C++17. SWIG génère des liaisons Python 3, Java et C# ; un paquet Python est publié sur PyPI : import fesapi, tableaux par fesapi.DoubleArray(n).
 
-The repository knows RESQML 2.0.1 and 2.2, EML 2.0 and 2.3, WITSML 2.1 and PRODML 2.3; setDefaultStandard sets the version of created objects. RESQML 2.2 is experimental (WITH_RESQML2_2, "don't use it in production"). Version 2.14.0.0, built by the fespp_on_trame image, needs C++17. SWIG generates Python 3, Java and C# wrappers; a Python package is on PyPI.
+The repository knows RESQML 2.0.1 and 2.2, EML 2.0 and 2.3, WITSML 2.1 and PRODML 2.3; setDefaultStandard sets the version of created objects. RESQML 2.2 is experimental (WITH_RESQML2_2, "don't use it in production"). Version 2.14.0.0, built by the fesviz image, needs C++17. SWIG generates Python 3, Java and C# wrappers; a Python package is on PyPI.
 
 ### Paquet EPC (EpcDocument)
 EpcDocument ouvre un .epc, en verse objets et relations dans un dépôt (deserializeInto rend une chaîne vide, ou le texte des avertissements) ou l'écrit depuis un dépôt (serializeFrom). deserializePartiallyInto ne crée que des objets partiels. Un objet que gSOAP ne valide pas (un genre de propriété hors énumération, par exemple) est ignoré avec un avertissement, sans arrêter le chargement. Les classes Package, FilePart, Relationship et ContentType gèrent le zip.

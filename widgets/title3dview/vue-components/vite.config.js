@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_title3dview",
+      name: "fesviz_title3dview",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_title3dview.${format}.js`,
+      fileName: (format) => `fesviz_title3dview.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_title3dview/module/serve",
+    outDir: "../fesviz_title3dview/module/serve",
     assetsDir: ".",
   },
 });

@@ -1,6 +1,6 @@
 # V2 M1 — engine map (per-view attributes)
 
-Findings from auditing `fespp_on_trame/engine` for the per-view model. The big
+Findings from auditing `fesviz/engine` for the per-view model. The big
 takeaway: **the per-view engine is largely already built** (inherited from the
 earlier multi-view / FesppMultiView work). M1 is mostly *wiring widgets to existing
 per-view state* + one genuinely new piece (per-view z-scale).

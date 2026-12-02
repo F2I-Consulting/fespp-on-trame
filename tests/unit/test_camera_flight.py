@@ -1,7 +1,7 @@
 """app/views/camera: a camera flight ("Center / Zoom the 3D view on") lands on time whatever its frames cost,
 and the views flying are known (their log graphs keep their lay until the landing, as during a drag)."""
-from fespp_on_trame.app.views import camera
-from fespp_on_trame.engine import log_track
+from fesviz.app.views import camera
+from fesviz.engine import log_track
 
 FRAMES, SECONDS = 15, 0.6
 

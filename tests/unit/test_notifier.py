@@ -1,5 +1,5 @@
 """app/core/notifier: one way to tell the reader something (slice 2b)."""
-from fespp_on_trame.app.core.notifier import Notifier
+from fesviz.app.core.notifier import Notifier
 
 
 class _State:

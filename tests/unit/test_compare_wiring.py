@@ -15,24 +15,24 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-import fespp_on_trame
-from fespp_on_trame.app.core.lifecycle import Lifecycle
-from fespp_on_trame.app.features import compare as compare_feature
-from fespp_on_trame.app.features import compare_parts as parts_feature
-from fespp_on_trame.app.features import compare_tree as tree_feature
-from fespp_on_trame.app.scene.panel_trees import PanelTrees
-from fespp_on_trame.engine import cell_weights
-from fespp_on_trame.engine import compare_dispatch as cd
-from fespp_on_trame.engine import compare_tree as ct
-from fespp_on_trame.engine import compare_matrix
-from fespp_on_trame.engine import compare_rows
-from fespp_on_trame.engine import crossplot_dispatch
-from fespp_on_trame.engine import derived_props
-from fespp_on_trame.engine import node_facts
-from fespp_on_trame.engine import stats_dispatch as sd
-from fespp_on_trame.engine import stats_supports
-from fespp_on_trame.engine import tick_confirm
-from fespp_on_trame.engine import view_resources
+import fesviz
+from fesviz.app.core.lifecycle import Lifecycle
+from fesviz.app.features import compare as compare_feature
+from fesviz.app.features import compare_parts as parts_feature
+from fesviz.app.features import compare_tree as tree_feature
+from fesviz.app.scene.panel_trees import PanelTrees
+from fesviz.engine import cell_weights
+from fesviz.engine import compare_dispatch as cd
+from fesviz.engine import compare_tree as ct
+from fesviz.engine import compare_matrix
+from fesviz.engine import compare_rows
+from fesviz.engine import crossplot_dispatch
+from fesviz.engine import derived_props
+from fesviz.engine import node_facts
+from fesviz.engine import stats_dispatch as sd
+from fesviz.engine import stats_supports
+from fesviz.engine import tick_confirm
+from fesviz.engine import view_resources
 from tests.unit.test_compare_rows import _tree
 
 
@@ -297,10 +297,10 @@ def _row_id(app, path, support):
 def test_boot_gives_every_feature_the_names_it_takes():
     """A name missing or left over would stop the application at its start, and
     no other test runs `boot_engine`."""
-    app_dir = Path(fespp_on_trame.__file__).parent / "app"
+    app_dir = Path(fesviz.__file__).parent / "app"
     boot = ast.parse((app_dir / "boot.py").read_text(encoding="utf-8"))
     modules = {a.asname or a.name: a.name for n in ast.walk(boot)
-               if isinstance(n, ast.ImportFrom) and n.module == "fespp_on_trame.app.features"
+               if isinstance(n, ast.ImportFrom) and n.module == "fesviz.app.features"
                for a in n.names}
     checked = 0
     for call in ast.walk(boot):
@@ -320,7 +320,7 @@ def test_boot_gives_every_feature_the_names_it_takes():
 # ---- one view -------------------------------------------------------------------
 
 def _package_file(*names):
-    return Path(fespp_on_trame.__file__).parent.joinpath(*names).read_text(encoding="utf-8")
+    return Path(fesviz.__file__).parent.joinpath(*names).read_text(encoding="utf-8")
 
 
 def test_the_top_bar_has_one_door_to_the_view():
@@ -341,10 +341,10 @@ def test_the_view_is_the_kind_compare_named_statistics():
 
 
 def test_nothing_uses_the_old_statistics_widget():
-    package = Path(fespp_on_trame.__file__).parent
-    users = [p.name for p in package.rglob("*.py") if "trame_fespp_statistics" in p.read_text(encoding="utf-8")]
+    package = Path(fesviz.__file__).parent
+    users = [p.name for p in package.rglob("*.py") if "fesviz_statistics" in p.read_text(encoding="utf-8")]
     assert users == []
-    assert "trame_fespp_statistics" not in (package.parent / "setup" / "apps.yml").read_text(encoding="utf-8")
+    assert "fesviz_statistics" not in (package.parent / "setup" / "apps.yml").read_text(encoding="utf-8")
 
 
 # ---- the widget -------------------------------------------------------------------
@@ -365,11 +365,11 @@ def _compare_source(name):
 
 
 def _bundle(widget):
-    return _widget_source(widget, f"trame_fespp_{widget}", "module", "serve", f"trame_fespp_{widget}.umd.js")
+    return _widget_source(widget, f"fesviz_{widget}", "module", "serve", f"fesviz_{widget}.umd.js")
 
 
 def _every_bundle():
-    bundles = sorted(WIDGETS.glob("*/trame_*/module/serve/*.umd.js"))
+    bundles = sorted(WIDGETS.glob("*/fesviz_*/module/serve/*.umd.js"))
     assert len(bundles) > 20, "the bundles are not built here"
     return [(b.parent.name, b.read_text(encoding="utf-8")) for b in bundles]
 
@@ -1252,7 +1252,7 @@ def _session_road(app, store=(), closed="", said=None):
     """A tick goes the session's own road (app/features/tick_question).
     `store`: the rows a store holds; `closed`: why that store cannot be read
     now; `said`: the list the snackbar's sentences go to."""
-    from fespp_on_trame.app.features import tick_question
+    from fesviz.app.features import tick_question
     noop = lambda *a, **k: None    # noqa: E731
     apply_selection, _ask, ask_tick, _drop, tree_tick = tick_question.register(
         SimpleNamespace(state=app.state, controller=app.c, tree=app.tree,
@@ -1436,7 +1436,7 @@ def test_a_feature_takes_no_name_it_does_not_read(module):
 
 
 def test_closing_the_view_writes_nothing_nobody_reads():
-    from fespp_on_trame.app.core import state_registry
+    from fesviz.app.core import state_registry
     assert "dist_kinds" not in state_registry.COMPARE_PAYLOAD
 
 
@@ -1466,7 +1466,7 @@ def test_the_report_calls_a_view_with_no_title_by_what_the_reader_calls_it():
 def _extracts_feature(monkeypatch):
     """The session's side of the extracts, over proxies that do nothing."""
     from paraview import servermanager
-    from fespp_on_trame.app.features import extracts as feature
+    from fesviz.app.features import extracts as feature
 
     class Proxy:
         SMProxy = None
@@ -1646,7 +1646,7 @@ def test_the_question_says_objects_when_it_counts_more_than_properties():
 def test_the_3d_view_in_use_is_given_the_eye_asked_for_last(app, monkeypatch):
     """An eye brings every property of its kind the session holds, and the 3D
     view in use paints a grid by the last it is given: the one asked for."""
-    from fespp_on_trame.app.views import per_view_state
+    from fesviz.app.views import per_view_state
     p = app.p
     monkeypatch.setattr(per_view_state, "_LIVE", {"view_1"})
     given = []

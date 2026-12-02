@@ -8,7 +8,7 @@ on every change of a var nothing writes any more. `per_view_state.teardown`
 drops the view's keys from trame's table, and boot's panel-closed hook
 drops the panel's.
 """
-from fespp_on_trame.app.views import per_view_state
+from fesviz.app.views import per_view_state
 
 
 class FakeState:

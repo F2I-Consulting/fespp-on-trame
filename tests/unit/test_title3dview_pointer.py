@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WIDGET = ROOT / "widgets" / "title3dview"
 sys.path.insert(0, str(WIDGET))
 
-title3dview = pytest.importorskip("trame_fespp_title3dview.widgets.title3dview")
+title3dview = pytest.importorskip("fesviz_title3dview.widgets.title3dview")
 
 
 def test_the_element_carries_the_pointer_prop_and_event():
@@ -25,7 +25,7 @@ def test_the_element_carries_the_pointer_prop_and_event():
 
 
 def test_the_bundle_carries_the_hand_and_the_mouse():
-    bundle = WIDGET / "trame_fespp_title3dview" / "module" / "serve" / "trame_fespp_title3dview.umd.js"
+    bundle = WIDGET / "fesviz_title3dview" / "module" / "serve" / "fesviz_title3dview.umd.js"
     if not bundle.exists():
         pytest.skip("the widget is not built here (npm run build in vue-components)")
     text = bundle.read_text(encoding="utf-8")
@@ -39,6 +39,6 @@ def test_the_cursor_is_no_longer_a_toolbar_mode():
     for w in sorted((ROOT / "widgets").iterdir()):
         if w.is_dir() and str(w) not in sys.path:
             sys.path.append(str(w))
-    tools_config = pytest.importorskip("fespp_on_trame.app.views.tools_config")
+    tools_config = pytest.importorskip("fesviz.app.views.tools_config")
     MODE_TOOLS = tools_config.MODE_TOOLS
     assert [m["key"] for m in MODE_TOOLS] == ["pick", "frustum"]

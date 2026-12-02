@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from fespp_on_trame.engine import repo_query as rq
+from fesviz.engine import repo_query as rq
 
 
 class _Assembly:
@@ -29,7 +29,7 @@ class _Reader:
 
 
 def _session(files=(), store=()):
-    source_registry = pytest.importorskip("fespp_on_trame.engine.sources.source_registry")
+    source_registry = pytest.importorskip("fesviz.engine.sources.source_registry")
     readers = SimpleNamespace(files=_Reader(files), store=_Reader(store))
     connector = SimpleNamespace(is_connected=False, get_source=lambda: readers.store)
     active = source_registry.ActiveSource(SimpleNamespace(get_source=lambda: readers.files), connector)

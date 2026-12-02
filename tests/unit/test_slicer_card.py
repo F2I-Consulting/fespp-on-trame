@@ -3,8 +3,8 @@
 mode, compiled into a sum of products — the Geometry and the Property
 slicers alike (the PO's manager, 28/10). The players' steps
 (engine/value_sweep.window_steps) close the file."""
-from fespp_on_trame.engine import slicer_card as sc
-from fespp_on_trame.engine import value_sweep as vs
+from fesviz.engine import slicer_card as sc
+from fesviz.engine import value_sweep as vs
 
 EXT = {"i": [0, 9], "j": [0, 19], "k": [0, 4]}
 WHOLE = ("i", "j", "k")

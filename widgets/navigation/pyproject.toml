@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-navigation"
+name = "fesviz-navigation"
 version = "0.2.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: 3D navigation (pivot, framing, axis presets, projection)"
+description = "Decoupled widget: 3D navigation (pivot, framing, axis presets, projection)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_navigation/**/*.py",
-    "/trame_fespp_navigation/**/*.js",
-    "/trame_fespp_navigation/**/*.css",
+    "/fesviz_navigation/**/*.py",
+    "/fesviz_navigation/**/*.js",
+    "/fesviz_navigation/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_navigation"]
+packages = ["fesviz_navigation"]
 artifacts = [
-    "trame_fespp_navigation/module/serve/*.js",
-    "trame_fespp_navigation/module/serve/*.css",
+    "fesviz_navigation/module/serve/*.js",
+    "fesviz_navigation/module/serve/*.css",
 ]

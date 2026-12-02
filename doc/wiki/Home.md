@@ -1,4 +1,4 @@
-# fespp-on-trame — Developer Wiki
+# FESVIZ — Developer Wiki
 
 A [Trame](https://kitware.github.io/trame/) (Vue 3 + websocket) web UI that drives an in-process **ParaView Server**. ParaView loads the **FESPP** C++ plugin (F2I-Consulting), which reads **RESQML/EPC** geoscience data through **FESAPI** and emits VTK multiblock datasets plus a `vtkDataAssembly` describing the object tree.
 

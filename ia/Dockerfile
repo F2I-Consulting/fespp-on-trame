@@ -1,4 +1,4 @@
-# fespp_ia: the local AI service of fespp_on_trame: a gateway (fespp_ia.server)
+# fespp_ia: the local AI service of fesviz: a gateway (fespp_ia.server)
 # in front of llama-server, plus the RAG over the indexed documentation.
 #
 #   docker build -t fespp_ia:cpu  ia                                   (ia\build.ps1)

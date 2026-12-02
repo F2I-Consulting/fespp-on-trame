@@ -6,9 +6,9 @@ for it again; the log view's cursor turns to the nearest row kept."""
 import numpy as np
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import node_facts as nf
-from fespp_on_trame.engine import values_table
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import node_facts as nf
+from fesviz.engine import values_table
+from fesviz.engine.tree import Tree
 
 
 def _world():

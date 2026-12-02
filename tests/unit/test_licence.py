@@ -11,7 +11,7 @@ SPDX = "AGPL-3.0-or-later"
 
 def _about_constants():
     """LICENCE and SOURCE_URL of app/views/about.py, read without importing trame."""
-    tree = ast.parse((ROOT / "fespp_on_trame" / "app" / "views" / "about.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "fesviz" / "app" / "views" / "about.py").read_text(encoding="utf-8"))
     found = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
@@ -40,7 +40,7 @@ def test_about_dialog_says_the_licence_and_links_the_source():
     about = _about_constants()
     assert SPDX in about["LICENCE"]
     assert about["SOURCE_URL"].startswith("https://github.com/F2I-Consulting/")
-    source = (ROOT / "fespp_on_trame" / "app" / "views" / "about.py").read_text(encoding="utf-8")
+    source = (ROOT / "fesviz" / "app" / "views" / "about.py").read_text(encoding="utf-8")
     assert "Apache License 2.0" not in source
 
 

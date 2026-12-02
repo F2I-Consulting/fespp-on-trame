@@ -10,15 +10,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_crossplot",
+      name: "fesviz_crossplot",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_crossplot.${format}.js`,
+      fileName: (format) => `fesviz_crossplot.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_crossplot/module/serve",
+    outDir: "../fesviz_crossplot/module/serve",
     assetsDir: ".",
   },
 });

@@ -10,7 +10,7 @@ import urllib.error
 
 import pytest
 
-from fespp_on_trame.engine import osdu_explorer as ex
+from fesviz.engine import osdu_explorer as ex
 
 
 def test_the_rest_facade_and_the_search_sit_beside_the_etp_endpoint():

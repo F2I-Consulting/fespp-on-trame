@@ -77,7 +77,7 @@ test('Copy CSV downloads the table when the browser has no clipboard, and says s
     'the button says the file was downloaded').toHaveCount(1);
   const lines = (await textOf(file)).split('\n');
   note('csv head: ' + lines[0]);
-  expect(lines[0], 'the CSV starts with its provenance header').toMatch(/^# fespp-on-trame /);
+  expect(lines[0], 'the CSV starts with its provenance header').toMatch(/^# FESVIZ /);
   const columns = lines.find((l) => !l.startsWith('#'));
   note('csv columns: ' + columns);
   expect(columns, 'the column line follows the header').toBe('severity,category,object,path,message,count');
@@ -110,7 +110,7 @@ test('the Statistics view exports a dated CSV with a provenance header', async (
 
   const lines = await downloadMatrix(app, panel);
   note('csv head: ' + lines[0]);
-  expect(lines[0], 'the CSV starts with its provenance header').toMatch(/^# fespp-on-trame /);
+  expect(lines[0], 'the CSV starts with its provenance header').toMatch(/^# FESVIZ /);
   const columns = lines.find((l) => !l.startsWith('#')) || '';
   note('csv columns: ' + columns.slice(0, 80));
   expect(columns, 'the column line names where a row reads, then each measured statistic')

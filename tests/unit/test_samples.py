@@ -1,6 +1,6 @@
 """engine/io/samples: the public samples the Import data dialog offers, asked for by id, each an EPC and its HDF5
 from where the OSDU community publishes them."""
-from fespp_on_trame.engine.io import samples
+from fesviz.engine.io import samples
 
 
 def test_each_sample_is_an_epc_and_its_h5_from_the_osdu_community():

@@ -264,7 +264,7 @@ def test_markdown_rules_todo_skipped_small_file_one_chunk_one_level_down(tmp_pat
     (dev / "CHANGELOG-2026.md").write_text("# Changes\n\n- v2\n", encoding="utf-8")
     (dev / "ARCHITECTURE.md").write_text("# Architecture\n\n## Engine\n\n" + "A sentence. " * 200
                                          + "\n\n## UI\n\n" + "Another. " * 100, encoding="utf-8")
-    rows = list(markdown_chunks(str(tmp_path), "fespp_on_trame", ("doc/dev",), one_level=("doc/dev",)))
+    rows = list(markdown_chunks(str(tmp_path), "fesviz", ("doc/dev",), one_level=("doc/dev",)))
     paths = [r["path"] for r in rows]
     assert "doc/dev/widgets/TODO.md" not in paths and "doc/dev/CHANGELOG-2026.md" not in paths
     toolbar = [r for r in rows if r["path"] == "doc/dev/widgets/toolbar.md"]
@@ -295,7 +295,7 @@ def test_a_glossary_of_bullets_is_one_chunk_per_term(tmp_path):
     assert glossary_entries("# Notes\n\n- **one** — bullet\n\nlots\nof\nprose\nlines\nhere\n", "Notes") is None
     (tmp_path / "wiki").mkdir()
     (tmp_path / "wiki" / "Glossary.md").write_text(text * 3, encoding="utf-8")   # over the small-file size: cut
-    rows = list(markdown_chunks(str(tmp_path), "fespp_on_trame", ("wiki",)))
+    rows = list(markdown_chunks(str(tmp_path), "fesviz", ("wiki",)))
     assert [r["title"] for r in rows][:2] == ["Glossary › RESQML", "Glossary › EPC"]
     assert rows[0]["text"] == "Glossary › RESQML\n\nRESQML — Energistics' XML/HDF5 standard for reservoir models."
 

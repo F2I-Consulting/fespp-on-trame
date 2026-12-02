@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-assistant"
+name = "fesviz-assistant"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: a chat panel that turns a French or English sentence into one command of the host application (custom Vue)"
+description = "Decoupled widget: a chat panel that turns a French or English sentence into one command of the host application (custom Vue)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_assistant/**/*.py",
-    "/trame_fespp_assistant/**/*.js",
-    "/trame_fespp_assistant/**/*.css",
+    "/fesviz_assistant/**/*.py",
+    "/fesviz_assistant/**/*.js",
+    "/fesviz_assistant/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_assistant"]
+packages = ["fesviz_assistant"]
 artifacts = [
-    "trame_fespp_assistant/module/serve/*.js",
-    "trame_fespp_assistant/module/serve/*.css",
+    "fesviz_assistant/module/serve/*.js",
+    "fesviz_assistant/module/serve/*.css",
 ]

@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_upload",
+      name: "fesviz_upload",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_upload.${format}.js`,
+      fileName: (format) => `fesviz_upload.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_upload/module/serve",
+    outDir: "../fesviz_upload/module/serve",
     assetsDir: ".",
   },
 });

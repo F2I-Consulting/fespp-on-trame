@@ -1,4 +1,4 @@
-# trame-fespp-session
+# fesviz-session
 
 The **session door**: save the state of the whole application to a
 `.fespp.json` file on the reader's computer, and open such a file to restore
@@ -12,7 +12,7 @@ or an OSDU/ETP connection) is not in it and is loaded again when the session
 is opened. The dialog guides that: it lists the files the session expects,
 each with its state (missing / loaded / different), and mounts the host's own
 drop zone in its `files` slot so they are dropped without leaving the dialog.
-The file format itself is the host's (`trame_fespp_session/format.py`): the
+The file format itself is the host's (`fesviz_session/format.py`): the
 widget carries the text and never parses it.
 
 ## Contract
@@ -54,7 +54,7 @@ is refused in the dialog, with no event.
 ## Autosave
 
 Each new `autosave.n` with a non-empty `text` is kept in this browser's
-`localStorage` under the key **`fespp-on-trame:session-autosave`**, as
+`localStorage` under the key **`fesviz:session-autosave`**, as
 `{text, saved, views, files}`. The `n` seen at mount is not new, so a state
 replayed on reconnection is not stored again (the same rule as `download`).
 Storage may be blocked or full: every access is guarded, and a refusal is one
@@ -88,5 +88,5 @@ holds an autosave.
 
 ```
 cd vue-components && npm install && npm run build
-# -> trame_fespp_session/module/serve/{*.umd.js, style.css}
+# -> fesviz_session/module/serve/{*.umd.js, style.css}
 ```

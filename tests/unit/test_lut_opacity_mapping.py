@@ -4,8 +4,8 @@ file gives opacities, even all at 1, and VTK then draws the grid in its
 translucent passes (Volve's grid: a frame 5 times slower on the processor)."""
 from types import SimpleNamespace
 
-from fespp_on_trame.engine import categorical_palette
-from fespp_on_trame.engine import luts
+from fesviz.engine import categorical_palette
+from fesviz.engine import luts
 
 FLAT = [0.0, 1.0, 0.5, 0.0, 1.0, 1.0, 0.5, 0.0]
 RAMP = [0.0, 0.0, 0.5, 0.0, 1.0, 1.0, 0.5, 0.0]

@@ -6,8 +6,8 @@ use, never another family's (the PO, 23/11: the Surface tree clicked, the
 Geometry slicer stayed on the Reservoir's Geogrid), and a card opened with
 nothing active has its first row active."""
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.engine import tree_families
-from fespp_on_trame.engine.tree import Tree
+from fesviz.engine import tree_families
+from fesviz.engine.tree import Tree
 
 
 def _world():

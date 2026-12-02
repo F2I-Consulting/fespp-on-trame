@@ -1,5 +1,5 @@
 """engine/utils/runs: cell ids stored as runs in a session file."""
-from fespp_on_trame.engine.utils.runs import from_runs, to_runs
+from fesviz.engine.utils.runs import from_runs, to_runs
 
 
 def test_runs_round_trip_and_merge_neighbours():

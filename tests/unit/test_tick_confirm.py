@@ -4,7 +4,7 @@ One threshold, one wording, whichever tree raised it: a box that appears in
 the Statistics view at eight properties and never in the data tree is a
 surprise, not a habit.
 """
-from fespp_on_trame.engine import compare_dispatch, tick_confirm
+from fesviz.engine import compare_dispatch, tick_confirm
 
 
 class TestTheThreshold:

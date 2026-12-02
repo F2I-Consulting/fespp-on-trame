@@ -15,7 +15,7 @@ would reach the data tree's own dispatchers.
 """
 import inspect
 
-from fespp_on_trame.app.views.widgets import compare_tree, reconcile_tree, welllog_tree
+from fesviz.app.views.widgets import compare_tree, reconcile_tree, welllog_tree
 
 _TREES = (welllog_tree, compare_tree, reconcile_tree)
 
@@ -142,7 +142,7 @@ class TestNoPanelTreeWritesTheSessionNames:
     def test_every_tree_says_why_a_node_has_no_action(self):
         # R16: a right-click is never silent. The data tree is included: a
         # folder, a feature or an interpretation has none of its six actions.
-        from fespp_on_trame.app.views.widgets import data_tree
+        from fesviz.app.views.widgets import data_tree
         for mod in _TREES + (data_tree,):
             src = inspect.getsource(mod)
             assert "context_empty_label=" in src, mod.__name__

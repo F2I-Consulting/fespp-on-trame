@@ -30,6 +30,6 @@ fi
 
 echo -e "$OUTPUT" > "${LAUNCHER_PATH}"
 
-echo "Starting the FesTrame session pool (template + launcher), size ${FESPP_POOL_SIZE:-2}"
+echo "Starting the FESVIZ session pool (template + launcher), size ${FESPP_POOL_SIZE:-2}"
 /opt/paraview/bin/pvpython /deploy/pool/fespp_pool.py template "${LAUNCHER_PATH}" &
 exec python /deploy/pool/fespp_pool.py launcher "${LAUNCHER_PATH}"

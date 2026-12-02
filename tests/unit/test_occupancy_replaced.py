@@ -1,6 +1,6 @@
 """app/scene/occupancy.replaced_rows: the geometries a visible extract stands in for, their eye shown closed in the
 tree (the eye says what is drawn: the extract, not the grid)."""
-from fespp_on_trame.app.scene.occupancy import replaced_rows
+from fesviz.app.scene.occupancy import replaced_rows
 
 
 def test_a_visible_extract_closes_the_eye_of_its_geometry():

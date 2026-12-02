@@ -4,7 +4,7 @@ import pytest
 
 pytest.importorskip("vtkmodules.vtkCommonCore")
 from vtkmodules.util.numpy_support import numpy_to_vtk  # noqa: E402
-from fespp_on_trame.engine import ranges  # noqa: E402
+from fesviz.engine import ranges  # noqa: E402
 
 
 def _arr(values, name="a"):

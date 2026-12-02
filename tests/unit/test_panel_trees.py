@@ -1,7 +1,7 @@
 """app/scene/panel_trees: the one grammar (the PO, 18/10) — checkbox = the
 session's load, eye = in THIS view — and the question an untick asks."""
-from fespp_on_trame.app.scene.panel_trees import PanelTrees
-from fespp_on_trame.engine import tick_confirm
+from fesviz.app.scene.panel_trees import PanelTrees
+from fesviz.engine import tick_confirm
 
 
 def _panel(pt, held):

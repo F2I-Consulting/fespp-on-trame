@@ -5,8 +5,8 @@ import pytest
 
 pytest.importorskip("vtkmodules.vtkRenderingCore")
 
-from fespp_on_trame.engine import diverging_table  # noqa: E402
-from fespp_on_trame.engine.utils.color_palette import DIVERGING_PRESET  # noqa: E402
+from fesviz.engine import diverging_table  # noqa: E402
+from fesviz.engine.utils.color_palette import DIVERGING_PRESET  # noqa: E402
 
 WHITE = 0.865       # the preset's middle grey-white
 # ParaView's "Cool to Warm" as its presets file gives it, from -1 to 1: the presets are read by pvpython,

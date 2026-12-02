@@ -1,4 +1,4 @@
-# trame-fespp-crossplot
+# fesviz-crossplot
 
 Control surface of the Statistics view's cross-plot, mounted bare under that
 view's own bar: the colour-by picker and the log toggles, then the charts. X and

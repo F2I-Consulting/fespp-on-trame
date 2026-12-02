@@ -1,10 +1,10 @@
 # UI — Shell, Widgets and the Charter
 
-> **Scope.** The shell around the dockview (`fespp_on_trame/__main__.py`: the top bar, the import door, the snackbars, the one dialog), the way a **widget** is packaged and wired, and the **charter** every widget is written in — the shared components of `widgets/_shared`, the rules R1–R18 they hold, and the three gates that keep them held (eslint, the browser sweep, strict mode). The panels and cards themselves are on [[UI — Content|UI-Content]].
+> **Scope.** The shell around the dockview (`fesviz/__main__.py`: the top bar, the import door, the snackbars, the one dialog), the way a **widget** is packaged and wired, and the **charter** every widget is written in — the shared components of `widgets/_shared`, the rules R1–R18 they hold, and the three gates that keep them held (eslint, the browser sweep, strict mode). The panels and cards themselves are on [[UI — Content|UI-Content]].
 >
 > The page keeps its file name (`UI-Drawer-Toolbar-Shared`) for the links that point to it; the Vuetify drawer it once described is gone (2026-09).
 
-## 1. The shell (`fespp_on_trame/__main__.py`)
+## 1. The shell (`fesviz/__main__.py`)
 
 A Vuetify `SinglePageLayout` in the F2I theme (primary `#00436D`, accent `#8FC31F`; the same blue is `--fp-accent` in the widgets). It is the only Python-drawn UI left besides the docked trees' frame, and it holds:
 
@@ -40,9 +40,9 @@ Every panel, card, tree and door of the application is a widget: one folder unde
 
 ```
 widgets/<name>/
-  pyproject.toml                      the pip package trame_fespp_<name>
+  pyproject.toml                      the pip package fesviz_<name>
   README.md                           what it shows, its props and events
-  trame_fespp_<name>/
+  fesviz_<name>/
     __init__.py                       __version__
     module/__init__.py                serve / scripts / styles / vue_use — what trame ships
     module/serve/                     the built bundle (committed for most widgets, .gitignored for a few)
@@ -55,7 +55,7 @@ widgets/<name>/
 
 - **Props and events.** `_attr_names` lists the props (`("empty_label", "emptyLabel")` maps the Python keyword to the Vue prop); `_event_names` the events, as tuples for a multi-word one (`("set_mode", "set-mode")`). An event must not bear a prop's name (`texture` prop + `texture` event = "keyword argument repeated" at mount; the event became `set-texture`). A Vue prop must not be named `style` or `class` (reserved).
 - **Build.** `npm run build` in `vue-components` (copy `node_modules` from another widget — the build is offline); vite inlines `_shared/panel.css` into the bundle, so **an edit to `panel.css` or to a shared component means rebuilding every widget that imports it**, or two versions of the sheet ship in the same page.
-- **Wiring.** The module must be enabled **eagerly** in `__main__.py` (`_modules`) — a panel or a card is created after the client has mounted — and the package listed in `setup/apps.yml` (`www_modules`, with the `.module` suffix) for the `www` bake; the Dockerfile installs every `widgets/*/trame_*` by glob. `_check_widget_bundles` fails the boot on a missing bundle; the browser harness fails on an unresolved tag.
+- **Wiring.** The module must be enabled **eagerly** in `__main__.py` (`_modules`) — a panel or a card is created after the client has mounted — and the package listed in `setup/apps.yml` (`www_modules`, with the `.module` suffix) for the `www` bake; the Dockerfile installs every `widgets/*/fesviz_*` by glob. `_check_widget_bundles` fails the boot on a missing bundle; the browser harness fails on an unresolved tag.
 - **The 23 packages**: shell — `upload`, `view-tools` (the vertical toolbar), `view-card` (the floating card frame); trees — `tree`; cards — `attributes`, `colormap`, `slicers`, `thresholds`, `volumetrics`, `timereal`, `display`, `navigation`, `camlink`, `globe`; panels — `compare`, `crossplot`, `welllog`, `reconcile`, `health`, `xmlviewer`, `stratigraphy`, `calculator`. Plus the third-party `trame_plotly` (the figures), `trame_color_opacity_editor` (the Colormap card's node graph) and `ptc` (the Camera card).
 - **Mounted by Python, drawn by Vue.** The mount binds each prop to a state var (`data=("ui_reconcile", {})`, an expression `(f"ui_tool_target__{vid}['slicers']",)`) and each event to a controller (`set=(ctrl.compare_set, "[$event[0], $event[1]]")`) or a state write (`select="ui_strati_selected = $event"`); the host's own widgets (a plotly figure, the colour editor) go in the widget's default slot. A value with double quotes goes through a state var, never an inline attribute.
 

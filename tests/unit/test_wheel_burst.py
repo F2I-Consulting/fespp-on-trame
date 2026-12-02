@@ -1,4 +1,4 @@
-from fespp_on_trame.engine.wheel_burst import WheelBursts
+from fesviz.engine.wheel_burst import WheelBursts
 
 
 def test_first_notch_starts_the_burst_the_next_do_not():

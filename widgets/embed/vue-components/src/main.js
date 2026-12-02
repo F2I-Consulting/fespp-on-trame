@@ -1,15 +1,15 @@
 /*
- * trame_fespp_embed — the page that embeds FesTrame in an iframe talks to it
+ * fesviz_embed — the page that embeds FESVIZ in an iframe talks to it
  * by postMessage, with the session documents of the API (S4, 21/10).
  *
  * Heard (window.message, from an origin the options allow):
- *   { festrame: "apply", document: {...} }   -> the server's session_apply_doc
- *   { festrame: "state" }                    -> the server's session_state
+ *   { fesviz: "apply", document: {...} }   -> the server's session_apply_doc
+ *   { fesviz: "state" }                    -> the server's session_state
  * Said, to the parent, to the origin that spoke (or any when every origin
  * is allowed):
- *   { festrame: "ready" }                    once the trame client is up
- *   { festrame: "status", status }           the Session door's status, on change
- *   { festrame: "state", state }             the session as one document, on change
+ *   { fesviz: "ready" }                    once the trame client is up
+ *   { fesviz: "status", status }           the Session door's status, on change
+ *   { fesviz: "state", state }             the session as one document, on change
  *
  * `window.trame` is trame-client's handle on the page: trigger() reaches a
  * controller, state.watch() follows a state variable.
@@ -30,13 +30,13 @@ export function install(app, options = {}) {
 
   window.addEventListener("message", (event) => {
     const m = event.data;
-    if (!m || typeof m !== "object" || m.festrame === undefined) return;
+    if (!m || typeof m !== "object" || m.fesviz === undefined) return;
     if (!allowed(event.origin)) return;
     if (!any) speaker = event.origin;
     const trame = window.trame;
     if (!trame) return;
-    if (m.festrame === "apply") trame.trigger("session_apply_doc", [m.document || {}]);
-    else if (m.festrame === "state") trame.trigger("session_state", []);
+    if (m.fesviz === "apply") trame.trigger("session_apply_doc", [m.document || {}]);
+    else if (m.fesviz === "state") trame.trigger("session_state", []);
   });
 
   // the client is up a little after the plugin installs: wait for it
@@ -46,9 +46,9 @@ export function install(app, options = {}) {
       setTimeout(start, 100);
       return;
     }
-    trame.state.watch(["ui_session_status"], (status) => { if (status && status.phase) post({ festrame: "status", status }); });
-    trame.state.watch(["ui_session_state"], (state) => { if (state && state.schema) post({ festrame: "state", state }); });
-    post({ festrame: "ready" });
+    trame.state.watch(["ui_session_status"], (status) => { if (status && status.phase) post({ fesviz: "status", status }); });
+    trame.state.watch(["ui_session_state"], (state) => { if (state && state.schema) post({ fesviz: "state", state }); });
+    post({ fesviz: "ready" });
   };
   start();
 }

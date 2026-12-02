@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_camlink",
+      name: "fesviz_camlink",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_camlink.${format}.js`,
+      fileName: (format) => `fesviz_camlink.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_camlink/module/serve",
+    outDir: "../fesviz_camlink/module/serve",
     assetsDir: ".",
   },
 });

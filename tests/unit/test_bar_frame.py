@@ -1,6 +1,6 @@
 """engine/bar_frame: a colour bar keeps its size on screen in the half-resolution frames of a drag, and its sizes
 at rest come back on release."""
-from fespp_on_trame.engine.bar_frame import BarFrames, sized_for_frame
+from fesviz.engine.bar_frame import BarFrames, sized_for_frame
 
 
 class _Bar:

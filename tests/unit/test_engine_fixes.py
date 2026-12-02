@@ -20,12 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "widgets" / "assistant"))
 
 from tests.unit.fake_assembly import FakeDataAssembly  # noqa: E402
-from fespp_on_trame.app import assistant_host, session_host  # noqa: E402
-from fespp_on_trame.app.session_host import FesppSessionHost  # noqa: E402
-from fespp_on_trame.app.views import camera  # noqa: E402
-from fespp_on_trame.engine import stats_dispatch  # noqa: E402
-from fespp_on_trame.engine.tree import Tree  # noqa: E402
-from trame_fespp_assistant import controller as assistant_controller  # noqa: E402
+from fesviz.app import assistant_host, session_host  # noqa: E402
+from fesviz.app.session_host import FesppSessionHost  # noqa: E402
+from fesviz.app.views import camera  # noqa: E402
+from fesviz.engine import stats_dispatch  # noqa: E402
+from fesviz.engine.tree import Tree  # noqa: E402
+from fesviz_assistant import controller as assistant_controller  # noqa: E402
 
 
 def _compiled(path, name, namespace=None, imports=False):
@@ -53,7 +53,7 @@ def _grid_with_porosity():
 def test_a_view_with_no_visible_source_resolves_to_nothing(monkeypatch):
     """A view whose displays of the representation are all hidden."""
     from trame.app import get_server
-    from fespp_on_trame.engine import drawn_cells, view_resources
+    from fesviz.engine import drawn_cells, view_resources
     tree, poro = _grid_with_porosity()
     rep = stats_dispatch._rep_path_for_array_path(tree, poro)
     monkeypatch.setattr(view_resources, "pv_view_of", lambda vid: SimpleNamespace(ViewTime=0.0))
@@ -72,7 +72,7 @@ def test_a_view_with_no_visible_source_resolves_to_nothing(monkeypatch):
 
 # ------------------------------------------------ the address-space limit at boot
 GIB = 1024 ** 3
-_TEMP_DIR = ROOT / "fespp_on_trame" / "engine" / "io" / "temp_dir.py"
+_TEMP_DIR = ROOT / "fesviz" / "engine" / "io" / "temp_dir.py"
 
 
 class _FakeResource:
@@ -185,8 +185,8 @@ class _Views:
 
 
 def _session_host(views):
-    from fespp_on_trame.app.scene.cards import Cards
-    from fespp_on_trame.app.views.tools_config import MODE_TOOLS
+    from fesviz.app.scene.cards import Cards
+    from fesviz.app.views.tools_config import MODE_TOOLS
     state = _FakeState()
     server = SimpleNamespace(state=state, controller=_AnyController(),
                              context=SimpleNamespace(multi_view=_Views(views), tree=None,
@@ -250,7 +250,7 @@ def test_the_software_rendering_hint_points_at_the_readme(capsys):
     view = SimpleNamespace(GetClientSideObject=lambda: SimpleNamespace(
         GetRenderWindow=lambda: window))
     remembered = []
-    say = _compiled(ROOT / "fespp_on_trame" / "app" / "views" / "view_manager.py",
+    say = _compiled(ROOT / "fesviz" / "app" / "views" / "view_manager.py",
                     "_say_render_backend",
                     {"_BACKEND": [], "sys": sys,
                      "pvsimple": SimpleNamespace(Render=lambda view=None: None),

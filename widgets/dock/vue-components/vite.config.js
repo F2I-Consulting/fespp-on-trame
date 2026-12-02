@@ -5,15 +5,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_dock",
+      name: "fesviz_dock",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_dock.${format}.js`,
+      fileName: (format) => `fesviz_dock.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_dock/module/serve",
+    outDir: "../fesviz_dock/module/serve",
     assetsDir: ".",
   },
 });

@@ -1,6 +1,6 @@
 """Stub the runtime dependencies (trame, ParaView) for the unit tests.
 
-The fespp_on_trame modules import `trame`, and some import
+The fesviz modules import `trame`, and some import
 `paraview.simple`, at module level, so they cannot be imported in a plain
 Python test run. This file installs minimal stubs in sys.modules before
 pytest starts collecting, so those imports resolve without ImportError.
@@ -44,9 +44,9 @@ def _install_trame_stubs():
         "trame_server",
         # Vendored widgets: the panel builders (app/views/**) import them at
         # module level, and they are not installed for the unit tests.
-        "trame_fespp_tree",
-        "trame_fespp_tree.widgets",
-        "trame_fespp_tree.widgets.tree",
+        "fesviz_tree",
+        "fesviz_tree.widgets",
+        "fesviz_tree.widgets.tree",
     ]:
         sys.modules.setdefault(sub, MagicMock())
 

@@ -1,4 +1,4 @@
-# trame-fespp-upload
+# fesviz-upload
 
 **Decoupled** Trame widgets to **import data into the session** — one shell,
 two fine-grained widgets (each usable standalone):
@@ -174,7 +174,7 @@ open-etp-server) shows the names ETP listed, without facts.
 ```bash
 cd vue-components
 npm install
-npm run build   # -> trame_fespp_upload/module/serve/{*.umd.js, style.css}
+npm run build   # -> fesviz_upload/module/serve/{*.umd.js, style.css}
 ```
 
 Open `demo.html` — picking files / the `.h5` warning work standalone; the actual

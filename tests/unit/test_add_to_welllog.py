@@ -5,8 +5,8 @@ opened by the gesture."""
 import types
 
 from tests.unit.fake_assembly import FakeDataAssembly
-from fespp_on_trame.app.features import view_doors
-from fespp_on_trame.engine.tree import Tree
+from fesviz.app.features import view_doors
+from fesviz.engine.tree import Tree
 
 
 class _Controller:

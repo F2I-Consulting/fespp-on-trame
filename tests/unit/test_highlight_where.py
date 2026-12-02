@@ -15,8 +15,8 @@ import time
 
 import numpy as np
 
-from fespp_on_trame.app import boot
-from fespp_on_trame.engine import values_table
+from fesviz.app import boot
+from fesviz.engine import values_table
 
 
 def test_nan_and_ghost_cells_never_match():

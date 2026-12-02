@@ -2,7 +2,7 @@
 # what it shows needs work (scripts/assistant_log_report.py, run in the image).
 #
 #   .\scripts\assistant-log.ps1 <container>
-#   .\scripts\assistant-log.ps1 <container> -Image fespp_on_trame:<tag>   -> the report run in another build of the app image
+#   .\scripts\assistant-log.ps1 <container> -Image fesviz:<tag>   -> the report run in another build of the app image
 #
 # The container is always named, never guessed: without a name, the script
 # lists the running containers and stops. run.ps1 names its containers
@@ -14,7 +14,7 @@
 # container is copied into _local\assistant-logs\<container>\ (never
 # committed). The sentences worth reviewing land next to the journal, in
 # candidates.jsonl.
-param([Parameter(Position = 0)][string]$Name = "", [string]$Image = "fespp_on_trame:local")
+param([Parameter(Position = 0)][string]$Name = "", [string]$Image = "fesviz:local")
 
 $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent

@@ -3,7 +3,7 @@
 Sources, each a folder on the machine that builds the index (never the
 service itself — it runs without the source trees):
 
-- fespp_on_trame: doc/wiki, doc/wiki-fr, doc/EN, doc/FR, doc/dev (and its
+- fesviz: doc/wiki, doc/wiki-fr, doc/EN, doc/FR, doc/dev (and its
   widgets), the top-level Markdown files, the READMEs of the widgets, and
   every docstring of the Python package (module, class, function — with
   the qualified name);
@@ -29,7 +29,7 @@ it (DEVELOPER_FOLDERS: ia/corpus/swig, SWIG's manual, filled by
 fespp_ia.swig_docs). --fetpapi adds fetpapi's headers. None of it enters
 the corpus without --developer: the application's index stays what it was.
 
-    python -m fespp_ia.corpus --app <fespp-on-trame> --fesapi <fesapi> \\
+    python -m fespp_ia.corpus --app <FESVIZ> --fesapi <fesapi> \\
         --fespp <fespp>/src --out ia/corpus_cache/chunks.jsonl
     python -m fespp_ia.corpus ... --fetpapi <fetpapi> --developer \\
         --out ia/corpus_cache/chunks-dev.jsonl
@@ -1022,13 +1022,13 @@ def build(app=None, fesapi=None, fespp=None, paraview_jsonl=None, dropped=None, 
     n = 0
     gens = []
     if app:
-        gens.append(markdown_chunks(app, "fespp_on_trame",
+        gens.append(markdown_chunks(app, "fesviz",
                                     ("doc/wiki", "doc/wiki-fr", "doc/EN", "doc/FR", "doc/dev", "."),
                                     one_level=("doc/dev",)))
-        gens.append(python_docstrings(app, "fespp_on_trame", ("fespp_on_trame",)))
+        gens.append(python_docstrings(app, "fesviz", ("fesviz",)))
         widgets = os.path.join(app, "widgets")
         if os.path.isdir(widgets):
-            gens.append(markdown_chunks(widgets, "fespp_on_trame", sorted(os.listdir(widgets))))
+            gens.append(markdown_chunks(widgets, "fesviz", sorted(os.listdir(widgets))))
     if fesapi:
         gens.append(cpp_doxygen(fesapi, "fesapi", ("src",)))
     if fespp:

@@ -6,8 +6,8 @@ from vtkmodules.util.numpy_support import numpy_to_vtk, vtk_to_numpy
 from vtkmodules.vtkCommonCore import vtkIdTypeArray, vtkPoints
 from vtkmodules.vtkCommonDataModel import vtkPolyData
 
-from fespp_on_trame.engine import log_lit
-from fespp_on_trame.engine.log_track import LOG_SAMPLE
+from fesviz.engine import log_lit
+from fesviz.engine.log_track import LOG_SAMPLE
 
 
 def _samples(values):

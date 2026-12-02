@@ -1,6 +1,6 @@
 """engine/values: a read at a time step moves the session's time and puts
 it back, the source read again at it."""
-from fespp_on_trame.engine.values import TimeScope
+from fesviz.engine.values import TimeScope
 
 
 class _Keeper:

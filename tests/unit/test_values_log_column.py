@@ -1,6 +1,6 @@
 """The log view and the Values view: only the column holding the log the
 Values view reads marks (pointer) or holds (click) one of its rows."""
-from fespp_on_trame.engine import values_table
+from fesviz.engine import values_table
 
 
 def _hit(well="55/33-A-2", curves=("Facies", "Zone Index"), md=1700.0):

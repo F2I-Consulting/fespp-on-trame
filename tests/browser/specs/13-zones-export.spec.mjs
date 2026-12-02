@@ -20,7 +20,7 @@ import { test, expect, APP_URL, faults } from '../lib/app.mjs';
 const note = (line) => process.stdout.write('    · ' + line + '\n');
 
 const SERVE = path.resolve(import.meta.dirname, '..', '..', '..', 'widgets', 'welllog',
-  'trame_welllog', 'module', 'serve');
+  'fesviz_welllog', 'module', 'serve');
 const SANDBOX = new URL('smoke-zones.html', APP_URL).toString();
 const SANDBOX_HTML = '<!doctype html><html><head><meta charset="utf-8">'
   + '<script src="vue.global.js"></script>'
@@ -32,7 +32,7 @@ const SANDBOX_HTML = '<!doctype html><html><head><meta charset="utf-8">'
 // the Upper zone evaluated, the Lower one not (its cutoff log is not logged)
 const CSV = {
   name: 'zones_W1_2026-09-11.csv',
-  header: ['# fespp-on-trame 0.1.0 - zones', '# date: 2026-09-11 14:03', '# wells: W1',
+  header: ['# FESVIZ 0.1.0 - zones', '# date: 2026-09-11 14:03', '# wells: W1',
     '# n/a = not available'],
 };
 // The well is deviated: the zones are drawn on measured depth and every
@@ -84,7 +84,7 @@ test('the zones table exports raw values, n/a where a figure could not be evalua
   });
   page.on('pageerror', (e) => messages.push({ kind: 'uncaught', text: String(e.message) }));
 
-  const bundle = path.join(SERVE, 'trame_welllog.umd.js');
+  const bundle = path.join(SERVE, 'fesviz_welllog.umd.js');
   expect(fs.existsSync(bundle), 'the well-log bundle is built: ' + bundle).toBe(true);
   await page.route(SANDBOX, (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: SANDBOX_HTML }));
   await page.route('**/smoke-welllog.umd.js', (r) => r.fulfill({
@@ -103,7 +103,7 @@ test('the zones table exports raw values, n/a where a figure could not be evalua
         + '<well-log-correlation :data="data" align="MD" /></div>'
         + '<div style="flex:0 0 260px; min-height:0"><well-log-zones :data="data" :cutoffs="cutoffs" /></div>'
         + '</div>',
-    }).use(window.trame_welllog).mount('#host');
+    }).use(window.fesviz_welllog).mount('#host');
   }, payload());
   const table = page.locator('table.wlc-zones-table');
   await expect(table, 'the zones table renders').toBeVisible({ timeout: 15000 });

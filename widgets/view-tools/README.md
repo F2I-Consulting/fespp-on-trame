@@ -1,10 +1,10 @@
-# trame-fespp-view-tools
+# fesviz-view-tools
 
-The **per-view toolbar** for fespp-on-trame V2: a vertical strip of **toggle
+The **per-view toolbar** for FESVIZ V2: a vertical strip of **toggle
 buttons** (one per tool) plus optional **action buttons**. Custom Vue, decoupled,
 stateless. It's the per-view **picker** — the actual tool windows are the
 **`FloatingCard`** widget, split into its own repo
-[`trame-fespp-view-card`](../fespp-on-trame-view-card) so the container is
+[`fesviz-view-card`](../fespp-on-trame-view-card) so the container is
 independent of the picker (toolbar OR radial menu OR …).
 
 ## `ViewToolbar`
@@ -21,8 +21,8 @@ independent of the picker (toolbar OR radial menu OR …).
 ## Composition (host app)
 
 ```python
-from trame_fespp_view_tools.widgets.view_tools import ViewToolbar
-from trame_fespp_view_card.widgets.card import FloatingCard
+from fesviz_view_tools.widgets.view_tools import ViewToolbar
+from fesviz_view_card.widgets.card import FloatingCard
 
 with html.Div(style="position:relative; overflow:hidden; height:100%;"):
     VtkRemoteView(pv_view)                       # full-bleed render
@@ -39,7 +39,7 @@ with html.Div(style="position:relative; overflow:hidden; height:100%;"):
 ```bash
 cd vue-components
 npm install
-npm run build   # -> trame_fespp_view_tools/module/serve/{*.umd.js, style.css}
+npm run build   # -> fesviz_view_tools/module/serve/{*.umd.js, style.css}
 ```
 
 Open `demo.html` — two views, each with a toolbar; toggling updates the open-set.

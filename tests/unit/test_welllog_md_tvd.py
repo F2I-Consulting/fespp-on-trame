@@ -2,7 +2,7 @@
 stretch of the hole keeps pairs, a log read every half metre deep down never
 crowds out a log read every fifteen metres higher up (Volve 15/9-19 A, 20/11:
 the table crossed 1650 m of hole in a straight line, 148 m off)."""
-from fespp_on_trame.engine import welllog_dispatch as wd
+from fesviz.engine import welllog_dispatch as wd
 
 
 def _tvd(md):

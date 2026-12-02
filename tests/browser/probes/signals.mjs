@@ -25,7 +25,7 @@ const URL = process.argv[2] || process.env.FESPP_SMOKE_URL || 'http://localhost:
   const vus = [];
   page.on('console', (m) => { if (m.type() === 'error') vus.push('console.error :: ' + m.text().slice(0, 200)); });
   page.on('pageerror', (e) => vus.push('pageerror :: ' + e.message.slice(0, 200)));
-  await page.route('**/trame_fespp_tree.umd.js', (r) =>
+  await page.route('**/fesviz_tree.umd.js', (r) =>
     r.fulfill({ status: 200, contentType: 'application/javascript', body: '/* bundle vide */' }));
   await page.goto(URL);
   await page.waitForTimeout(9000);

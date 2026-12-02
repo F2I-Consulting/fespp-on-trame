@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_health",
+      name: "fesviz_health",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_health.${format}.js`,
+      fileName: (format) => `fesviz_health.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_health/module/serve",
+    outDir: "../fesviz_health/module/serve",
     assetsDir: ".",
   },
 });

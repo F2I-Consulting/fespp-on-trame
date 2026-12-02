@@ -8,12 +8,12 @@
 #   .\ia\bench-all.ps1 -Models "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"
 #   .\ia\bench-all.ps1 -Limit 20             -> 20 command sentences per model
 #   .\ia\bench-all.ps1 -Commands mine.json   -> another command set, read from ia\corpus_cache
-#   .\ia\bench-all.ps1 -AppImage fespp_on_trame:<tag>   -> the bench run in another build of the app image
+#   .\ia\bench-all.ps1 -AppImage fesviz:<tag>   -> the bench run in another build of the app image
 param(
     [string[]]$Models = @(),
     [int]$Limit = 30,
     [string]$Commands = "",
-    [string]$AppImage = "fespp_on_trame:local"
+    [string]$AppImage = "fesviz:local"
 )
 $ErrorActionPreference = "Continue"
 $root = Split-Path -Parent $PSScriptRoot

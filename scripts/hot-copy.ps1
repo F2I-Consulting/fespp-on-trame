@@ -35,7 +35,7 @@ $www = "/deploy/server/www"
 if ($Rollback) {
     $last = (docker exec $Name sh -c "cat /tmp/hot-backup-last 2>/dev/null").Trim()
     if (-not $last) { Write-Host "[ERROR] no backup recorded in $Name" -ForegroundColor Red; exit 1 }
-    docker exec $Name sh -c "cp -r $last/site/. $site/ && cp $last/__main__.py /deploy/fespp_on_trame/__main__.py" | Out-Null
+    docker exec $Name sh -c "cp -r $last/site/. $site/ && cp $last/__main__.py /deploy/fesviz/__main__.py" | Out-Null
     if ($LASTEXITCODE -ne 0) { Write-Host "[ERROR] rollback failed" -ForegroundColor Red; exit 1 }
     Write-Host "[OK] $Name rolled back to $last (reload the pages)" -ForegroundColor Green
     exit 0
@@ -44,14 +44,14 @@ if ($Rollback) {
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $sha = (git -C $root rev-parse --short HEAD 2>$null)
 $backup = "/tmp/hot-backup-$stamp-$sha"
-docker exec $Name sh -c "mkdir -p $backup/site && cp -r $site/fespp_on_trame $site/trame_fespp_* $backup/site/ && cp /deploy/fespp_on_trame/__main__.py $backup/ && echo $backup > /tmp/hot-backup-last" | Out-Null
+docker exec $Name sh -c "mkdir -p $backup/site && cp -r $site/fesviz $site/fesviz_* $backup/site/ && cp /deploy/fesviz/__main__.py $backup/ && echo $backup > /tmp/hot-backup-last" | Out-Null
 if ($LASTEXITCODE -ne 0) { Write-Host "[ERROR] backup failed, nothing copied" -ForegroundColor Red; exit 1 }
 
-docker cp (Join-Path $root "fespp_on_trame") "${Name}:${site}/" | Out-Null
-docker cp (Join-Path $root "fespp_on_trame\__main__.py") "${Name}:/deploy/fespp_on_trame/__main__.py" | Out-Null
+docker cp (Join-Path $root "fesviz") "${Name}:${site}/" | Out-Null
+docker cp (Join-Path $root "fesviz\__main__.py") "${Name}:/deploy/fesviz/__main__.py" | Out-Null
 $packages = @()
 foreach ($w in Get-ChildItem (Join-Path $root "widgets") -Directory) {
-    foreach ($p in Get-ChildItem $w.FullName -Directory -Filter "trame_*") {
+    foreach ($p in Get-ChildItem $w.FullName -Directory -Filter "fesviz_*") {
         docker cp $p.FullName "${Name}:${site}/" | Out-Null
         $packages += $p.Name
         $serve = Join-Path $p.FullName "module\serve"
@@ -66,7 +66,7 @@ foreach ($w in Get-ChildItem (Join-Path $root "widgets") -Directory) {
 }
 # drop the copied packages' bytecode: the newer sources win anyway, this
 # only clears compiled leftovers
-docker exec $Name sh -c "find $site/fespp_on_trame $site/trame_fespp_* -name '*.pyc' -delete" | Out-Null
+docker exec $Name sh -c "find $site/fesviz $site/fesviz_* -name '*.pyc' -delete" | Out-Null
 
 # the app's bundle guard checks its widget modules against apps.json:
 # register every copied widget package there that is not listed yet

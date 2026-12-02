@@ -27,7 +27,7 @@ CSV files the widgets write (the shared rule in `widgets/_shared/`).
 
 ## Prerequisites
 
-- Docker with the `fespp_on_trame:local` image (the tag `build.ps1` builds,
+- Docker with the `fesviz:local` image (the tag `build.ps1` builds,
   see the main `README.md`).
 - `node` and `npm` on the host; the driver is installed on first run.
 - `data/private/vector_props.epc` (+ `.h5`). The scenarios say so and stop
@@ -55,7 +55,7 @@ names and exits 1.
 | --- | --- | --- |
 | `-Port` | `8095` | port of the disposable container |
 | `-Name` | `fespp_smoke` | its name — what `-Reuse` and `inject-fault.ps1 -Name` look for |
-| `-Image` | `fespp_on_trame:local` | the image to start from |
+| `-Image` | `fesviz:local` | the image to start from |
 | `-Epc` | *(none)* | a file of `data\private` opened at startup, for hand-driving with `-Keep`; the scenarios import their own file |
 
 Environment variables read by the specs, all optional:
@@ -76,11 +76,11 @@ chromium`, ~30 s, ~700 MB under `%LOCALAPPDATA%\ms-playwright`). A full pass is
 about a minute, including the container.
 
 The container serves the **local source tree** — `instance.ps1` starts one from
-`fespp_on_trame:local` and injects the app package, the widget packages and
+`fesviz:local` and injects the app package, the widget packages and
 their JS bundles, with no image rebuild. So a failure points at the working
 tree, not at the image. A widget whose bundle is not built
-(`widgets/<x>/trame_fespp_<x>/module/serve` missing) is skipped by the
-injection, and the boot scenario reports it as `trame_fespp_<x> is not
+(`widgets/<x>/fesviz_<x>/module/serve` missing) is skipped by the
+injection, and the boot scenario reports it as `fesviz_<x> is not
 defined`.
 
 `instance.ps1` also works alone: `.\tests\browser\instance.ps1 [-Port] [-Name]
@@ -141,7 +141,7 @@ tree is never touched:
   toolchain (from a copy under `%TEMP%`) and injects it with its stylesheet.
   The tree throws on first render: verdict in ~10 s, `the data tree rendered
   nothing (no tree component in the view)` plus the console line naming
-  `trame_fespp_tree.umd.js` and the computed. The script checks that each
+  `fesviz_tree.umd.js` and the computed. The script checks that each
   half of its rewrite found its line and refuses to run otherwise: a rename
   that leaves no stale reference is a working bundle, and the suite would
   then pass where it is expected to fail.
@@ -179,7 +179,7 @@ skipped on the default file; two mount a widget alone in a sandbox page).
 | `06-compare` | the Statistics view: its docked tree, two ticked properties, a tab per kind with its matrix, its distributions and its cross-plot; a tick that reads (a leaf, a folder under the cap, a folder over it answered yes) reads into the view and into NO 3D view — nothing in any view's own visible set, nothing under the panel's id, an open eye in the tree and nothing said about it — and the eye then takes it out and back; the tree's Reservoir / Surface / Well family tabs with their counts, an empty tab that says so, and a folder tick made under a tab that reads only what the tab shows; the right-click of a row: the baseline and the removal, the pin greyed with why on a property with nothing to keep (the pin itself is `21-stats-rows`'s) |
 | `07-controls` | the four failure signals reproduced in a sandbox page, independent of the session — a smoke test that cannot fail is not a test (the two real faults are replayed on the application itself by `inject-fault.ps1`, above) |
 | `08-charts` | a cross-plot opened from the tree, a Y picked in its toolbar, the badge reading `N of M pairs`; a box-drag zoom that survives a log-Y refresh and goes away on a log-X re-framing; the Statistics view's distributions keeping their zoom across a bin change |
-| `09-exports` | the Data health `Copy CSV` with the page's clipboard taken away (what plain http does): a dated `health_<date>.csv` download whose first line is the `# fespp-on-trame` provenance header and whose column line follows it, the button saying `Downloaded`; then with the clipboard back, the button saying what it did; the Statistics view's `Copy CSV`, on a property of the file and on a difference made in the calculator: a `statistics_<date>.csv` with the same header, one unit per column, the weighted means and the percentiles, and a Sum on screen exactly where the block says it means something |
+| `09-exports` | the Data health `Copy CSV` with the page's clipboard taken away (what plain http does): a dated `health_<date>.csv` download whose first line is the `# FESVIZ` provenance header and whose column line follows it, the button saying `Downloaded`; then with the clipboard back, the button saying what it did; the Statistics view's `Copy CSV`, on a property of the file and on a difference made in the calculator: a `statistics_<date>.csv` with the same header, one unit per column, the weighted means and the percentiles, and a Sum on screen exactly where the block says it means something |
 | `10-words` | what the application says: the Colormap card titled by the PROPERTY it edits when the grid node is the active one (its title bar, its header and the Attributes card agree), the menu of an unread property (Info alone) and *Add to stats* once it is read, the question naming the Statistics view when it is unticked, and a decimal field (the Volumetrics GOC) that is a text field showing the point and reading a typed "1250,5" as 1250.5 end to end — a `type="number"` input is written in the browser's locale, whatever `lang` it carries |
 | `11-numbers` | the one number format, read where only a browser can: the Volumetrics table (unit in every volume header, every cell of the totals row matching the four-digit / thin-space / scientific rule, the barrel option saying it is a reservoir barrel) and the Colormap card (its range labels); then the card's `Symmetric around 0` button, which the server answers with a range of `[-m, +m]` |
 | `12-categories` | with `FESPP_SMOKE_CATEGORY` set: a cross-plot coloured by that property carries the file's category names in its legend, not bare codes; skipped, and saying why, on the default file |

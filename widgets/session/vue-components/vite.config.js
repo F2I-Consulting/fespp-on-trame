@@ -7,15 +7,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_session",
+      name: "fesviz_session",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_session.${format}.js`,
+      fileName: (format) => `fesviz_session.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_session/module/serve",
+    outDir: "../fesviz_session/module/serve",
     assetsDir: ".",
   },
 });

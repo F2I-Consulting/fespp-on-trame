@@ -18,7 +18,7 @@
 # on a literal, bare `except:`) and stays silent about style, so it cannot be
 # dismissed as noise.
 param(
-    [string]$Image = "fespp_on_trame:local",
+    [string]$Image = "fesviz:local",
     [string]$Match = "",
     [switch]$SkipLint
 )
@@ -34,7 +34,7 @@ $bugCodes = "E999,F821,F811,F823,F632,E722,F502,F522,F601,F602"
 $lint = if ($SkipLint) { "" } else { @"
 /deploy/server/venv/bin/python -m pip install -q flake8 >/dev/null 2>&1
 echo '--- lint gate (bugs only, no style) ---'
-/deploy/server/venv/bin/python -m flake8 fespp_on_trame tests --select=$bugCodes || exit 1
+/deploy/server/venv/bin/python -m flake8 fesviz tests --select=$bugCodes || exit 1
 echo 'lint gate: clean'
 "@ }
 

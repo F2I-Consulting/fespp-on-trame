@@ -1,6 +1,6 @@
-# trame-fespp-timereal
+# fesviz-timereal
 
-A **decoupled** Trame widget: the fespp-on-trame **per-view time & realization
+A **decoupled** widget: the FESVIZ **per-view time & realization
 controls** (custom Vue, no Vuetify) — a per-panel TimeControl and
 RealizationPicker in one card.
 
@@ -29,5 +29,5 @@ RealizationPicker in one card.
 ```bash
 cd vue-components
 npm install
-npm run build   # -> trame_fespp_timereal/module/serve/{*.umd.js, style.css}
+npm run build   # -> fesviz_timereal/module/serve/{*.umd.js, style.css}
 ```

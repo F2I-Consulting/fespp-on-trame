@@ -1,4 +1,4 @@
-# trame-fespp-calculator
+# fesviz-calculator
 
 Derived-property calculator panel, wearing the panel frame (`fp-panel`):
 the grid, the name, the unit and the type in the bar, Create / Update at

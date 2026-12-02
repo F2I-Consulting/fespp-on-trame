@@ -2,7 +2,7 @@
 filter reads are left out, bound or not; a bound alone never keeps a NaN."""
 import numpy as np
 
-from fespp_on_trame.engine import values_table
+from fesviz.engine import values_table
 
 NAN = float("nan")
 COLS = [np.array([1.0, NAN, 3.0, NAN, 5.0]), np.array([NAN, 2.0, 2.0, 2.0, NAN]), np.array([7, 8, 9, 10, 11])]

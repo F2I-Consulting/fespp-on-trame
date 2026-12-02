@@ -5,8 +5,8 @@
   <title>data-explorer-tree — demo</title>
   <!-- Vue from CDN + the built widget bundle: open this file directly (needs build first). -->
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-  <link rel="stylesheet" href="./trame_fespp_tree/module/serve/style.css" />
-  <script src="./trame_fespp_tree/module/serve/trame_fespp_tree.umd.js"></script>
+  <link rel="stylesheet" href="./fesviz_tree/module/serve/style.css" />
+  <script src="./fesviz_tree/module/serve/fesviz_tree.umd.js"></script>
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; }
     #app { height: 100vh; width: 340px; border-right: 1px solid #ccc; display: flex; flex-direction: column; }
@@ -65,7 +65,7 @@
         onCtx(e) { this.log = "context: " + JSON.stringify(e); console.log("context", e); },
       },
     });
-    app.use(window.trame_fespp_tree);
+    app.use(window.fesviz_tree);
     app.mount("#app");
   </script>
 </body>

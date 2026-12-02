@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <title>attributes-panel — demo</title>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-  <link rel="stylesheet" href="./trame_fespp_attributes/module/serve/style.css" />
-  <script src="./trame_fespp_attributes/module/serve/trame_fespp_attributes.umd.js"></script>
+  <link rel="stylesheet" href="./fesviz_attributes/module/serve/style.css" />
+  <script src="./fesviz_attributes/module/serve/fesviz_attributes.umd.js"></script>
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; }
     #app { width: 300px; border-right: 1px solid #ccc; height: 100vh; }
@@ -23,7 +23,7 @@
       template: `<AttributesPanel :active-node="activeNode" :active-array="array"
         :node-xml="XML" view-id="view-1" />`,
     });
-    app.use(window.trame_fespp_attributes);
+    app.use(window.fesviz_attributes);
     app.mount("#app");
   </script>
 </body>

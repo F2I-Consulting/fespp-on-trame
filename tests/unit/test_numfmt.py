@@ -6,8 +6,8 @@ import math
 
 import pytest
 
-from fespp_on_trame.engine.utils import numfmt as nf
-from fespp_on_trame.engine.utils.numfmt import DASH, NBSP, THIN
+from fesviz.engine.utils import numfmt as nf
+from fesviz.engine.utils.numfmt import DASH, NBSP, THIN
 
 T = THIN
 
@@ -102,7 +102,7 @@ def test_the_widgets_unit_table_covers_every_metric():
     third moment in unit³, a count has none."""
     import re
     from pathlib import Path
-    from fespp_on_trame.engine import compare_matrix
+    from fesviz.engine import compare_matrix
     js = (Path(__file__).resolve().parents[2] / "widgets" / "_shared" / "numfmt.js").read_text(encoding="utf-8")
     body = re.search(r"STAT_UNIT_POWER = \{(.*?)\}", js, re.S).group(1)
     table = {quoted or bare: int(power)

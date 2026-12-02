@@ -2,7 +2,7 @@
 trame's setting; FESPP_LOD_MB forces any threshold."""
 import pytest
 
-from fespp_on_trame.engine import lod_threshold as lod
+from fesviz.engine import lod_threshold as lod
 
 
 def test_the_processor_decimates_every_gesture():

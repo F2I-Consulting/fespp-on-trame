@@ -1,4 +1,4 @@
-# trame-fespp-compare
+# fesviz-compare
 
 The Statistics view (`compare` in the code): the user builds one free selection
 of properties (any kind, any grid or well, realization and time step chosen per

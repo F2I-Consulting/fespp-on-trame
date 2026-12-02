@@ -10,10 +10,10 @@ import json
 
 import pytest
 
-from fespp_on_trame.ia.nlu import catalogue, evaluation, generate, slots
-from fespp_on_trame.ia.nlu.engine import MODEL_PATH, parse
-from fespp_on_trame.ia.nlu.model import IntentModel, source_signature
-from fespp_on_trame.ia.nlu.text import normalize, tokens
+from fesviz.ia.nlu import catalogue, evaluation, generate, slots
+from fesviz.ia.nlu.engine import MODEL_PATH, parse
+from fesviz.ia.nlu.model import IntentModel, source_signature
+from fesviz.ia.nlu.text import normalize, tokens
 
 ROWS = evaluation.rows("nlu_eval.jsonl")
 OBJECTS = evaluation.OBJECTS
@@ -150,7 +150,7 @@ def test_the_parameters_of_the_corpus_held_out_tenth_are_read():
     """The tenth of the corpus held out of the training states parameters
     (kind, bounds, axis, panel…): each sentence read whole, each parameter
     is right in nearly every sentence whose command is right."""
-    from fespp_on_trame.ia.nlu import corpus
+    from fesviz.ia.nlu import corpus
     _train, held = corpus.split(corpus.load(say=None))
     res = evaluation.score(held, generate.objects(), split=False)
     print("\n" + evaluation.slot_line(res))
@@ -431,7 +431,7 @@ def test_a_category_value_is_the_range_even_when_the_verb_was_read_as_show():
 
 
 # ------------------------------------------------------------------ French words, English names
-from fespp_on_trame.ia.nlu import bilingual  # noqa: E402
+from fesviz.ia.nlu import bilingual  # noqa: E402
 
 
 @pytest.mark.parametrize("said, title", [
@@ -513,7 +513,7 @@ def test_saying_the_answer_missed_is_a_complaint_not_a_gesture(typed):
 
 
 # ------------------------------------------------------------------ several commands in one sentence
-from fespp_on_trame.ia.nlu import multi  # noqa: E402
+from fesviz.ia.nlu import multi  # noqa: E402
 
 
 @pytest.mark.parametrize("typed, parts", [
@@ -545,7 +545,7 @@ def test_a_unit_after_a_number_is_the_number_s_not_an_object(typed, kind, value)
 
 
 # ------------------------------------------------------------------ the corpus (people's sentences)
-from fespp_on_trame.ia.nlu import corpus  # noqa: E402
+from fesviz.ia.nlu import corpus  # noqa: E402
 
 
 def _write(path, rows):
@@ -971,7 +971,7 @@ def test_a_parameter_said_in_passing_is_read(typed, key, value):
 def test_the_engine_s_cue_words_are_never_taken_for_a_slip():
     """A word the engine reads as a cue ("perce", "calcule", "deep") is said
     on purpose: never a mistyped kind, panel, palette, axis or value."""
-    from fespp_on_trame.ia.nlu import engine, lexicon
+    from fesviz.ia.nlu import engine, lexicon
     tables = [slots._GROUP_PHRASES, slots._PANEL_PHRASES, slots._PRESET_PHRASES, slots._KIND_PHRASES,
               slots._AXIS_PHRASES, slots._phrases(lexicon.CATEGORIES)]
     slipped = {w: c for w in engine.cue_words() for tb in tables
@@ -1278,7 +1278,7 @@ def test_everything_but_a_value_is_every_other_value(typed, category, extra):
 def test_hiding_all_the_wells_but_one_hides_the_other_wells(typed, objects, spared):
     """The group said, but the well named: the other wells are hidden —
     never an isolation, which would hide the grid and the surfaces too."""
-    from fespp_on_trame.ia.nlu import engine
+    from fesviz.ia.nlu import engine
     got = parse(typed, objects)
     wells = {o["title"] for o in objects if engine.in_group("well", o) and not o.get("parent")}
     assert got["intent"] == "hide" and got["sure"], got

@@ -522,7 +522,7 @@ def test_no_reading_turns_a_right_answer_of_the_corpus_into_a_wrong_one(extra):
     a right answer, never add a well filter, never drop or change the one
     given save a negated crossing turned to keep_crossing, and never change
     an exclude given. Run with the folder mounted: -v
-    <repo>/fespp_on_trame/ia/nlu/data:/corpus:ro -e FESPP_IA_CORPUS=/corpus."""
+    <repo>/fesviz/ia/nlu/data:/corpus:ro -e FESPP_IA_CORPUS=/corpus."""
     rows = []
     for path in sorted(glob.glob(os.path.join(CORPUS, "corpus_*.jsonl"))):
         if not path.endswith("-po.jsonl"):
@@ -559,7 +559,7 @@ def test_the_service_holds_in_the_project_s_line_length():
 
 def test_a_question_about_the_application_is_recognised():
     assert about_the_app("what does the Volumetrics tool compute?")
-    assert about_the_app("comment fonctionne un seuil dans fespp_on_trame ?")
+    assert about_the_app("comment fonctionne un seuil dans fesviz ?")
     assert about_the_app("où est le panneau des statistiques ?")
     assert not about_the_app("qu'est-ce que la diagenèse ?")
     assert not about_the_app("What is a turbidite reservoir?")

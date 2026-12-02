@@ -10,7 +10,7 @@ other sessions keep answering while the server takes its time.
 import asyncio
 import inspect
 
-from fespp_on_trame.engine import etp
+from fesviz.engine import etp
 
 
 class _State:

@@ -3,10 +3,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trame-fespp-newview"
+name = "fesviz-newview"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Decoupled Trame widget: the camera strip of a 3D view's title bar (custom Vue)"
+description = "Decoupled widget: the camera strip of a 3D view's title bar (custom Vue)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -15,14 +15,14 @@ dependencies = [
 
 [tool.hatch.build]
 include = [
-    "/trame_fespp_newview/**/*.py",
-    "/trame_fespp_newview/**/*.js",
-    "/trame_fespp_newview/**/*.css",
+    "/fesviz_newview/**/*.py",
+    "/fesviz_newview/**/*.js",
+    "/fesviz_newview/**/*.css",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["trame_fespp_newview"]
+packages = ["fesviz_newview"]
 artifacts = [
-    "trame_fespp_newview/module/serve/*.js",
-    "trame_fespp_newview/module/serve/*.css",
+    "fesviz_newview/module/serve/*.js",
+    "fesviz_newview/module/serve/*.css",
 ]

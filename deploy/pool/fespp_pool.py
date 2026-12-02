@@ -200,7 +200,7 @@ def run_template(cfg_path):
     t = time.perf_counter()
     from paraview import simple
     simple.LoadPlugin(plugin)
-    for module in ("paraview.web.venv", "trame.app", "fespp_on_trame.app.boot", "fespp_on_trame.__main__"):
+    for module in ("paraview.web.venv", "trame.app", "fesviz.app.boot", "fesviz.__main__"):
         importlib.import_module(module)
     say(f"template ready in {time.perf_counter() - t:.2f}s; keeping {size} session(s) ready"
         f" on {host}:{lo}-{hi}")
@@ -227,7 +227,7 @@ def run_template(cfg_path):
             os.dup2(w, 1)
             os.dup2(w, 2)
             os.close(w)
-            sys.argv = ["fespp_on_trame", "--server", "--host", host, "--port", str(port),
+            sys.argv = ["fesviz", "--server", "--host", host, "--port", str(port),
                         "--authKey", secret, "--fespp-plugin-path", plugin]
             if epc:
                 sys.argv += ["--local-epc-file-path", epc]
@@ -237,7 +237,7 @@ def run_template(cfg_path):
             if os.environ.get("FESPP_SESSION_IDLE"):
                 sys.argv += ["--timeout", os.environ["FESPP_SESSION_IDLE"]]
             try:
-                import fespp_on_trame.__main__ as main_module
+                import fesviz.__main__ as main_module
                 main_module.main()
                 os._exit(0)
             except BaseException as exc:  # noqa: BLE001 — the child dies with its reason
@@ -752,7 +752,7 @@ def docs_html(base, icon):
     in each block, Try it out a click away. Its
     Authorize button takes the store's bearer token, never a URL."""
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>FesTrame sessions API</title>
+<html lang="en"><head><meta charset="utf-8"><title>FESVIZ sessions API</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="{icon}">
 <link rel="stylesheet" href="{SWAGGER_UI}/swagger-ui.min.css"></head>
@@ -798,13 +798,13 @@ def openapi(base, page=None):
     o, src = ["Objects"], ["Sources"]
     return {
         "openapi": "3.0.3",
-        "info": {"title": "FesTrame sessions", "version": "1", "description": API_DESCRIPTION},
+        "info": {"title": "FESVIZ sessions", "version": "1", "description": API_DESCRIPTION},
         "servers": [{"url": base}],
         "tags": [{"name": "Sessions", "description": "the REST door: a session created on a document, "
                                                      "applied to, read, closed"},
                  {"name": "Sources", "description": "what a session reads: EPC files, an ETP store's dataspaces"},
                  {"name": "Objects", "description": "the objects a session reads and its 3D view shows, by uuid"},
-                 {"name": "Page", "description": "the page's own door: a link that opens FesTrame on data "
+                 {"name": "Page", "description": "the page's own door: a link that opens FESVIZ on data "
                                                  "(the ETP token is the reader's to type, never in a URL)"}],
         "paths": {
             "/sessions": {

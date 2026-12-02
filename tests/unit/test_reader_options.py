@@ -1,5 +1,5 @@
 """The application reads the well logs as their polylines: the readers' LogTubes off, where the plugin has it."""
-from fespp_on_trame.engine.sources.reader_options import logs_as_lines
+from fesviz.engine.sources.reader_options import logs_as_lines
 
 
 class _Reader:

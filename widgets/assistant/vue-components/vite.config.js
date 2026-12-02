@@ -9,15 +9,15 @@ export default defineConfig({
   build: {
     lib: {
       entry: "./src/main.js",
-      name: "trame_fespp_assistant",
+      name: "fesviz_assistant",
       formats: ["umd"],
-      fileName: (format) => `trame_fespp_assistant.${format}.js`,
+      fileName: (format) => `fesviz_assistant.${format}.js`,
     },
     rollupOptions: {
       external: ["vue"],
       output: { globals: { vue: "Vue" } },
     },
-    outDir: "../trame_fespp_assistant/module/serve",
+    outDir: "../fesviz_assistant/module/serve",
     assetsDir: ".",
   },
 });

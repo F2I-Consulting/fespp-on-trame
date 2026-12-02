@@ -77,7 +77,7 @@ test('the Session door saves a file and restores the views from it', async ({ ap
   // the AUTOSAVE: the browser keeps the last state by itself, what a crashed
   // server session leaves behind to come back to
   const stored = async () => page.evaluate(() => {
-    try { return JSON.parse(window.localStorage.getItem('fespp-on-trame:session-autosave') || 'null'); }
+    try { return JSON.parse(window.localStorage.getItem('fesviz:session-autosave') || 'null'); }
     catch (e) { return null; }
   });
   // the autosave follows the state a moment behind: an autosave written
@@ -150,7 +150,7 @@ test('a new session offers to resume the last one, and brings its views back', a
   // session — exactly what the reader gets after a crash.
   const { page, note } = app;
   const kept = await page.evaluate(() => JSON.parse(
-    window.localStorage.getItem('fespp-on-trame:session-autosave') || 'null'));
+    window.localStorage.getItem('fesviz:session-autosave') || 'null'));
   test.skip(!kept, 'no autosave from the previous scenario');
   const saved = JSON.parse(kept.text);
   const savedView = saved.views.find((v) => v.kind === 'render' && (v.eyes || []).length);

@@ -1,4 +1,4 @@
-# trame-fespp-slicers
+# fesviz-slicers
 
 The Slicers card of one 3D view: Enable on / off (the host turns it on
 when the card opens), then Volume (one or more I/J/K boxes, every visible

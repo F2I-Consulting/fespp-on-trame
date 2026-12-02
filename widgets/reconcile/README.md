@@ -1,4 +1,4 @@
-# trame-fespp-reconcile
+# fesviz-reconcile
 
 The Log ↔ Grid panel, wearing the panel frame: every checked log of the log
 view's wells against the grid property of its kind sampled along the
